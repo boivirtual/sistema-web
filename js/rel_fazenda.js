@@ -364,7 +364,7 @@ function relfazListaRemedios(remedios) {
     });
 
     return '<div class="relfaz-lista-rolagem"><table class="relfaz-lista-nutricao relfaz-lista-remedios">'
-         + '<thead><tr><th>Categoria</th><th>Tipo</th><th>Produto</th></tr></thead>'
+         + '<thead><tr><th>Categoria/Qtde</th><th>Tipo</th><th>Produto</th></tr></thead>'
          + '<tbody>' + linhas + '</tbody></table></div>';
 }
 
