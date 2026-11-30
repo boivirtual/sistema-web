@@ -620,17 +620,17 @@ function relfazCardsDiario(r, retorno) {
     // Card 2 - Conferência do rebanho
     var conferencia = '';
 
-    // "Encontrado de Esperado (≠ diferença)": verde quando bate, vermelho quando há diferença
+    // "Encontrado/Esperado ≠ diferença": verde quando bate, vermelho quando há diferença
     var badgeGado = '';
     var corGado = 'verde';
     if (r.animais_esperados !== null || r.animais_encontrados !== null) {
         badgeGado = (r.animais_encontrados !== null ? relfazNumero(r.animais_encontrados) : '-')
-                  + ' de ' + (r.animais_esperados !== null ? relfazNumero(r.animais_esperados) : '-');
+                  + '/' + (r.animais_esperados !== null ? relfazNumero(r.animais_esperados) : '-');
 
         if (r.animais_esperados !== r.animais_encontrados) {
             corGado = 'vermelho';
             if (r.animais_encontrados !== null && r.animais_esperados !== null) {
-                badgeGado += ' (≠ ' + relfazNumero(Math.abs(r.animais_encontrados - r.animais_esperados)) + ')';
+                badgeGado += ' ≠ ' + relfazNumero(Math.abs(r.animais_encontrados - r.animais_esperados));
             }
         }
         badgeGado = relfazValor(badgeGado);
