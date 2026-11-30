@@ -66,7 +66,8 @@
                                             tbl_resumo_diario_curral_outras,
                                             tbl_resumo_diario_trator_inicio, tbl_resumo_diario_trator_termino,
                                             tbl_resumo_diario_trator_motivos, tbl_resumo_diario_trator_outros_motivos,
-                                            tbl_resumo_diario_bomba_inicio, tbl_resumo_diario_bomba_termino
+                                            tbl_resumo_diario_bomba_inicio, tbl_resumo_diario_bomba_termino,
+                                            tbl_resumo_diario_equipe, tbl_resumo_diario_obs_gerais
                                        FROM tbl_resumo_diario
                                       WHERE tbl_resumo_diario_fazenda = ?
                                         AND tbl_resumo_diario_data BETWEEN ? AND ?
@@ -81,7 +82,7 @@
                             $animais_esperados, $animais_encontrados, $conferiu_prenhas, $pastos_diferenca, $obs_rebanho,
                             $pesados, $curral_atividades, $remedios, $curral_outras,
                             $trator_inicio, $trator_termino, $trator_motivos, $trator_outros_motivos,
-                            $bomba_inicio, $bomba_termino);
+                            $bomba_inicio, $bomba_termino, $equipe, $obs_gerais);
     // Listas de pastos gravadas pelo app em JSON [{id, nome}, ...] -> só os nomes
     function nomes_dos_pastos($json) {
         $nomes = array();
@@ -109,6 +110,24 @@
             }
         }
         return $textos;
+    }
+
+    // Equipe do dia, gravada pelo app em JSON [{id, nome, presenca}, ...]
+    // (presenca: Integral, Meio Período, Falta ou Folga Combinada)
+    function equipe_do_dia($json) {
+        $equipe = array();
+        $lista = json_decode((string) $json, true);
+        if (is_array($lista)) {
+            foreach ($lista as $f) {
+                if (is_array($f) && isset($f['nome']) && is_string($f['nome']) && trim($f['nome']) !== '') {
+                    $equipe[] = array(
+                        'nome'     => trim($f['nome']),
+                        'presenca' => isset($f['presenca']) && is_string($f['presenca']) ? trim($f['presenca']) : ''
+                    );
+                }
+            }
+        }
+        return $equipe;
     }
 
     // Hora do banco (HH:MM:SS) -> HH:MM; sem hora = null
@@ -174,7 +193,9 @@
             'trator_motivos'      => lista_de_textos($trator_motivos),
             'trator_outros'       => trim((string) $trator_outros_motivos),
             'bomba_inicio'        => hora_curta($bomba_inicio),
-            'bomba_termino'       => hora_curta($bomba_termino)
+            'bomba_termino'       => hora_curta($bomba_termino),
+            'equipe'              => equipe_do_dia($equipe),
+            'obs_gerais'          => trim((string) $obs_gerais)
         );
     }
     mysqli_stmt_close($st);

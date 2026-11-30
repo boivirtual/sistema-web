@@ -420,6 +420,41 @@ function relfazItensTrator(r) {
          + relfazItemHoras('fas fa-tint', 'azul', 'Bomba D\'Água', r.bomba_inicio, r.bomba_termino);
 }
 
+// Só os dois primeiros nomes do funcionário (com "da", "de" etc. no meio, vai até o nome seguinte:
+// "José da Silva") — mesma regra do app (_doisNomes)
+function relfazDoisNomes(nome) {
+    var partes = $.trim(nome).split(/\s+/);
+
+    if (partes.length <= 2) {
+        return partes.join(' ');
+    }
+    var ligacao = $.inArray(partes[1].toLowerCase(), ['da', 'de', 'do', 'das', 'dos', 'e']) >= 0;
+    return partes.slice(0, ligacao ? 3 : 2).join(' ');
+}
+
+// Card Equipe do dia (Seção 9 do Resumo no app): funcionário e presença; observações gerais só se houver
+function relfazItensEquipe(r) {
+    var cores = { 'Integral': 'verde', 'Meio Período': 'amarelo-vivo', 'Falta': 'vermelho', 'Folga Combinada': 'azul' };
+    var itens = '';
+
+    $.each(r.equipe || [], function(i, f) {
+        // sem presença conhecida: item apagado
+        itens += relfazItem('fas fa-user', cores[f.presenca] || 'cinza', relfazEscapar(relfazDoisNomes(f.nome)),
+                            relfazEscapar(f.presenca));
+    });
+
+    if (!itens) {
+        itens = relfazItem('fas fa-user', 'cinza', 'Nenhum funcionário informado');
+    }
+
+    if (r.obs_gerais) {
+        itens += relfazItem('fas fa-comment-alt', 'azul', 'Observações gerais do dia', null, null,
+                            '<span class="relfaz-detalhe-obs">' + relfazEscapar(r.obs_gerais) + '</span>');
+    }
+
+    return itens;
+}
+
 // Atividade com quantidade (nascimentos, abortos, mortes): mostra o número; sem ocorrência = "Não"
 function relfazItemQuantidade(icone, cor, texto, quantidade) {
     if (quantidade !== null && quantidade > 0) {
@@ -531,6 +566,6 @@ function relfazCardsDiario(r, retorno) {
          + relfazCard('fas fa-shopping-cart', 'laranja', 'Solicitação de produtos', '')
          + relfazCard('fas fa-truck-loading', 'roxo', 'Chegada e saída de produtos', '')
          + relfazCard('fas fa-tractor', 'verde', 'Trator / Bomba d\'água', relfazItensTrator(r))
-         + relfazCard('fas fa-users', 'azul', 'Equipe do dia', '')
+         + relfazCard('fas fa-users', 'azul', 'Equipe do dia', relfazItensEquipe(r))
          + '</div>';
 }

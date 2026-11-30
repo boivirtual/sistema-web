@@ -435,6 +435,7 @@
     .relfaz-cor-roxo     { background: #EEEDFE; color: #534AB7; }
     .relfaz-cor-verde    { background: #E1F5EE; color: #0F6E56; }
     .relfaz-cor-amarelo  { background: #FFE9D0; color: #D15C00; } /* alerta: laranja, para se diferenciar do vermelho */
+    .relfaz-cor-amarelo-vivo { background: #FFEB8A; color: #6B5400; } /* Meio Período */
     .relfaz-cor-vermelho { background: #FCEBEB; color: #A32D2D; }
     .relfaz-cor-cinza    { background: #f5f6f7; color: #c4c9cd; }
 
