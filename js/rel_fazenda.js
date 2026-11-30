@@ -455,6 +455,107 @@ function relfazItensEquipe(r) {
     return itens;
 }
 
+// Texto livre digitado no app, respeitando as quebras de linha
+function relfazTextoLivre(texto) {
+    return texto ? '<span class="relfaz-detalhe-obs">' + relfazEscapar(texto) + '</span>' : '';
+}
+
+// Card Nutrição e misturas (Seção 5 do Resumo no app): uma linha por mistura, com o total em destaque
+// (quando todos os produtos têm a mesma unidade); o olho mostra os produtos
+function relfazItensMisturas(r) {
+    var itens = '';
+
+    $.each(r.misturas || [], function(i, produtos) {
+        var linhas = '';
+        var total = 0;
+        var unidades = {};
+
+        $.each(produtos, function(j, p) {
+            var unidade = p.unidade || 'Kg'; // sem unidade = Kg, como no app
+            var qtde = parseFloat(p.qtde.replace(',', '.')) || 0;
+
+            total += qtde;
+            unidades[unidade] = true;
+            linhas += '<tr><td>' + relfazEscapar(p.produto) + '</td>'
+                   +  '<td class="text-right">' + relfazNumero(qtde) + ' ' + relfazEscapar(unidade) + '</td></tr>';
+        });
+
+        var lista_unidades = Object.keys(unidades);
+        var badge = lista_unidades.length == 1
+                  ? relfazValor(relfazNumero(total) + ' ' + relfazEscapar(lista_unidades[0]))
+                  : produtos.length + ' produtos';
+
+        itens += relfazItem('fas fa-blender', 'verde', 'Mistura ' + (i + 1), badge, null, null,
+                            '<table class="relfaz-lista-nutricao">' + linhas + '</table>', { titulo: 'Ver produtos' });
+    });
+
+    return itens || relfazItem('fas fa-blender', 'cinza', 'Nenhuma mistura feita');
+}
+
+// Card Serviços (Seção 6): tipo, andamento e descrição; o olho mostra o que fazer, máquina e pastos
+function relfazItensServicos(r) {
+    var andamentos = {
+        'Feito':        { icone: 'fas fa-check',          cor: 'verde' },
+        'Em andamento': { icone: 'fas fa-hourglass-half', cor: 'amarelo' },
+        'Será feito':   { icone: 'fas fa-clock',          cor: 'azul' }
+    };
+    var itens = '';
+
+    $.each(r.servicos || [], function(i, s) {
+        var a = andamentos[s.andamento] || { icone: 'fas fa-tools', cor: 'azul' };
+        var detalhes = '';
+
+        function linha(rotulo, valor) {
+            if (valor) {
+                detalhes += '<span class="relfaz-detalhe-pastos">' + rotulo + ': ' + valor + '</span>';
+            }
+        }
+
+        linha(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', $.map(s.acoes || [], relfazEscapar).join(', '));
+        linha('Tipo de limpeza', relfazEscapar(s.tipo_limpeza));
+        linha('Máquina', relfazEscapar(s.maquina));
+        linha('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '));
+
+        itens += relfazItem(a.icone, a.cor, relfazEscapar(s.tipo), relfazEscapar(s.andamento), null,
+                            relfazTextoLivre(s.descricao), detalhes, { titulo: 'Ver detalhes' });
+    });
+
+    return itens || relfazItem('fas fa-tools', 'cinza', 'Nenhum serviço necessário');
+}
+
+// Card Solicitação de produtos (Seção 7): descrição e quantidade; a cor segue a urgência, como no app
+function relfazItensPedidos(r) {
+    var cores = { 'Até amanhã': 'vermelho', 'Semana que vem': 'amarelo-vivo', 'Manutenção de estoque': 'verde' };
+    var itens = '';
+
+    $.each(r.pedidos || [], function(i, p) {
+        var urgencia = p.urgencia == 'Outro' && p.urgencia_descricao ? p.urgencia_descricao : p.urgencia;
+        var detalhe = relfazEscapar(p.tipo)
+                    + (urgencia ? '<br>Urgência: ' + relfazEscapar(urgencia) : '');
+
+        itens += relfazItem('fas fa-shopping-cart', cores[p.urgencia] || 'azul', relfazEscapar(p.descricao),
+                            p.quantidade ? '<span class="relfaz-valor-texto">' + relfazEscapar(p.quantidade) + '</span>' : '',
+                            null, detalhe);
+    });
+
+    return itens || relfazItem('fas fa-shopping-cart', 'cinza', 'Nenhuma solicitação');
+}
+
+// Card Chegada e saída de produtos (Seção 8): de onde veio / para onde foi e os produtos
+function relfazItensChegadas(r) {
+    var itens = '';
+
+    $.each(r.chegadas_saidas || [], function(i, m) {
+        var saida = (m.tipo == 'Saída');
+
+        itens += relfazItem(saida ? 'fas fa-sign-out-alt' : 'fas fa-sign-in-alt', saida ? 'amarelo' : 'verde',
+                            (saida ? 'Para: ' : 'De: ') + relfazEscapar(m.local), relfazEscapar(m.tipo), null,
+                            relfazTextoLivre(m.produtos));
+    });
+
+    return itens || relfazItem('fas fa-truck-loading', 'cinza', 'Nenhuma chegada ou saída');
+}
+
 // Atividade com quantidade (nascimentos, abortos, mortes): mostra o número; sem ocorrência = "Não"
 function relfazItemQuantidade(icone, cor, texto, quantidade) {
     if (quantidade !== null && quantidade > 0) {
@@ -560,11 +661,10 @@ function relfazCardsDiario(r, retorno) {
          + relfazCard('fas fa-clipboard-list', 'azul', 'Atividades registradas', atividades)
          + relfazCard('fas fa-clipboard-check', 'verde', 'Conferência do rebanho', conferencia)
          + relfazCard('fas fa-syringe', 'azul', 'Atividades do curral', relfazItensCurral(r))
-         // Por enquanto só o título; o conteúdo entra nas próximas etapas
-         + relfazCard('fas fa-seedling', 'verde', 'Nutrição e misturas', '')
-         + relfazCard('fas fa-tools', 'azul', 'Serviços', '')
-         + relfazCard('fas fa-shopping-cart', 'laranja', 'Solicitação de produtos', '')
-         + relfazCard('fas fa-truck-loading', 'roxo', 'Chegada e saída de produtos', '')
+         + relfazCard('fas fa-seedling', 'verde', 'Nutrição e misturas', relfazItensMisturas(r))
+         + relfazCard('fas fa-tools', 'azul', 'Serviços', relfazItensServicos(r))
+         + relfazCard('fas fa-shopping-cart', 'laranja', 'Solicitação de produtos', relfazItensPedidos(r))
+         + relfazCard('fas fa-truck-loading', 'roxo', 'Chegada e saída de produtos', relfazItensChegadas(r))
          + relfazCard('fas fa-tractor', 'verde', 'Trator / Bomba d\'água', relfazItensTrator(r))
          + relfazCard('fas fa-users', 'azul', 'Equipe do dia', relfazItensEquipe(r))
          + '</div>';

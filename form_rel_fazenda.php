@@ -378,6 +378,7 @@
     .relfaz-item-texto {
         flex: 1;
         min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     .relfaz-item-inativo .relfaz-item-texto {
@@ -389,6 +390,17 @@
         font-size: 13px;
         color: #6c757d;
         margin-top: 2px;
+    }
+
+    /* Quantidade digitada em texto livre ("10 sacos de 30 kg"): em destaque, mas quebra a linha */
+    .relfaz-valor-texto {
+        display: block;
+        max-width: 140px;
+        font-size: 15px;
+        font-weight: 700;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .relfaz-item-motivo {

@@ -67,7 +67,9 @@
                                             tbl_resumo_diario_trator_inicio, tbl_resumo_diario_trator_termino,
                                             tbl_resumo_diario_trator_motivos, tbl_resumo_diario_trator_outros_motivos,
                                             tbl_resumo_diario_bomba_inicio, tbl_resumo_diario_bomba_termino,
-                                            tbl_resumo_diario_equipe, tbl_resumo_diario_obs_gerais
+                                            tbl_resumo_diario_equipe, tbl_resumo_diario_obs_gerais,
+                                            tbl_resumo_diario_misturas, tbl_resumo_diario_servicos,
+                                            tbl_resumo_diario_pedidos, tbl_resumo_diario_chegadas_saidas
                                        FROM tbl_resumo_diario
                                       WHERE tbl_resumo_diario_fazenda = ?
                                         AND tbl_resumo_diario_data BETWEEN ? AND ?
@@ -82,7 +84,8 @@
                             $animais_esperados, $animais_encontrados, $conferiu_prenhas, $pastos_diferenca, $obs_rebanho,
                             $pesados, $curral_atividades, $remedios, $curral_outras,
                             $trator_inicio, $trator_termino, $trator_motivos, $trator_outros_motivos,
-                            $bomba_inicio, $bomba_termino, $equipe, $obs_gerais);
+                            $bomba_inicio, $bomba_termino, $equipe, $obs_gerais,
+                            $misturas, $servicos, $pedidos, $chegadas_saidas);
     // Listas de pastos gravadas pelo app em JSON [{id, nome}, ...] -> só os nomes
     function nomes_dos_pastos($json) {
         $nomes = array();
@@ -128,6 +131,58 @@
             }
         }
         return $equipe;
+    }
+
+    // Lista de registros gravada pelo app em JSON [{campo: texto, ...}, ...] -> só os campos pedidos, como texto
+    function registros_do_json($json, $campos) {
+        $registros = array();
+        $lista = is_array($json) ? $json : json_decode((string) $json, true);
+        if (is_array($lista)) {
+            foreach ($lista as $r) {
+                if (!is_array($r)) {
+                    continue;
+                }
+                $registro = array();
+                foreach ($campos as $campo) {
+                    $registro[$campo] = isset($r[$campo]) && is_scalar($r[$campo]) ? trim((string) $r[$campo]) : '';
+                }
+                $registros[] = $registro;
+            }
+        }
+        return $registros;
+    }
+
+    // Misturas: [{itens: [{produto, qtde, unidade}, ...]}, ...] -> lista de misturas, cada uma com os seus itens
+    function misturas_do_dia($json) {
+        $misturas = array();
+        $lista = json_decode((string) $json, true);
+        if (is_array($lista)) {
+            foreach ($lista as $m) {
+                if (is_array($m) && isset($m['itens']) && is_array($m['itens'])) {
+                    $misturas[] = registros_do_json($m['itens'], array('produto', 'qtde', 'unidade'));
+                }
+            }
+        }
+        return $misturas;
+    }
+
+    // Serviços: além dos textos, traz as ações (lista) e os nomes dos pastos
+    function servicos_do_dia($json) {
+        $servicos = array();
+        $lista = json_decode((string) $json, true);
+        if (is_array($lista)) {
+            foreach ($lista as $s) {
+                if (!is_array($s)) {
+                    continue;
+                }
+                $textos = registros_do_json(array($s), array('tipo', 'tipo_limpeza', 'maquina', 'descricao', 'andamento'));
+                $servico = $textos[0];
+                $servico['acoes']  = isset($s['acoes']) ? lista_de_textos(json_encode($s['acoes'])) : array();
+                $servico['pastos'] = isset($s['pastos']) ? nomes_dos_pastos(json_encode($s['pastos'])) : array();
+                $servicos[] = $servico;
+            }
+        }
+        return $servicos;
     }
 
     // Hora do banco (HH:MM:SS) -> HH:MM; sem hora = null
@@ -195,7 +250,11 @@
             'bomba_inicio'        => hora_curta($bomba_inicio),
             'bomba_termino'       => hora_curta($bomba_termino),
             'equipe'              => equipe_do_dia($equipe),
-            'obs_gerais'          => trim((string) $obs_gerais)
+            'obs_gerais'          => trim((string) $obs_gerais),
+            'misturas'            => misturas_do_dia($misturas),
+            'servicos'            => servicos_do_dia($servicos),
+            'pedidos'             => registros_do_json($pedidos, array('tipo', 'descricao', 'quantidade', 'urgencia', 'urgencia_descricao')),
+            'chegadas_saidas'     => registros_do_json($chegadas_saidas, array('tipo', 'local', 'produtos'))
         );
     }
     mysqli_stmt_close($st);
