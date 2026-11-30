@@ -210,6 +210,7 @@ function relfazCarregarDados() {
 
     $('.tooltip').remove();
     $('#relfaz_dados').html('');
+    $('#relfaz_dias_registro').text('');
 
     if (!fazenda) {
         $('#relfaz_dados').html('<div class="relfaz-mensagem-vazia">Selecione uma Fazenda</div>');
@@ -234,6 +235,7 @@ function relfazCarregarDados() {
             return;
         }
 
+        relfazMostrarDiasComRegistro(retorno, periodo, intervalo);
         relfazMontarDados(retorno, periodo);
     }, 'json').fail(function(xhr, status) {
         if (status === 'abort') {
@@ -242,6 +244,23 @@ function relfazCarregarDados() {
         relfazRequisicao = null;
         $('#relfaz_dados').html('<div class="relfaz-mensagem-vazia">Não foi possível consultar os dados.</div>');
     });
+}
+
+// Semanal/Mensal: "XX de XX dia(s) com registro" na frente do período (cada data conta uma vez só)
+function relfazMostrarDiasComRegistro(retorno, periodo, intervalo) {
+    if (periodo == 'D') {
+        return;
+    }
+
+    var datas = {};
+    $.each(retorno.registros, function(i, r) {
+        datas[r.data] = true;
+    });
+
+    // Math.round: protege a conta da mudança de horário de verão
+    var totalDias = Math.round((intervalo.fim - intervalo.inicio) / 86400000) + 1;
+
+    $('#relfaz_dias_registro').text(Object.keys(datas).length + ' de ' + totalDias + ' dia(s) com registro');
 }
 
 function relfazMontarDados(retorno, periodo) {

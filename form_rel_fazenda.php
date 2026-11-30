@@ -157,6 +157,12 @@
         color: #333;
     }
 
+    #relfaz_dias_registro {
+        font-size: 13px;
+        color: #A0A7AE;
+        margin-left: 6px;
+    }
+
     .relfaz-view-switch {
         display: inline-flex;
         background: #eef0f2;
@@ -603,6 +609,7 @@
                                     <i class="fas fa-chevron-left" id="relfaz_anterior" data-toggle="tooltip" data-placement="bottom" title="Período anterior"></i>
                                     <i class="fas fa-chevron-right" id="relfaz_proximo" data-toggle="tooltip" data-placement="bottom" title="Próximo período"></i>
                                     <span id="relfaz_periodo_titulo"></span>
+                                    <span id="relfaz_dias_registro"></span>
                                     <span class="relfaz-calendario" id="relfaz_calendario">
                                         <i class="far fa-calendar-alt"></i>
                                         <input type="date" id="relfaz_data_dia">
