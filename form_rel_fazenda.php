@@ -186,7 +186,7 @@
         min-height: 450px;
     }
 
-    .relfaz-fazenda-titulo {
+    .relfaz-responsavel {
         margin: 0 0 10px;
         font-size: 15px;
         font-weight: 400;

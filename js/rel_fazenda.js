@@ -245,14 +245,12 @@ function relfazCarregarDados() {
 }
 
 function relfazMontarDados(retorno, periodo) {
-    var titulo = relfazEscapar(retorno.fazenda_nome);
+    var html = '';
 
-    // Diário: nome do usuário responsável pelo resumo na mesma linha da fazenda
+    // Diário (Resumo ou Folga): responsável pelo registro. A fazenda já aparece no botão do topo.
     if (periodo == 'D' && retorno.registros.length && retorno.registros[0].usuario) {
-        titulo += ' - ' + relfazEscapar(retorno.registros[0].usuario);
+        html += '<h4 class="relfaz-responsavel">Responsável: ' + relfazEscapar(retorno.registros[0].usuario) + '</h4>';
     }
-
-    var html = '<h4 class="relfaz-fazenda-titulo">' + titulo + '</h4>';
 
     if (!retorno.registros.length) {
         html += '<div class="relfaz-mensagem-vazia">Nenhum registro encontrado para este período.</div>';
