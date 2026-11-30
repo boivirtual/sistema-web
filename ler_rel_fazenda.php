@@ -63,7 +63,10 @@
                                             tbl_resumo_diario_conferiu_prenhas, tbl_resumo_diario_pastos_diferenca,
                                             tbl_resumo_diario_obs_rebanho, tbl_resumo_diario_pesados,
                                             tbl_resumo_diario_curral_atividades, tbl_resumo_diario_remedios,
-                                            tbl_resumo_diario_curral_outras
+                                            tbl_resumo_diario_curral_outras,
+                                            tbl_resumo_diario_trator_inicio, tbl_resumo_diario_trator_termino,
+                                            tbl_resumo_diario_trator_motivos, tbl_resumo_diario_trator_outros_motivos,
+                                            tbl_resumo_diario_bomba_inicio, tbl_resumo_diario_bomba_termino
                                        FROM tbl_resumo_diario
                                       WHERE tbl_resumo_diario_fazenda = ?
                                         AND tbl_resumo_diario_data BETWEEN ? AND ?
@@ -76,7 +79,9 @@
     mysqli_stmt_execute($st);
     mysqli_stmt_bind_result($st, $data, $tipo, $usuario, $chuva_mm, $mudou_pasto, $nutricao, $nascimentos, $abortos, $mortes, $conferiu_gado, $pastos_conferidos,
                             $animais_esperados, $animais_encontrados, $conferiu_prenhas, $pastos_diferenca, $obs_rebanho,
-                            $pesados, $curral_atividades, $remedios, $curral_outras);
+                            $pesados, $curral_atividades, $remedios, $curral_outras,
+                            $trator_inicio, $trator_termino, $trator_motivos, $trator_outros_motivos,
+                            $bomba_inicio, $bomba_termino);
     // Listas de pastos gravadas pelo app em JSON [{id, nome}, ...] -> só os nomes
     function nomes_dos_pastos($json) {
         $nomes = array();
@@ -91,18 +96,24 @@
         return $nomes;
     }
 
-    // Códigos das atividades do curral gravados pelo app em JSON: lotes, remedio, marcacao, desmama, descorna, nenhuma
-    function atividades_do_curral($json) {
-        $codigos = array();
+    // Lista de textos gravada pelo app em JSON: atividades do curral (lotes, remedio, marcacao, desmama,
+    // descorna, nenhuma) e motivos do uso do trator
+    function lista_de_textos($json) {
+        $textos = array();
         $lista = json_decode((string) $json, true);
         if (is_array($lista)) {
-            foreach ($lista as $codigo) {
-                if (is_string($codigo)) {
-                    $codigos[] = $codigo;
+            foreach ($lista as $texto) {
+                if (is_string($texto) && trim($texto) !== '') {
+                    $textos[] = trim($texto);
                 }
             }
         }
-        return $codigos;
+        return $textos;
+    }
+
+    // Hora do banco (HH:MM:SS) -> HH:MM; sem hora = null
+    function hora_curta($hora) {
+        return $hora === null || $hora === '' ? null : substr((string) $hora, 0, 5);
     }
 
     // Remédios aplicados, gravados pelo app em JSON (modal "Aplicação de Remédio(s)")
@@ -155,9 +166,15 @@
             'pastos_diferenca'    => nomes_dos_pastos($pastos_diferenca), // pastos onde o encontrado não bateu
             'obs_rebanho'         => trim((string) $obs_rebanho),
             'pesados'             => $pesados === null ? null : (int) $pesados,
-            'curral_atividades'   => atividades_do_curral($curral_atividades),
+            'curral_atividades'   => lista_de_textos($curral_atividades),
             'remedios'            => remedios_aplicados($remedios),
-            'curral_outras'       => trim((string) $curral_outras)
+            'curral_outras'       => trim((string) $curral_outras),
+            'trator_inicio'       => hora_curta($trator_inicio),
+            'trator_termino'      => hora_curta($trator_termino),
+            'trator_motivos'      => lista_de_textos($trator_motivos),
+            'trator_outros'       => trim((string) $trator_outros_motivos),
+            'bomba_inicio'        => hora_curta($bomba_inicio),
+            'bomba_termino'       => hora_curta($bomba_termino)
         );
     }
     mysqli_stmt_close($st);

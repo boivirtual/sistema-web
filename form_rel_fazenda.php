@@ -391,6 +391,15 @@
         margin-top: 2px;
     }
 
+    .relfaz-item-motivo {
+        font-size: 13px;
+        color: #6c757d;
+        text-align: right;
+        margin-top: -2px;
+        padding-bottom: 7px;
+        word-wrap: break-word;
+    }
+
     .relfaz-valor {
         font-size: 18px;
         font-weight: 700;

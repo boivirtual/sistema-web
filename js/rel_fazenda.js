@@ -397,6 +397,29 @@ function relfazItensCurral(r) {
     return itens;
 }
 
+// Card Trator / Bomba d'água (Seção 9 do Resumo no app): horas em destaque; sem horas, item apagado
+function relfazItemHoras(icone, cor, texto, inicio, termino, detalhe) {
+    if (!inicio && !termino) {
+        return relfazItem(icone, 'cinza', texto);
+    }
+    return relfazItem(icone, cor, texto,
+                      relfazValor(relfazEscapar(inicio || '--:--') + ' às ' + relfazEscapar(termino || '--:--')),
+                      null, null) + (detalhe || '');
+}
+
+function relfazItensTrator(r) {
+    // "Outros" vem com a descrição digitada no app
+    var motivos = $.map(r.trator_motivos || [], function(m) {
+        return relfazEscapar(m) + (m == 'Outros' && r.trator_outros ? ': ' + relfazEscapar(r.trator_outros) : '');
+    });
+
+    // Motivo logo abaixo das horas, alinhado à direita
+    var motivo = motivos.length ? '<li class="relfaz-item-motivo">Motivo: ' + motivos.join(', ') + '</li>' : '';
+
+    return relfazItemHoras('fas fa-tractor', 'verde', 'Uso do Trator', r.trator_inicio, r.trator_termino, motivo)
+         + relfazItemHoras('fas fa-tint', 'azul', 'Bomba D\'Água', r.bomba_inicio, r.bomba_termino);
+}
+
 // Atividade com quantidade (nascimentos, abortos, mortes): mostra o número; sem ocorrência = "Não"
 function relfazItemQuantidade(icone, cor, texto, quantidade) {
     if (quantidade !== null && quantidade > 0) {
@@ -505,9 +528,9 @@ function relfazCardsDiario(r, retorno) {
          // Por enquanto só o título; o conteúdo entra nas próximas etapas
          + relfazCard('fas fa-seedling', 'verde', 'Nutrição e misturas', '')
          + relfazCard('fas fa-tools', 'azul', 'Serviços', '')
-         + relfazCard('fas fa-hands-helping', 'laranja', 'Solicitação de serviços', '')
+         + relfazCard('fas fa-shopping-cart', 'laranja', 'Solicitação de produtos', '')
          + relfazCard('fas fa-truck-loading', 'roxo', 'Chegada e saída de produtos', '')
-         + relfazCard('fas fa-tractor', 'verde', 'Trator / Bomba d\'água', '')
+         + relfazCard('fas fa-tractor', 'verde', 'Trator / Bomba d\'água', relfazItensTrator(r))
          + relfazCard('fas fa-users', 'azul', 'Equipe do dia', '')
          + '</div>';
 }
