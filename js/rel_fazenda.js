@@ -97,9 +97,12 @@ $(document).ready(function() {
 });
 
 function relfazManterMenuRecuado() {
-    if ($('#container').hasClass('sidebar-closed') && $(window).width() > 768) {
-        $('#sidebar > ul').hide();
-    }
+    // setTimeout: roda depois do responsiveView do scripts.js, que é ligado aos mesmos eventos
+    setTimeout(function() {
+        if ($('#container').hasClass('sidebar-closed') && $(window).width() > 768) {
+            $('#sidebar > ul').hide();
+        }
+    }, 0);
 }
 
 function relfazHoje() {
