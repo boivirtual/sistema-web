@@ -22,43 +22,75 @@
   <link href="css/style-busca.css?<?php echo Versao; ?>" rel="stylesheet">
 
   <style>
-    .relfaz-body-flex {
-        display: flex;
-        flex-wrap: wrap;
+    .relfaz-body {
         background: #fff;
         border: 1px solid #e3e6e8;
         border-radius: 4px;
     }
 
-    .relfaz-sidebar {
-        flex: 0 0 240px;
-        width: 240px;
-        padding: 16px 14px;
-        background: #f7f8f9;
-        border-right: 1px solid #e3e6e8;
+    /* Fazenda: botão no topo que abre a lista (mesmas bolinhas coloridas da Agenda) */
+    .relfaz-fazenda-seletor {
+        position: relative;
     }
 
-    .relfaz-filtro-titulo {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-        color: #939ba2;
-        margin: 0 0 6px;
+    .relfaz-fazenda-botao {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 280px;
+        padding: 6px 12px;
+        font-size: 13px;
+        color: #333;
+        background: #f7f8f9;
+        border: 1px solid #d5dade;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .relfaz-fazenda-botao:hover,
+    .relfaz-fazenda-aberta .relfaz-fazenda-botao {
+        border-color: #378ADD;
+    }
+
+    .relfaz-fazenda-nome {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .relfaz-toolbar-nav .relfaz-fazenda-botao i {
+        font-size: 10px;
     }
 
     .relfaz-fazenda-lista {
-        max-height: 180px;
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 20;
+        min-width: 240px;
+        max-height: 300px;
         overflow-y: auto;
-        padding-right: 4px;
+        margin-top: 4px;
+        padding: 6px 12px;
+        text-align: left;
+        background: #fff;
+        border: 1px solid #d5dade;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    }
+
+    .relfaz-fazenda-aberta .relfaz-fazenda-lista {
+        display: block;
     }
 
     .relfaz-fazenda-item {
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 11px;
+        font-size: 13px;
         font-weight: normal;
-        padding: 6px 2px;
+        padding: 7px 2px;
         margin: 0;
         cursor: pointer;
     }
@@ -72,11 +104,6 @@
         height: 10px;
         border-radius: 50%;
         flex-shrink: 0;
-    }
-
-    .relfaz-main {
-        flex: 1 1 320px;
-        min-width: 0;
     }
 
     .relfaz-toolbar {
@@ -125,7 +152,7 @@
     }
 
     #relfaz_periodo_titulo {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 600;
         color: #333;
     }
@@ -140,7 +167,7 @@
     .relfaz-view-btn {
         border: none;
         background: transparent;
-        font-size: 12px;
+        font-size: 13px;
         padding: 5px 12px;
         border-radius: 5px;
         cursor: pointer;
@@ -161,7 +188,7 @@
 
     .relfaz-fazenda-titulo {
         margin: 0 0 10px;
-        font-size: 13px;
+        font-size: 15px;
         font-weight: 400;
         color: #555;
         text-align: left;
@@ -178,13 +205,38 @@
         display: none;
     }
 
+    /* Colunas: 3 cards por linha; 2 com o menu aberto ou tela média; 1 no celular */
+    .relfaz-cards.row {
+        margin-left: -8px;
+        margin-right: -8px;
+    }
+
     .relfaz-cards > div {
         display: flex;
-        margin-bottom: 15px;
+        flex: 0 0 33.3333%;
+        max-width: 33.3333%;
+        min-width: 0;
+        padding: 0 8px;
+        margin-bottom: 16px;
+    }
+
+    @media (max-width: 1499.98px) {
+        #container:not(.sidebar-closed) .relfaz-cards > div {
+            flex-basis: 50%;
+            max-width: 50%;
+        }
+    }
+
+    @media (max-width: 1199.98px) {
+        .relfaz-cards > div {
+            flex-basis: 50%;
+            max-width: 50%;
+        }
     }
 
     .relfaz-card {
         width: 100%;
+        min-width: 0;
         border: 1px solid #e3e6e8;
         border-radius: 12px;
         background: #fff;
@@ -192,7 +244,7 @@
     }
 
     .relfaz-card-titulo {
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 700;
         color: #333;
         margin-bottom: 6px;
@@ -205,7 +257,7 @@
     }
 
     .relfaz-item {
-        font-size: 13px;
+        font-size: 15px;
         color: #333;
         padding: 7px 0;
     }
@@ -229,7 +281,7 @@
     }
 
     .relfaz-item-olho {
-        font-size: 12px;
+        font-size: 14px;
         color: #8a9097;
         margin-left: 4px;
     }
@@ -248,7 +300,7 @@
         padding: 8px 12px;
         background: #f7f8f9;
         border-radius: 8px;
-        font-size: 12px;
+        font-size: 13px;
         color: #555;
     }
 
@@ -278,7 +330,7 @@
 
     .relfaz-lista-nutricao th {
         padding: 0 8px 4px 0;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
         color: #8a9097;
     }
@@ -295,13 +347,17 @@
 
     .relfaz-lista-sub {
         display: block;
-        font-size: 11px;
+        font-size: 12px;
         color: #8a9097;
     }
 
     .relfaz-lista-nutricao td:last-child {
         padding-right: 0;
         white-space: nowrap;
+    }
+
+    .relfaz-lista-remedios td:last-child {
+        white-space: normal;
     }
 
     .relfaz-lista-nutricao tr.relfaz-nutricao-grupo td {
@@ -330,13 +386,13 @@
 
     .relfaz-item-detalhe {
         display: block;
-        font-size: 11px;
+        font-size: 13px;
         color: #6c757d;
         margin-top: 2px;
     }
 
     .relfaz-valor {
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 700;
     }
 
@@ -354,12 +410,12 @@
         display: block;
         white-space: pre-line;
         word-wrap: break-word;
-        font-size: 12px;
+        font-size: 13px;
         color: #555;
     }
 
     .relfaz-badge {
-        font-size: 11px;
+        font-size: 13px;
         padding: 3px 9px;
         border-radius: 8px;
         white-space: nowrap;
@@ -389,15 +445,14 @@
     }
 
     @media (max-width: 767.98px) {
-        .relfaz-sidebar {
-            flex: 1 1 100%;
-            width: 100%;
-            border-right: none;
-            border-bottom: 1px solid #e3e6e8;
+        #container .relfaz-cards > div {
+            flex-basis: 100%;
+            max-width: 100%;
         }
 
-        .relfaz-main {
-            flex: 1 1 100%;
+        .relfaz-toolbar-nav {
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         .relfaz-toolbar {
@@ -463,7 +518,8 @@
 ?>
 
 <!-- container section start -->
-<section id="container" class="">
+<!-- sidebar-closed: esta tela abre com o menu recuado (as 3 barrinhas do topo abrem) -->
+<section id="container" class="sidebar-closed">
 
     <!--sidebar start-->
     <?php
@@ -488,35 +544,37 @@
             <div class="row">
                 <div class="col-lg-12">
 
-                    <div class="relfaz-body-flex">
-                        <div class="relfaz-sidebar">
-                            <div class="relfaz-filtro-titulo">Fazendas</div>
-                            <div class="relfaz-fazenda-lista">
-                                <?php
-                                    // Mesmo layout e mesma paleta de cores da Agenda (seleção única: radio)
-                                    $paleta_cores_fazenda = array('#378ADD', '#1D9E75', '#D85A30', '#993556', '#BA7517', '#7F77DD', '#639922', '#4A90A4');
-                                    $indice_cor_fazenda = 0;
-
-                                    while ($reg_local = mysqli_fetch_object($tbl_local)) {
-                                        if (in_array((string) $reg_local->tbl_pessoa_id, $array_locais_usuario)) {
-                                            $cor_fazenda = $paleta_cores_fazenda[$indice_cor_fazenda % count($paleta_cores_fazenda)];
-                                            $indice_cor_fazenda++;
-                                ?>
-                                            <label class="relfaz-fazenda-item">
-                                                <input type="radio" name="relfaz_fazenda" class="relfaz-fazenda-radio" value="<?php echo (int) $reg_local->tbl_pessoa_id; ?>">
-                                                <span class="relfaz-fazenda-dot" style="background: <?php echo $cor_fazenda; ?>;"></span>
-                                                <?php echo htmlspecialchars($reg_local->tbl_pessoa_nome); ?>
-                                            </label>
-                                <?php
-                                        }
-                                    }
-                                ?>
-                            </div>
-                        </div>
-
-                        <div class="relfaz-main">
+                    <div class="relfaz-body">
                             <div class="relfaz-toolbar">
                                 <div class="relfaz-toolbar-nav">
+                                    <div class="relfaz-fazenda-seletor" id="relfaz_fazenda_seletor">
+                                        <button type="button" class="relfaz-fazenda-botao" id="relfaz_fazenda_botao">
+                                            <span class="relfaz-fazenda-dot" style="display: none;"></span>
+                                            <span class="relfaz-fazenda-nome">Selecione a Fazenda</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </button>
+                                        <div class="relfaz-fazenda-lista">
+                                        <?php
+                                            // Mesmo layout e mesma paleta de cores da Agenda (seleção única: radio)
+                                            $paleta_cores_fazenda = array('#378ADD', '#1D9E75', '#D85A30', '#993556', '#BA7517', '#7F77DD', '#639922', '#4A90A4');
+                                            $indice_cor_fazenda = 0;
+
+                                            while ($reg_local = mysqli_fetch_object($tbl_local)) {
+                                                if (in_array((string) $reg_local->tbl_pessoa_id, $array_locais_usuario)) {
+                                                    $cor_fazenda = $paleta_cores_fazenda[$indice_cor_fazenda % count($paleta_cores_fazenda)];
+                                                    $indice_cor_fazenda++;
+                                        ?>
+                                                    <label class="relfaz-fazenda-item">
+                                                        <input type="radio" name="relfaz_fazenda" class="relfaz-fazenda-radio" autocomplete="off" value="<?php echo (int) $reg_local->tbl_pessoa_id; ?>">
+                                                        <span class="relfaz-fazenda-dot" style="background: <?php echo $cor_fazenda; ?>;"></span>
+                                                        <?php echo htmlspecialchars($reg_local->tbl_pessoa_nome); ?>
+                                                    </label>
+                                        <?php
+                                                }
+                                            }
+                                        ?>
+                                        </div>
+                                    </div>
                                     <button type="button" class="btn btn-default btn-sm" id="relfaz_hoje">Hoje</button>
                                     <i class="fas fa-chevron-left" id="relfaz_anterior" data-toggle="tooltip" data-placement="bottom" title="Período anterior"></i>
                                     <i class="fas fa-chevron-right" id="relfaz_proximo" data-toggle="tooltip" data-placement="bottom" title="Próximo período"></i>
@@ -536,7 +594,6 @@
                             <div class="relfaz-dados-area" id="relfaz_dados">
                                 <div class="relfaz-mensagem-vazia">Selecione uma Fazenda</div>
                             </div>
-                        </div>
                     </div>
 
                 </div>

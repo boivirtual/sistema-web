@@ -1,5 +1,5 @@
 <?php
-   define("Versao", "8059");
+   define("Versao", "8060");
 
    //ob_start();
    //header('Content-7ype: text/html; charset=utf-8');

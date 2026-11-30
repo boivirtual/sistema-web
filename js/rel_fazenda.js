@@ -1,5 +1,5 @@
 // Relatórios da Fazenda
-// Filtros: Fazenda (lista de seleção única, mesmo layout da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
+// Filtros: Fazenda (botão no topo que abre a lista de seleção única, com as bolinhas da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
 
 var relfazPeriodo = 'D';          // D = Diário, S = Semanal, M = Mensal
 var relfazDataBase = relfazHoje(); // data de referência do período exibido
@@ -12,6 +12,28 @@ var RELFAZ_MESES_ABREV = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.',
 $(document).ready(function() {
 
     relfazAtualizarTitulo();
+
+    // A tela abre com o menu recuado. O scripts.js reexibe o menu ao carregar e ao redimensionar;
+    // enquanto estiver recuado, mantém escondido (senão as 3 barrinhas pediriam dois cliques).
+    relfazManterMenuRecuado();
+    $(window).on('load resize', relfazManterMenuRecuado);
+
+    // Fazenda: o botão abre/fecha a lista; clicar fora ou Esc fecha
+    $(document).on('click', '#relfaz_fazenda_botao', function() {
+        $('#relfaz_fazenda_seletor').toggleClass('relfaz-fazenda-aberta');
+    });
+
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('#relfaz_fazenda_seletor').length) {
+            $('#relfaz_fazenda_seletor').removeClass('relfaz-fazenda-aberta');
+        }
+    });
+
+    $(document).on('keydown', function(e) {
+        if (e.which == 27) {
+            $('#relfaz_fazenda_seletor').removeClass('relfaz-fazenda-aberta');
+        }
+    });
 
     $(document).on('click', '#relfaz_hoje', function() {
         relfazDataBase = relfazHoje();
@@ -35,6 +57,13 @@ $(document).ready(function() {
     });
 
     $(document).on('change', '.relfaz-fazenda-radio', function() {
+        var $item = $(this).closest('.relfaz-fazenda-item');
+        var $botao = $('#relfaz_fazenda_botao');
+
+        $botao.find('.relfaz-fazenda-nome').text($.trim($item.text()));
+        $botao.find('.relfaz-fazenda-dot').css('background', $item.find('.relfaz-fazenda-dot').css('background-color')).show();
+        $('#relfaz_fazenda_seletor').removeClass('relfaz-fazenda-aberta');
+
         relfazAtualizar();
     });
 
@@ -66,6 +95,12 @@ $(document).ready(function() {
         relfazAtualizar();
     });
 });
+
+function relfazManterMenuRecuado() {
+    if ($('#container').hasClass('sidebar-closed') && $(window).width() > 768) {
+        $('#sidebar > ul').hide();
+    }
+}
 
 function relfazHoje() {
     var d = new Date();
@@ -295,7 +330,7 @@ function relfazListaNutricao(nutricoes) {
     return '<table class="relfaz-lista-nutricao">' + linhas + '</table>';
 }
 
-// Remédios aplicados no curral: Categoria - Qtde (brinco) | Tipo | Produto (sintomas) | Qtde por cabeça
+// Remédios aplicados no curral: Categoria - Qtde (brinco) | Tipo | Produto (qtde por cabeça e sintomas embaixo)
 // A categoria aparece só na 1ª linha do grupo, como no app.
 function relfazListaRemedios(remedios) {
     if (!remedios || !remedios.length) {
@@ -318,16 +353,17 @@ function relfazListaRemedios(remedios) {
                +   '<td>' + categoria + '</td>'
                +   '<td>' + relfazEscapar(m.tipo) + '</td>'
                +   '<td>' + relfazEscapar(m.produto)
+               +     (m.dose ? '<span class="relfaz-lista-sub">Qtde/Cabeça: ' + relfazEscapar(m.dose)
+                             + (m.unidade ? ' ' + relfazEscapar(m.unidade) : '') + '</span>' : '')
                +     (m.sintomas && m.sintomas.length
                         ? '<span class="relfaz-lista-sub">' + $.map(m.sintomas, relfazEscapar).join(', ') + '</span>' : '')
                +   '</td>'
-               +   '<td class="text-right">' + relfazEscapar(m.dose) + (m.unidade ? ' ' + relfazEscapar(m.unidade) : '') + '</td>'
                + '</tr>';
         grupoAnterior = grupo;
     });
 
-    return '<div class="relfaz-lista-rolagem"><table class="relfaz-lista-nutricao">'
-         + '<thead><tr><th>Categoria</th><th>Tipo</th><th>Produto</th><th class="text-right">Qtde/Cabeça</th></tr></thead>'
+    return '<div class="relfaz-lista-rolagem"><table class="relfaz-lista-nutricao relfaz-lista-remedios">'
+         + '<thead><tr><th>Categoria</th><th>Tipo</th><th>Produto</th></tr></thead>'
          + '<tbody>' + linhas + '</tbody></table></div>';
 }
 
@@ -377,7 +413,7 @@ function relfazItemSimNao(icone, cor, texto, valor, lista, tituloOlho) {
 }
 
 function relfazCard(icone, cor, titulo, itens) {
-    return '<div class="col-md-6">'
+    return '<div>'
          +   '<div class="relfaz-card">'
          +     '<div class="relfaz-card-titulo"><i class="' + icone + ' relfaz-texto-' + cor + '"></i> ' + titulo + '</div>'
          +     '<ul class="relfaz-card-lista">' + itens + '</ul>'
