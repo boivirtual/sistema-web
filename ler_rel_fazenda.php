@@ -193,6 +193,28 @@
             mysqli_stmt_close($st);
         }
 
+        // Animais pesados no dia, finalizada ou não a pesagem (sem as excluídas). Contado na hora: o número
+        // gravado no resumo não inclui o que foi pesado ou enviado depois dele. O item da pesagem
+        // individual vale 1 animal; o do lote traz a quantidade. Item ainda sem peso não conta.
+        // Se a consulta falhar, fica o número gravado no resumo.
+        $st = mysqli_prepare($conector, "SELECT SUM(CASE WHEN I.tbl_ite_pesagem_qtd_animais > 0
+                                                         THEN I.tbl_ite_pesagem_qtd_animais ELSE 1 END)
+                                           FROM tbl_pesagem AS P
+                                           JOIN tbl_item_pesagem AS I
+                                             ON I.tbl_ite_pesagem_numero_id = P.tbl_pesagem_id
+                                          WHERE P.tbl_pesagem_codigo_local = ? AND P.tbl_pesagem_data = ?
+                                            AND IFNULL(P.tbl_pesagem_lixeira, 0) = 0
+                                            AND I.tbl_ite_pesagem_peso > 0");
+        if ($st) {
+            mysqli_stmt_bind_param($st, 'is', $fazenda, $inicio);
+            mysqli_stmt_execute($st);
+            mysqli_stmt_bind_result($st, $total_pesados);
+            if (mysqli_stmt_fetch($st)) {
+                $registros[0]['pesados'] = (int) $total_pesados;
+            }
+            mysqli_stmt_close($st);
+        }
+
         // Nutrição distribuída no dia, por pasto e produto
         $st = mysqli_prepare($conector, "SELECT tbl_pasto_descricao, tbl_produto_descricao,
                                                 SUM(tbl_nutricao_quantidade_produto), tab_codigo_unidade_produtos
