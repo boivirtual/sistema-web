@@ -433,6 +433,8 @@
 
     .relfaz-texto-azul  { color: #378ADD; margin-right: 4px; }
     .relfaz-texto-verde { color: #1D9E75; margin-right: 4px; }
+    .relfaz-texto-laranja { color: #D15C00; margin-right: 4px; }
+    .relfaz-texto-roxo    { color: #7F77DD; margin-right: 4px; }
 
     .relfaz-mensagem-vazia {
         display: flex;

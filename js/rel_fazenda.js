@@ -502,5 +502,12 @@ function relfazCardsDiario(r, retorno) {
          + relfazCard('fas fa-clipboard-list', 'azul', 'Atividades registradas', atividades)
          + relfazCard('fas fa-clipboard-check', 'verde', 'Conferência do rebanho', conferencia)
          + relfazCard('fas fa-syringe', 'azul', 'Atividades do curral', relfazItensCurral(r))
+         // Por enquanto só o título; o conteúdo entra nas próximas etapas
+         + relfazCard('fas fa-seedling', 'verde', 'Nutrição e misturas', '')
+         + relfazCard('fas fa-tools', 'azul', 'Serviços', '')
+         + relfazCard('fas fa-hands-helping', 'laranja', 'Solicitação de serviços', '')
+         + relfazCard('fas fa-truck-loading', 'roxo', 'Chegada e saída de produtos', '')
+         + relfazCard('fas fa-tractor', 'verde', 'Trator / Bomba d\'água', '')
+         + relfazCard('fas fa-users', 'azul', 'Equipe do dia', '')
          + '</div>';
 }
