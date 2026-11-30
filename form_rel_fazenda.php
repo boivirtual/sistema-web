@@ -276,6 +276,29 @@
         vertical-align: top;
     }
 
+    .relfaz-lista-nutricao th {
+        padding: 0 8px 4px 0;
+        font-size: 11px;
+        font-weight: 600;
+        color: #8a9097;
+    }
+
+    .relfaz-lista-nutricao th:last-child {
+        padding-right: 0;
+        white-space: nowrap;
+    }
+
+    /* Remédios: tabela larga rola dentro da lista, sem estourar o card */
+    .relfaz-lista-rolagem {
+        overflow-x: auto;
+    }
+
+    .relfaz-lista-sub {
+        display: block;
+        font-size: 11px;
+        color: #8a9097;
+    }
+
     .relfaz-lista-nutricao td:last-child {
         padding-right: 0;
         white-space: nowrap;

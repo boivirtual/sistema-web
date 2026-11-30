@@ -61,7 +61,9 @@
                                             tbl_resumo_diario_conferiu_gado, tbl_resumo_diario_pastos_conferidos,
                                             tbl_resumo_diario_animais_esperados, tbl_resumo_diario_animais_encontrados,
                                             tbl_resumo_diario_conferiu_prenhas, tbl_resumo_diario_pastos_diferenca,
-                                            tbl_resumo_diario_obs_rebanho
+                                            tbl_resumo_diario_obs_rebanho, tbl_resumo_diario_pesados,
+                                            tbl_resumo_diario_curral_atividades, tbl_resumo_diario_remedios,
+                                            tbl_resumo_diario_curral_outras
                                        FROM tbl_resumo_diario
                                       WHERE tbl_resumo_diario_fazenda = ?
                                         AND tbl_resumo_diario_data BETWEEN ? AND ?
@@ -73,7 +75,8 @@
     mysqli_stmt_bind_param($st, 'iss', $fazenda, $inicio, $fim);
     mysqli_stmt_execute($st);
     mysqli_stmt_bind_result($st, $data, $tipo, $usuario, $chuva_mm, $mudou_pasto, $nutricao, $nascimentos, $abortos, $mortes, $conferiu_gado, $pastos_conferidos,
-                            $animais_esperados, $animais_encontrados, $conferiu_prenhas, $pastos_diferenca, $obs_rebanho);
+                            $animais_esperados, $animais_encontrados, $conferiu_prenhas, $pastos_diferenca, $obs_rebanho,
+                            $pesados, $curral_atividades, $remedios, $curral_outras);
     // Listas de pastos gravadas pelo app em JSON [{id, nome}, ...] -> só os nomes
     function nomes_dos_pastos($json) {
         $nomes = array();
@@ -86,6 +89,49 @@
             }
         }
         return $nomes;
+    }
+
+    // Códigos das atividades do curral gravados pelo app em JSON: lotes, remedio, marcacao, desmama, descorna, nenhuma
+    function atividades_do_curral($json) {
+        $codigos = array();
+        $lista = json_decode((string) $json, true);
+        if (is_array($lista)) {
+            foreach ($lista as $codigo) {
+                if (is_string($codigo)) {
+                    $codigos[] = $codigo;
+                }
+            }
+        }
+        return $codigos;
+    }
+
+    // Remédios aplicados, gravados pelo app em JSON (modal "Aplicação de Remédio(s)")
+    function remedios_aplicados($json) {
+        $aplicacoes = array();
+        $lista = json_decode((string) $json, true);
+        if (is_array($lista)) {
+            foreach ($lista as $r) {
+                if (!is_array($r)) {
+                    continue;
+                }
+                $aplicacao = array('qtde' => isset($r['qtde']) && is_numeric($r['qtde']) ? (int) $r['qtde'] : null);
+
+                foreach (array('categoria', 'brinco', 'tipo', 'produto', 'dose', 'unidade') as $campo) {
+                    $aplicacao[$campo] = isset($r[$campo]) && is_scalar($r[$campo]) ? trim((string) $r[$campo]) : '';
+                }
+
+                $aplicacao['sintomas'] = array();
+                if (isset($r['sintomas']) && is_array($r['sintomas'])) {
+                    foreach ($r['sintomas'] as $sintoma) {
+                        if (is_string($sintoma) && trim($sintoma) !== '') {
+                            $aplicacao['sintomas'][] = trim($sintoma);
+                        }
+                    }
+                }
+                $aplicacoes[] = $aplicacao;
+            }
+        }
+        return $aplicacoes;
     }
 
     while (mysqli_stmt_fetch($st)) {
@@ -107,7 +153,11 @@
             'animais_encontrados' => $animais_encontrados === null ? null : (int) $animais_encontrados,
             'conferiu_prenhas'    => $conferiu_prenhas === null ? null : (string) $conferiu_prenhas, // S, N
             'pastos_diferenca'    => nomes_dos_pastos($pastos_diferenca), // pastos onde o encontrado não bateu
-            'obs_rebanho'         => trim((string) $obs_rebanho)
+            'obs_rebanho'         => trim((string) $obs_rebanho),
+            'pesados'             => $pesados === null ? null : (int) $pesados,
+            'curral_atividades'   => atividades_do_curral($curral_atividades),
+            'remedios'            => remedios_aplicados($remedios),
+            'curral_outras'       => trim((string) $curral_outras)
         );
     }
     mysqli_stmt_close($st);

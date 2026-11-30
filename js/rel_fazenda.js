@@ -295,6 +295,71 @@ function relfazListaNutricao(nutricoes) {
     return '<table class="relfaz-lista-nutricao">' + linhas + '</table>';
 }
 
+// Remédios aplicados no curral: Categoria - Qtde (brinco) | Tipo | Produto (sintomas) | Qtde por cabeça
+// A categoria aparece só na 1ª linha do grupo, como no app.
+function relfazListaRemedios(remedios) {
+    if (!remedios || !remedios.length) {
+        return '<span class="relfaz-lista-vazia">Nenhum remédio informado no resumo.</span>';
+    }
+    var linhas = '';
+    var grupoAnterior = null;
+
+    $.each(remedios, function(i, m) {
+        var grupo = m.categoria + '|' + m.qtde + '|' + m.brinco;
+        var novo = (grupo !== grupoAnterior);
+        var categoria = '';
+
+        if (novo) {
+            categoria = relfazEscapar(m.categoria) + (m.qtde !== null ? ' - ' + relfazNumero(m.qtde) : '')
+                      + (m.brinco ? '<span class="relfaz-lista-sub">Brinco ' + relfazEscapar(m.brinco) + '</span>' : '');
+        }
+
+        linhas += '<tr' + (novo && i > 0 ? ' class="relfaz-nutricao-grupo"' : '') + '>'
+               +   '<td>' + categoria + '</td>'
+               +   '<td>' + relfazEscapar(m.tipo) + '</td>'
+               +   '<td>' + relfazEscapar(m.produto)
+               +     (m.sintomas && m.sintomas.length
+                        ? '<span class="relfaz-lista-sub">' + $.map(m.sintomas, relfazEscapar).join(', ') + '</span>' : '')
+               +   '</td>'
+               +   '<td class="text-right">' + relfazEscapar(m.dose) + (m.unidade ? ' ' + relfazEscapar(m.unidade) : '') + '</td>'
+               + '</tr>';
+        grupoAnterior = grupo;
+    });
+
+    return '<div class="relfaz-lista-rolagem"><table class="relfaz-lista-nutricao">'
+         + '<thead><tr><th>Categoria</th><th>Tipo</th><th>Produto</th><th class="text-right">Qtde/Cabeça</th></tr></thead>'
+         + '<tbody>' + linhas + '</tbody></table></div>';
+}
+
+// Card Atividades do curral (Seção 4 do Resumo no app)
+function relfazItensCurral(r) {
+    var marcadas = r.curral_atividades || [];
+
+    function marcada(codigo) {
+        return $.inArray(codigo, marcadas) >= 0 ? 'S' : 'N';
+    }
+
+    var itens = relfazItemQuantidade('fas fa-weight', 'azul', 'Animais pesados', r.pesados);
+
+    itens += relfazItemSimNao('fas fa-code-branch', 'azul', 'Separou os lotes', marcada('lotes'));
+    itens += relfazItemSimNao('fas fa-syringe', 'verde', 'Aplicou remédio(s)', marcada('remedio'),
+                              relfazListaRemedios(r.remedios), 'Ver remédios aplicados');
+    itens += relfazItemSimNao('fas fa-tag', 'azul', 'Tatuagem ou marcação', marcada('marcacao'));
+    itens += relfazItemSimNao('fas fa-child', 'verde', 'Desmama', marcada('desmama'));
+    itens += relfazItemSimNao('fas fa-cut', 'amarelo', 'Descorna (mochação)', marcada('descorna'));
+
+    if (marcada('nenhuma') == 'S') {
+        itens += relfazItem('fas fa-ban', 'amarelo', 'Nenhuma das atividades');
+    }
+
+    if (r.curral_outras) {
+        itens += relfazItem('fas fa-comment-alt', 'azul', 'Outras atividades ou observações', null, null,
+                            '<span class="relfaz-detalhe-obs">' + relfazEscapar(r.curral_outras) + '</span>');
+    }
+
+    return itens;
+}
+
 // Atividade com quantidade (nascimentos, abortos, mortes): mostra o número; sem ocorrência = "Não"
 function relfazItemQuantidade(icone, cor, texto, quantidade) {
     if (quantidade !== null && quantidade > 0) {
@@ -399,5 +464,6 @@ function relfazCardsDiario(r, retorno) {
     return '<div class="row relfaz-cards">'
          + relfazCard('fas fa-clipboard-list', 'azul', 'Atividades registradas', atividades)
          + relfazCard('fas fa-clipboard-check', 'verde', 'Conferência do rebanho', conferencia)
+         + relfazCard('fas fa-syringe', 'azul', 'Atividades do curral', relfazItensCurral(r))
          + '</div>';
 }
