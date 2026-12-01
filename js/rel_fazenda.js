@@ -18,6 +18,15 @@ $(document).ready(function() {
     relfazManterMenuRecuado();
     $(window).on('load resize', relfazManterMenuRecuado);
 
+    // Só os cards rolam: a altura da área acompanha o tamanho da tela (inclusive girar o celular e abrir o menu)
+    relfazAjustarAltura();
+    $(window).on('load resize orientationchange', function() {
+        setTimeout(relfazAjustarAltura, 0);
+    });
+    $(document).on('click', '.toggle-nav', function() {
+        setTimeout(relfazAjustarAltura, 0);
+    });
+
     // Fazenda: o botão abre/fecha a lista; clicar fora ou Esc fecha
     $(document).on('click', '#relfaz_fazenda_botao', function() {
         $('#relfaz_fazenda_seletor').toggleClass('relfaz-fazenda-aberta');
@@ -105,6 +114,32 @@ function relfazManterMenuRecuado() {
     }, 0);
 }
 
+// Dá à área de dados o espaço que sobra na tela, para o topo, os filtros e o responsável ficarem parados e só
+// os cards rolarem (normalmente quem rola é o #main-content inteiro). Sem espaço suficiente (celular deitado),
+// a página volta a rolar inteira.
+function relfazAjustarAltura() {
+    var $area = $('#relfaz_dados');
+    var $body = $('body').addClass('relfaz-fixo');
+    var principal = document.getElementById('main-content');
+    var topo = $area[0].getBoundingClientRect().top + principal.scrollTop;
+    var altura = Math.floor(Math.min(principal.getBoundingClientRect().bottom, window.innerHeight) - topo - 6);
+
+    if (altura >= 220) {
+        $area.css('height', altura + 'px');
+        principal.scrollTop = 0;
+
+        // Bordas e espaços abaixo da área: desconta o que ainda passar do fim da tela
+        var sobra = principal.scrollHeight - principal.clientHeight;
+        if (sobra > 0) {
+            $area.css('height', (altura - sobra) + 'px');
+        }
+    }
+    else {
+        $body.removeClass('relfaz-fixo');
+        $area.css('height', '');
+    }
+}
+
 function relfazHoje() {
     var d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -186,6 +221,8 @@ function relfazAtualizarTitulo() {
     $('#relfaz_anterior, #relfaz_proximo').toggle(!diario);
     $('#relfaz_calendario').css('display', diario ? 'inline-block' : 'none');
     $('#relfaz_data_dia').val(relfazDataISO(relfazDataBase));
+
+    relfazAjustarAltura();
 }
 
 function relfazAtualizar() {
@@ -285,6 +322,13 @@ function relfazMontarDados(retorno, periodo) {
 
     $('#relfaz_dados').html(html);
     $('#relfaz_dados [data-toggle="tooltip"]').tooltip({ container: 'body' });
+
+    // O tooltip fica fora da área que rola: some ao rolar
+    $('#relfaz_dados .relfaz-rolagem').on('scroll', function() {
+        $('.tooltip').remove();
+    });
+
+    relfazAjustarAltura(); // o "dia(s) com registro" pode quebrar a linha dos filtros no celular
 }
 
 // Valor em destaque dentro do marcador (mm de chuva, quantidades, encontrado / esperado)
@@ -679,7 +723,7 @@ function relfazCardsDiario(r, retorno) {
                                   '<span class="relfaz-detalhe-obs">' + relfazEscapar(r.obs_rebanho) + '</span>');
     }
 
-    return '<div class="row relfaz-cards">'
+    return '<div class="relfaz-rolagem"><div class="row relfaz-cards">'
          + relfazCard('fas fa-clipboard-list', 'azul', 'Atividades registradas', atividades)
          + relfazCard('fas fa-clipboard-check', 'verde', 'Conferência do rebanho', conferencia)
          + relfazCard('fas fa-syringe', 'azul', 'Atividades do curral', relfazItensCurral(r))
@@ -689,5 +733,5 @@ function relfazCardsDiario(r, retorno) {
          + relfazCard('fas fa-truck-loading', 'roxo', 'Chegada e saída de produtos', relfazItensChegadas(r))
          + relfazCard('fas fa-tractor', 'verde', 'Trator / Bomba d\'água', relfazItensTrator(r))
          + relfazCard('fas fa-users', 'azul', 'Equipe do dia', relfazItensEquipe(r))
-         + '</div>';
+         + '</div></div>';
 }

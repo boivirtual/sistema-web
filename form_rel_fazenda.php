@@ -192,6 +192,49 @@
         min-height: 450px;
     }
 
+    /* Só os cards rolam (altura calculada em relfazAjustarAltura): topo, filtros e responsável ficam parados */
+    .relfaz-fixo .relfaz-dados-area {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding-bottom: 0;
+        overflow: hidden;
+    }
+
+    .relfaz-fixo .relfaz-responsavel {
+        flex: none;
+    }
+
+    .relfaz-fixo .relfaz-rolagem {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0 -16px;
+        padding: 0 16px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .relfaz-fixo .relfaz-mensagem-vazia {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .relfaz-fixo .wrapper {
+        padding-bottom: 4px;
+        vertical-align: top;
+    }
+
+    @media print {
+        .relfaz-fixo .relfaz-dados-area,
+        .relfaz-fixo .relfaz-rolagem {
+            display: block;
+            height: auto !important;
+            overflow: visible;
+        }
+    }
+
     .relfaz-responsavel {
         margin: 0 0 10px;
         font-size: 15px;
@@ -478,6 +521,21 @@
         #container .relfaz-cards > div {
             flex-basis: 100%;
             max-width: 100%;
+        }
+
+        /* Celular: topo mais compacto, para sobrar mais espaço para os cards */
+        .relfaz-fixo .page-header {
+            margin: 4px 0;
+            font-size: 18px;
+        }
+
+        .relfaz-fixo .relfaz-toolbar {
+            padding: 8px 10px;
+            gap: 8px;
+        }
+
+        .relfaz-fixo .relfaz-dados-area {
+            padding-top: 8px;
         }
 
         .relfaz-toolbar-nav {
