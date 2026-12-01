@@ -442,16 +442,6 @@
     }
 
     /* Quantidade digitada em texto livre ("10 sacos de 30 kg"): em destaque, mas quebra a linha */
-    .relfaz-valor-texto {
-        display: block;
-        max-width: 140px;
-        font-size: 15px;
-        font-weight: 700;
-        text-align: center;
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
     .relfaz-item-motivo {
         font-size: 13px;
         color: #6c757d;
@@ -469,6 +459,29 @@
     .relfaz-detalhe-pastos {
         display: block;
         margin-bottom: 4px;
+    }
+
+    /* Linhas abertas pelo olho (serviços, solicitações, chegadas e saídas): respeitam as quebras digitadas no app */
+    .relfaz-detalhe-linha {
+        display: block;
+        margin-bottom: 4px;
+        white-space: pre-line;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    .relfaz-detalhe-bloco + .relfaz-detalhe-bloco {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #e3e6e8;
+    }
+
+    /* Texto digitado no marcador (urgência "Outro"): quebra a linha em vez de estourar o card */
+    .relfaz-badge-quebra {
+        display: inline-block;
+        max-width: 150px;
+        white-space: normal;
+        word-wrap: break-word;
     }
 
     .relfaz-detalhe-diferenca {

@@ -518,11 +518,6 @@ function relfazItensEquipe(r) {
     return itens;
 }
 
-// Texto livre digitado no app, respeitando as quebras de linha
-function relfazTextoLivre(texto) {
-    return texto ? '<span class="relfaz-detalhe-obs">' + relfazEscapar(texto) + '</span>' : '';
-}
-
 // Card Nutrição e misturas (Seção 5 do Resumo no app): uma linha por mistura, com o total em destaque
 // (quando todos os produtos têm a mesma unidade); o olho mostra os produtos
 function relfazItensMisturas(r) {
@@ -555,7 +550,12 @@ function relfazItensMisturas(r) {
     return itens || relfazItem('fas fa-blender', 'cinza', 'Nenhuma mistura feita');
 }
 
-// Card Serviços (Seção 6): tipo, andamento e descrição; o olho mostra o que fazer, máquina e pastos
+// Linha da lista aberta pelo olho: "Rótulo: valor"; sem valor, não aparece. O valor já vem escapado.
+function relfazLinhaDetalhe(rotulo, valor) {
+    return valor ? '<span class="relfaz-detalhe-linha">' + rotulo + ': ' + valor + '</span>' : '';
+}
+
+// Card Serviços (Seção 6): só o tipo e o andamento; o olho mostra o restante
 function relfazItensServicos(r) {
     var andamentos = {
         'Feito':        { icone: 'fas fa-check',          cor: 'verde' },
@@ -566,55 +566,58 @@ function relfazItensServicos(r) {
 
     $.each(r.servicos || [], function(i, s) {
         var a = andamentos[s.andamento] || { icone: 'fas fa-tools', cor: 'azul' };
-        var detalhes = '';
-
-        function linha(rotulo, valor) {
-            if (valor) {
-                detalhes += '<span class="relfaz-detalhe-pastos">' + rotulo + ': ' + valor + '</span>';
-            }
-        }
-
-        linha(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', $.map(s.acoes || [], relfazEscapar).join(', '));
-        linha('Tipo de limpeza', relfazEscapar(s.tipo_limpeza));
-        linha('Máquina', relfazEscapar(s.maquina));
-        linha('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '));
+        var detalhes = relfazLinhaDetalhe(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', $.map(s.acoes || [], relfazEscapar).join(', '))
+                     + relfazLinhaDetalhe('Tipo de limpeza', relfazEscapar(s.tipo_limpeza))
+                     + relfazLinhaDetalhe('Máquina', relfazEscapar(s.maquina))
+                     + relfazLinhaDetalhe('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '))
+                     + relfazLinhaDetalhe('Descrição', relfazEscapar(s.descricao));
 
         itens += relfazItem(a.icone, a.cor, relfazEscapar(s.tipo), relfazEscapar(s.andamento), null,
-                            relfazTextoLivre(s.descricao), detalhes, { titulo: 'Ver detalhes' });
+                            null, detalhes, { titulo: 'Ver detalhes' });
     });
 
     return itens || relfazItem('fas fa-tools', 'cinza', 'Nenhum serviço necessário');
 }
 
-// Card Solicitação de produtos (Seção 7): descrição e quantidade; a cor segue a urgência, como no app
+// Card Solicitação de produtos (Seção 7): só o tipo e a urgência (que dá a cor, como no app); o olho mostra o restante
 function relfazItensPedidos(r) {
     var cores = { 'Até amanhã': 'vermelho', 'Semana que vem': 'amarelo-vivo', 'Manutenção de estoque': 'verde' };
     var itens = '';
 
     $.each(r.pedidos || [], function(i, p) {
         var urgencia = p.urgencia == 'Outro' && p.urgencia_descricao ? p.urgencia_descricao : p.urgencia;
-        var detalhe = relfazEscapar(p.tipo)
-                    + (urgencia ? '<br>Urgência: ' + relfazEscapar(urgencia) : '');
+        var detalhes = relfazLinhaDetalhe('Descrição', relfazEscapar(p.descricao))
+                     + relfazLinhaDetalhe('Quantidade', relfazEscapar(p.quantidade));
 
-        itens += relfazItem('fas fa-shopping-cart', cores[p.urgencia] || 'azul', relfazEscapar(p.descricao),
-                            p.quantidade ? '<span class="relfaz-valor-texto">' + relfazEscapar(p.quantidade) + '</span>' : '',
-                            null, detalhe);
+        itens += relfazItem('fas fa-shopping-cart', cores[p.urgencia] || 'azul', relfazEscapar(p.tipo),
+                            urgencia ? '<span class="relfaz-badge-quebra">' + relfazEscapar(urgencia) + '</span>' : '',
+                            null, null, detalhes, { titulo: 'Ver detalhes' });
     });
 
     return itens || relfazItem('fas fa-shopping-cart', 'cinza', 'Nenhuma solicitação');
 }
 
-// Card Chegada e saída de produtos (Seção 8): de onde veio / para onde foi e os produtos
+// Card Chegada e saída de produtos (Seção 8): uma linha para Chegada e uma para Saída (só as que houver);
+// o olho mostra de onde veio / para onde foi e os produtos
 function relfazItensChegadas(r) {
-    var itens = '';
+    var detalhes = { chegada: '', saida: '' };
 
     $.each(r.chegadas_saidas || [], function(i, m) {
         var saida = (m.tipo == 'Saída');
 
-        itens += relfazItem(saida ? 'fas fa-sign-out-alt' : 'fas fa-sign-in-alt', saida ? 'amarelo' : 'verde',
-                            (saida ? 'Para: ' : 'De: ') + relfazEscapar(m.local), relfazEscapar(m.tipo), null,
-                            relfazTextoLivre(m.produtos));
+        detalhes[saida ? 'saida' : 'chegada'] += '<div class="relfaz-detalhe-bloco">'
+            + relfazLinhaDetalhe(saida ? 'Para' : 'De', relfazEscapar(m.local))
+            + relfazLinhaDetalhe('Produtos', relfazEscapar(m.produtos))
+            + '</div>';
     });
+
+    var itens = '';
+    if (detalhes.chegada) {
+        itens += relfazItem('fas fa-sign-in-alt', 'verde', 'Chegada', null, null, null, detalhes.chegada, { titulo: 'Ver detalhes' });
+    }
+    if (detalhes.saida) {
+        itens += relfazItem('fas fa-sign-out-alt', 'amarelo', 'Saída', null, null, null, detalhes.saida, { titulo: 'Ver detalhes' });
+    }
 
     return itens || relfazItem('fas fa-truck-loading', 'cinza', 'Nenhuma chegada ou saída');
 }
