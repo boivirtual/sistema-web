@@ -544,36 +544,104 @@ function relfazItensEquipe(r) {
     return itens;
 }
 
-// Card Nutrição e misturas (Seção 5 do Resumo no app): uma linha por mistura, com o total em destaque
-// (quando todos os produtos têm a mesma unidade); o olho mostra os produtos
+// Card Nutrição e misturas (Seção 5 do Resumo no app): gráfico de barras com o total de cada produto somando
+// todas as misturas do dia. Com unidades diferentes (Kg, L...), um gráfico para cada unidade.
 function relfazItensMisturas(r) {
-    var itens = '';
+    var unidades = [];   // ordem em que as unidades aparecem
+    var porUnidade = {}; // unidade -> { produtos: [], porNome: {} }
 
     $.each(r.misturas || [], function(i, produtos) {
-        var linhas = '';
-        var total = 0;
-        var unidades = {};
-
         $.each(produtos, function(j, p) {
             var unidade = p.unidade || 'Kg'; // sem unidade = Kg, como no app
-            var qtde = parseFloat(p.qtde.replace(',', '.')) || 0;
+            var qtde = parseFloat(String(p.qtde).replace(',', '.')) || 0;
+            var nome = $.trim(p.produto) || 'Sem nome';
+            var chave = nome.toUpperCase();
 
-            total += qtde;
-            unidades[unidade] = true;
-            linhas += '<tr><td>' + relfazEscapar(p.produto) + '</td>'
-                   +  '<td class="text-right">' + relfazNumero(qtde) + ' ' + relfazEscapar(unidade) + '</td></tr>';
+            if (!porUnidade[unidade]) {
+                porUnidade[unidade] = { produtos: [], porNome: {} };
+                unidades.push(unidade);
+            }
+            var grupo = porUnidade[unidade];
+            if (!grupo.porNome[chave]) {
+                grupo.porNome[chave] = { nome: nome, total: 0, misturas: [] };
+                grupo.produtos.push(grupo.porNome[chave]);
+            }
+            grupo.porNome[chave].total += qtde;
+            grupo.porNome[chave].misturas.push('Mistura ' + (i + 1) + ': ' + relfazNumero(qtde) + ' ' + unidade);
         });
-
-        var lista_unidades = Object.keys(unidades);
-        var badge = lista_unidades.length == 1
-                  ? relfazValor(relfazNumero(total) + ' ' + relfazEscapar(lista_unidades[0]))
-                  : produtos.length + ' produtos';
-
-        itens += relfazItem('fas fa-blender', 'verde', 'Mistura ' + (i + 1), badge, null, null,
-                            '<table class="relfaz-lista-nutricao">' + linhas + '</table>', { titulo: 'Ver produtos' });
     });
 
-    return itens || relfazItem('fas fa-blender', 'cinza', 'Nenhuma mistura feita');
+    if (!unidades.length) {
+        return relfazItem('fas fa-blender', 'cinza', 'Nenhuma mistura feita');
+    }
+
+    var html = '';
+    $.each(unidades, function(i, unidade) {
+        html += relfazGraficoBarras(porUnidade[unidade].produtos, unidade, unidades.length > 1);
+    });
+    return '<li class="relfaz-grafico-item">' + html + '</li>';
+}
+
+// Gráfico de barras deitadas: nome à esquerda, barra com o valor na ponta, linhas de grade e eixo embaixo.
+// O tooltip mostra quanto foi em cada mistura.
+function relfazGraficoBarras(produtos, unidade, mostrarUnidade) {
+    var maior = 0;
+    $.each(produtos, function(i, p) {
+        maior = Math.max(maior, p.total);
+    });
+
+    var escala = relfazEscalaGrafico(maior);
+    var grade = '';
+    var eixo = '';
+
+    for (var n = 0; n * escala.passo <= escala.maximo + escala.passo / 1000; n++) {
+        var v = n * escala.passo;
+        var pos = (v / escala.maximo * 100) + '%';
+        grade += '<span class="relfaz-grafico-grade" style="left: ' + pos + ';"></span>';
+        eixo += '<span class="relfaz-grafico-marca" style="left: ' + pos + ';">' + relfazNumero(v) + '</span>';
+    }
+
+    var linhas = '';
+    $.each(produtos, function(i, p) {
+        var largura = p.total / escala.maximo * 100;
+        var dica = relfazEscapar(p.misturas.join(' · '));
+
+        linhas += '<div class="relfaz-grafico-linha" data-toggle="tooltip" data-placement="top" title="' + dica + '">'
+                +   '<span class="relfaz-grafico-nome">' + relfazEscapar(p.nome) + '</span>'
+                +   '<span class="relfaz-grafico-area">' + grade
+                +     '<span class="relfaz-grafico-barra" style="width: ' + largura + '%;"></span>'
+                +     '<span class="relfaz-grafico-valor" style="left: ' + largura + '%;">'
+                +       relfazNumero(p.total) + ' ' + relfazEscapar(unidade) + '</span>'
+                +   '</span>'
+                + '</div>';
+    });
+
+    return '<div class="relfaz-grafico">'
+         +   (mostrarUnidade ? '<div class="relfaz-grafico-titulo">Em ' + relfazEscapar(unidade) + '</div>' : '')
+         +   linhas
+         +   '<div class="relfaz-grafico-linha relfaz-grafico-eixo">'
+         +     '<span class="relfaz-grafico-nome"></span>'
+         +     '<span class="relfaz-grafico-area">' + eixo + '</span>'
+         +   '</div>'
+         + '</div>';
+}
+
+// Eixo "redondo" (0, 20, 40... / 0, 25, 50...) com uns 5 intervalos e folga para o valor escrito na ponta da barra
+function relfazEscalaGrafico(maior) {
+    if (maior <= 0) {
+        return { maximo: 1, passo: 1 };
+    }
+    var bruto = maior * 1.25 / 5;
+    var potencia = Math.pow(10, Math.floor(Math.log(bruto) / Math.LN10));
+    var passo = potencia * 10;
+
+    $.each([1, 2, 2.5, 5, 10], function(i, m) {
+        if (m * potencia >= bruto) {
+            passo = m * potencia;
+            return false;
+        }
+    });
+    return { maximo: Math.ceil(maior * 1.25 / passo) * passo, passo: passo };
 }
 
 // Linha da lista aberta pelo olho: "Rótulo: valor"; sem valor, não aparece. O valor já vem escapado.

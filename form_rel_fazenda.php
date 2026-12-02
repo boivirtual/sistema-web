@@ -461,6 +461,94 @@
         margin-bottom: 4px;
     }
 
+    /* Nutrição e misturas: gráfico de barras deitadas (total de cada produto no dia) */
+    .relfaz-grafico-item {
+        padding: 6px 0 4px;
+    }
+
+    .relfaz-grafico + .relfaz-grafico {
+        margin-top: 14px;
+    }
+
+    .relfaz-grafico-titulo {
+        font-size: 12px;
+        font-weight: 600;
+        color: #8a9097;
+        margin-bottom: 4px;
+    }
+
+    .relfaz-grafico-linha {
+        display: flex;
+        align-items: center;
+        height: 30px;
+    }
+
+    .relfaz-grafico-nome {
+        flex: 0 0 38%;
+        max-width: 38%;
+        padding-right: 10px;
+        font-size: 13px;
+        color: #555;
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .relfaz-grafico-area {
+        position: relative;
+        flex: 1 1 auto;
+        align-self: stretch;
+        margin-right: 12px;
+        border-left: 1px solid #c4c9cd;
+    }
+
+    .relfaz-grafico-grade {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 1px solid #eceff1;
+    }
+
+    .relfaz-grafico-barra {
+        position: absolute;
+        top: 5px;
+        bottom: 5px;
+        left: 0;
+        min-width: 2px;
+        background: #1D9E75;
+        opacity: .8;
+        border-radius: 0 3px 3px 0;
+    }
+
+    .relfaz-grafico-valor {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        padding-left: 5px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #0F6E56;
+        white-space: nowrap;
+    }
+
+    .relfaz-grafico-eixo {
+        height: 20px;
+    }
+
+    .relfaz-grafico-eixo .relfaz-grafico-area {
+        border-left: none;
+        border-top: 1px solid #c4c9cd;
+    }
+
+    .relfaz-grafico-marca {
+        position: absolute;
+        top: 2px;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: #8a9097;
+    }
+
     /* Linhas abertas pelo olho (serviços, solicitações, chegadas e saídas): respeitam as quebras digitadas no app */
     .relfaz-detalhe-linha {
         display: block;
