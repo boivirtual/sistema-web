@@ -549,6 +549,49 @@
         color: #8a9097;
     }
 
+    /* Serviços: barra com o percentual de cada andamento e títulos dos tipos */
+    .relfaz-servicos-resumo {
+        padding: 4px 0 6px;
+    }
+
+    .relfaz-servicos-barra {
+        display: flex;
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        background: #eceff1;
+    }
+
+    .relfaz-servicos-legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    .relfaz-servicos-quadrado {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-right: 5px;
+        border-radius: 2px;
+    }
+
+    .relfaz-servicos-verde   { background: #1D9E75; }
+    .relfaz-servicos-amarelo { background: #E8820C; }
+    .relfaz-servicos-azul    { background: #378ADD; }
+
+    .relfaz-servicos-tipo {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #eceff1;
+        font-size: 14px;
+        font-weight: 700;
+        color: #333;
+    }
+
     /* Linhas abertas pelo olho (serviços, solicitações, chegadas e saídas): respeitam as quebras digitadas no app */
     .relfaz-detalhe-linha {
         display: block;

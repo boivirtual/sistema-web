@@ -649,28 +649,72 @@ function relfazLinhaDetalhe(rotulo, valor) {
     return valor ? '<span class="relfaz-detalhe-linha">' + rotulo + ': ' + valor + '</span>' : '';
 }
 
-// Card Serviços (Seção 6): só o tipo e o andamento; o olho mostra o restante
+// Card Serviços (Seção 6): barra com o percentual de Feito / Em andamento / Será feito e os serviços agrupados
+// pelo tipo; cada serviço mostra a descrição e o andamento, e o olho mostra o restante
 function relfazItensServicos(r) {
-    var andamentos = {
-        'Feito':        { icone: 'fas fa-check',          cor: 'verde' },
-        'Em andamento': { icone: 'fas fa-hourglass-half', cor: 'amarelo' },
-        'Será feito':   { icone: 'fas fa-clock',          cor: 'azul' }
-    };
-    var itens = '';
+    var andamentos = [
+        { nome: 'Feito',        icone: 'fas fa-check',          cor: 'verde' },
+        { nome: 'Em andamento', icone: 'fas fa-hourglass-half', cor: 'amarelo' },
+        { nome: 'Será feito',   icone: 'fas fa-clock',          cor: 'azul' }
+    ];
+    var servicos = r.servicos || [];
 
-    $.each(r.servicos || [], function(i, s) {
-        var a = andamentos[s.andamento] || { icone: 'fas fa-tools', cor: 'azul' };
-        var detalhes = relfazLinhaDetalhe(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', $.map(s.acoes || [], relfazEscapar).join(', '))
-                     + relfazLinhaDetalhe('Tipo de limpeza', relfazEscapar(s.tipo_limpeza))
-                     + relfazLinhaDetalhe('Máquina', relfazEscapar(s.maquina))
-                     + relfazLinhaDetalhe('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '))
-                     + relfazLinhaDetalhe('Descrição', relfazEscapar(s.descricao));
+    if (!servicos.length) {
+        return relfazItem('fas fa-tools', 'cinza', 'Nenhum serviço necessário');
+    }
 
-        itens += relfazItem(a.icone, a.cor, relfazEscapar(s.tipo), relfazEscapar(s.andamento), null,
-                            null, detalhes, { titulo: 'Ver detalhes' });
+    // Barra de percentuais (só os andamentos que aparecem no dia)
+    var barra = '';
+    var legenda = '';
+    $.each(andamentos, function(i, a) {
+        var qtde = $.grep(servicos, function(s) { return s.andamento == a.nome; }).length;
+        if (qtde) {
+            var pct = qtde / servicos.length * 100;
+            barra += '<span class="relfaz-servicos-parte relfaz-servicos-' + a.cor + '" style="width: ' + pct + '%;"></span>';
+            legenda += '<span class="relfaz-servicos-legenda-item">'
+                     +   '<span class="relfaz-servicos-quadrado relfaz-servicos-' + a.cor + '"></span>'
+                     +   a.nome + ' ' + Math.round(pct) + '%'
+                     + '</span>';
+        }
     });
 
-    return itens || relfazItem('fas fa-tools', 'cinza', 'Nenhum serviço necessário');
+    var itens = '';
+    if (barra) {
+        itens += '<li class="relfaz-servicos-resumo">'
+               +   '<div class="relfaz-servicos-barra">' + barra + '</div>'
+               +   '<div class="relfaz-servicos-legenda">' + legenda + '</div>'
+               + '</li>';
+    }
+
+    // Agrupa pelo tipo, na ordem em que o tipo aparece no resumo
+    var tipos = [];
+    var porTipo = {};
+    $.each(servicos, function(i, s) {
+        var tipo = s.tipo || 'Outro';
+        if (!porTipo[tipo]) {
+            porTipo[tipo] = [];
+            tipos.push(tipo);
+        }
+        porTipo[tipo].push(s);
+    });
+
+    $.each(tipos, function(i, tipo) {
+        itens += '<li class="relfaz-servicos-tipo">' + relfazEscapar(tipo) + '</li>';
+
+        $.each(porTipo[tipo], function(j, s) {
+            var a = $.grep(andamentos, function(x) { return x.nome == s.andamento; })[0]
+                 || { icone: 'fas fa-tools', cor: 'azul' };
+            var detalhes = relfazLinhaDetalhe(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', $.map(s.acoes || [], relfazEscapar).join(', '))
+                         + relfazLinhaDetalhe('Tipo de limpeza', relfazEscapar(s.tipo_limpeza))
+                         + relfazLinhaDetalhe('Máquina', relfazEscapar(s.maquina))
+                         + relfazLinhaDetalhe('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '));
+
+            itens += relfazItem(a.icone, a.cor, relfazEscapar(s.descricao || 'Sem descrição'), relfazEscapar(s.andamento), null,
+                                null, detalhes, { titulo: 'Ver detalhes' });
+        });
+    });
+
+    return itens;
 }
 
 // Card Solicitação de produtos (Seção 7): só o tipo e a urgência (que dá a cor, como no app); o olho mostra o restante
