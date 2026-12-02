@@ -461,14 +461,39 @@ function relfazItensCurral(r) {
     return itens;
 }
 
-// Card Trator / Bomba d'água (Seção 9 do Resumo no app): horas em destaque; sem horas, item apagado
+// Tempo entre duas horas HH:MM, como "3h30", "8h" ou "45min"; término menor que o início = passou da meia-noite
+function relfazDuracao(inicio, termino) {
+    var a = inicio.split(':'), b = termino.split(':');
+    var minutos = (+b[0] * 60 + +b[1]) - (+a[0] * 60 + +a[1]);
+
+    if (isNaN(minutos)) {
+        return null;
+    }
+    if (minutos < 0) {
+        minutos += 24 * 60;
+    }
+
+    var h = Math.floor(minutos / 60), m = minutos % 60;
+    if (!h) {
+        return m + 'min';
+    }
+    return h + 'h' + (m ? ('0' + m).slice(-2) : '');
+}
+
+// Card Trator / Bomba d'água (Seção 9 do Resumo no app): total de horas em destaque (o tooltip mostra
+// das HH:MM às HH:MM); faltando uma das horas, mostra só a que tem; sem horas, item apagado
 function relfazItemHoras(icone, cor, texto, inicio, termino, detalhe) {
     if (!inicio && !termino) {
         return relfazItem(icone, 'cinza', texto);
     }
-    return relfazItem(icone, cor, texto,
-                      relfazValor(relfazEscapar(inicio || '--:--') + ' às ' + relfazEscapar(termino || '--:--')),
-                      null, null) + (detalhe || '');
+
+    var horario = relfazEscapar(inicio || '--:--') + ' às ' + relfazEscapar(termino || '--:--');
+    var duracao = inicio && termino ? relfazDuracao(inicio, termino) : null;
+    var badge = duracao
+              ? '<span data-toggle="tooltip" data-placement="top" title="' + horario + '">' + relfazValor(duracao) + '</span>'
+              : relfazValor(horario);
+
+    return relfazItem(icone, cor, texto, badge, null, null) + (detalhe || '');
 }
 
 function relfazItensTrator(r) {
