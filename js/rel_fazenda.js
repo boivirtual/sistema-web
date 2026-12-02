@@ -2,7 +2,8 @@
 // Filtros: Fazenda (botão no topo que abre a lista de seleção única, com as bolinhas da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
 
 var relfazPeriodo = 'D';          // D = Diário, S = Semanal, M = Mensal
-var relfazDataBase = relfazHoje(); // data de referência do período exibido
+// Ao entrar, abre no dia anterior (o resumo do dia costuma ser lançado no app só no fim do dia ou no dia seguinte)
+var relfazDataBase = new Date(relfazHoje().getFullYear(), relfazHoje().getMonth(), relfazHoje().getDate() - 1);
 
 var RELFAZ_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
                     'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
