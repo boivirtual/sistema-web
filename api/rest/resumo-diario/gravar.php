@@ -43,4 +43,6 @@ if ($bd === '' || !preg_match('/^\w+$/', $bd) || $fazenda <= 0 || $usuario === '
 }
 
 $service = new ResumoDiarioService();
-echo json_encode($service->gravarResumo($bd, $fazenda, $usuario, $dia, $resumo));
+echo json_encode($service->gravarResumo(
+    $bd, $fazenda, $usuario, $dia, $resumo, ($dados['alterar'] ?? false) === true
+));
