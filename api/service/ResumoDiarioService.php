@@ -219,6 +219,52 @@ class ResumoDiarioService{
     }
 
     /**
+     * "Alterar Resumo": o Resumo gravado da fazenda no dia $dia (DateTime),
+     * no mesmo formato que o app manda na gravação (listas já decodificadas
+     * do JSON, horas HH:MM, números como números).
+     *
+     * Devolve { success, resumo } ou { success: false, message }.
+     */
+    public function lerResumo($bd, $fazenda, DateTime $dia){
+        $dao = new ResumoDiarioDao($bd);
+        if (!$dao->conectado()) {
+            return ["success" => false, "message" => "Não foi possível conectar ao banco."];
+        }
+        $linha = $dao->lerResumo($fazenda, $dia->format('Y-m-d'));
+        if ($linha === false) {
+            return ["success" => false, "message" => "Erro ao consultar o resumo."];
+        }
+        if ($linha === null) {
+            return ["success" => false, "message" => "O resumo deste dia não foi encontrado."];
+        }
+        $resumo = [];
+        foreach (ResumoDiarioDao::CAMPOS_RESUMO as $campo => $tipo) {
+            $v = $linha[$campo];
+            if ($v === null) {
+                $resumo[$campo] = null;
+            } else if ($tipo === 'i') {
+                $resumo[$campo] = (int) $v;
+            } else if ($tipo === 'd') {
+                $resumo[$campo] = (float) $v;
+            } else if (in_array($campo, self::CAMPOS_LISTA, true)) {
+                $lista = json_decode($v, true);
+                $resumo[$campo] = is_array($lista) ? $lista : [];
+            } else if (in_array($campo, ['trator_inicio', 'trator_termino', 'bomba_inicio', 'bomba_termino'], true)) {
+                $resumo[$campo] = substr($v, 0, 5);
+            } else {
+                $resumo[$campo] = $v;
+            }
+        }
+        return ["success" => true, "resumo" => $resumo];
+    }
+
+    /** Campos guardados em JSON (listas e seleções múltiplas). */
+    const CAMPOS_LISTA = [
+        'pastos_conferidos', 'pastos_diferenca', 'curral_atividades', 'remedios',
+        'misturas', 'servicos', 'pedidos', 'chegadas_saidas', 'trator_motivos', 'equipe',
+    ];
+
+    /**
      * Converte o que o app mandou em valores das colunas: S/N, números,
      * horas (HH:MM), textos e listas (JSON). O que não vier ou vier fora do
      * formato fica NULL.
