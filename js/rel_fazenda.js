@@ -780,7 +780,7 @@ function relfazItensServicos(r) {
                          + (campoTexto != 'maquina' ? relfazLinhaDetalhe('Máquina', relfazEscapar(s.maquina)) : '')
                          + relfazLinhaDetalhe('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '));
 
-            itens += relfazItem(a.icone, a.cor, texto, relfazEscapar(s.andamento), null,
+            itens += relfazItem(relfazIconeServico(s, campoTexto), a.cor, texto, relfazEscapar(s.andamento), null,
                                 null, detalhes, { titulo: 'Ver detalhes' });
         });
     });
