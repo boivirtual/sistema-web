@@ -2,8 +2,12 @@
 // Filtros: Fazenda (botão no topo que abre a lista de seleção única, com as bolinhas da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
 
 var relfazPeriodo = 'D';          // D = Diário, S = Semanal, M = Mensal
-// Ao entrar, abre no dia anterior (o resumo do dia costuma ser lançado no app só no fim do dia ou no dia seguinte)
-var relfazDataBase = new Date(relfazHoje().getFullYear(), relfazHoje().getMonth(), relfazHoje().getDate() - 1);
+// Ao entrar, abre no dia anterior (o resumo do dia costuma ser lançado no app só no fim do dia ou no dia seguinte);
+// se o dia atual já tiver registro na fazenda escolhida, abre no dia atual (ver relfazCarregarDados)
+var relfazDataBase = relfazOntem();
+
+// true enquanto o usuário não escolheu uma data (Hoje, setas ou calendário): a data segue a regra acima
+var relfazDataAutomatica = true;
 
 var RELFAZ_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
                     'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -46,6 +50,7 @@ $(document).ready(function() {
     });
 
     $(document).on('click', '#relfaz_hoje', function() {
+        relfazDataAutomatica = false;
         relfazDataBase = relfazHoje();
         relfazAtualizar();
     });
@@ -101,6 +106,7 @@ $(document).ready(function() {
         if (partes.length != 3) {
             return;
         }
+        relfazDataAutomatica = false;
         relfazDataBase = new Date(+partes[0], +partes[1] - 1, +partes[2]);
         relfazAtualizar();
     });
@@ -141,12 +147,18 @@ function relfazAjustarAltura() {
     }
 }
 
+function relfazOntem() {
+    var d = relfazHoje();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+}
+
 function relfazHoje() {
     var d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
 function relfazNavegar(sentido) {
+    relfazDataAutomatica = false;
     var d = relfazDataBase;
 
     if (relfazPeriodo == 'D') {
@@ -255,10 +267,49 @@ function relfazCarregarDados() {
         return;
     }
 
+    $('#relfaz_dados').html('<p class="text-center" style="padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Consultando...</p>');
+
+    // Diário sem data escolhida pelo usuário: primeiro vê se o dia atual já tem registro; se tiver, mostra o
+    // dia atual, senão o dia anterior
+    if (relfazDataAutomatica && relfazPeriodo == 'D') {
+        var hoje = relfazHoje();
+
+        relfazRequisicao = $.post('ler_rel_fazenda.php', {
+            fazenda: fazenda,
+            inicio: relfazDataISO(hoje),
+            fim: relfazDataISO(hoje)
+        }, function(retorno) {
+            relfazRequisicao = null;
+
+            if (retorno && retorno.ok && retorno.registros.length) {
+                relfazDataBase = hoje;
+                relfazAtualizarTitulo();
+                relfazMontarDados(retorno, 'D');
+            }
+            else {
+                relfazDataBase = relfazOntem();
+                relfazAtualizarTitulo();
+                relfazConsultarPeriodo(fazenda);
+            }
+        }, 'json').fail(function(xhr, status) {
+            if (status === 'abort') {
+                return;
+            }
+            relfazRequisicao = null;
+            relfazDataBase = relfazOntem();
+            relfazAtualizarTitulo();
+            relfazConsultarPeriodo(fazenda);
+        });
+        return;
+    }
+
+    relfazConsultarPeriodo(fazenda);
+}
+
+// Consulta o período exibido no topo e monta a tela
+function relfazConsultarPeriodo(fazenda) {
     var intervalo = relfazIntervalo();
     var periodo = relfazPeriodo;
-
-    $('#relfaz_dados').html('<p class="text-center" style="padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Consultando...</p>');
 
     relfazRequisicao = $.post('ler_rel_fazenda.php', {
         fazenda: fazenda,
