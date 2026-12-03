@@ -163,7 +163,7 @@ class ResumoDiarioService{
      *
      * Devolve { success, message?, ja_registrado? }
      */
-    public function gravarResumo($bd, $fazenda, $usuario, DateTime $dia, array $resumo){
+    public function gravarResumo($bd, $fazenda, $usuario, DateTime $dia, array $resumo, $alterar = false){
         // horário de Brasília para o "hoje" e o incluido_em (igual à Folga)
         date_default_timezone_set('America/Sao_Paulo');
         if ($dia > new DateTime('today')) {
