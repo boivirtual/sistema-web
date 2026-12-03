@@ -700,6 +700,37 @@ function relfazLinhaDetalhe(rotulo, valor) {
     return valor ? '<span class="relfaz-detalhe-linha">' + rotulo + ': ' + valor + '</span>' : '';
 }
 
+// Ícone do serviço pelo que aparece na linha (o andamento já está no badge; a cor do ícone segue o andamento).
+// Só ícones gratuitos do Font Awesome 5.8.
+function relfazIconeServico(s, campoTexto) {
+    var acoes = s.acoes || [];
+    var tem = function(nome) { return $.inArray(nome, acoes) >= 0; };
+
+    if (campoTexto == 'acoes') {
+        if (s.tipo == 'Cerca') {
+            return tem('Elétrica') ? 'fas fa-bolt' : 'fas fa-grip-lines';
+        }
+        if (tem('Plantio')) {
+            return 'fas fa-seedling';
+        }
+        if (tem('Manutenção')) {
+            return 'fas fa-wrench';
+        }
+        return 'fas fa-broom'; // Limpeza
+    }
+
+    if (campoTexto == 'maquina') {
+        var maquinas = { 'Trator': 'fas fa-tractor', 'Bomba': 'fas fa-tint', 'Moto/Veículo': 'fas fa-motorcycle',
+                         'Roçadeira': 'fas fa-cut', 'Implemento': 'fas fa-cogs' };
+        return maquinas[s.maquina] || 'fas fa-cogs';
+    }
+
+    var tipos = { 'Pasto': 'fas fa-leaf', 'Bebedouro': 'fas fa-tint', 'Cocho': 'fas fa-box-open',
+                  'Cerca': 'fas fa-grip-lines', 'Curral': 'fas fa-warehouse', 'Estrada / Acesso': 'fas fa-road',
+                  'Máquina (manutenção)': 'fas fa-cogs' };
+    return tipos[s.tipo] || 'fas fa-tools';
+}
+
 // Card Serviços (Seção 6): barra com o percentual de Feito / Em andamento / Será feito e os serviços agrupados
 // pelo tipo; cada serviço mostra a descrição e o andamento, e o olho mostra o restante
 function relfazItensServicos(r) {
