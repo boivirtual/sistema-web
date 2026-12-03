@@ -406,10 +406,16 @@ class ResumoDiarioDao{
             mysqli_stmt_close($st);
             return false;
         }
-        $r = mysqli_stmt_get_result($st);
-        $linha = $r ? mysqli_fetch_assoc($r) : null;
+        // bind_result campo a campo (sem depender do mysqlnd no servidor)
+        $linha = array_fill_keys(array_keys(self::CAMPOS_RESUMO), null);
+        $refs = [];
+        foreach ($linha as $campo => $_) {
+            $refs[] = &$linha[$campo];
+        }
+        mysqli_stmt_bind_result($st, ...$refs);
+        $achou = mysqli_stmt_fetch($st);
         mysqli_stmt_close($st);
-        return $linha ?: null;
+        return $achou ? $linha : null;
     }
 
     // Alterar Resumo: grava os $campos das seções no resumo $id (fora da
