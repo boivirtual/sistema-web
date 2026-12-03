@@ -187,6 +187,18 @@ class ResumoDiarioService{
                     return ["success" => false, "message" =>
                         "O dia " . $dia->format('d/m/Y') . " já está registrado como Folga desta fazenda."];
                 }
+                // "Alterar Resumo": grava por cima, com alterado_em/por
+                if ($alterar) {
+                    $r = $dao->alterarResumo(
+                        $existente['id'],
+                        $usuario,
+                        date('Y-m-d H:i:s'),
+                        $this->camposDoResumo($resumo)
+                    );
+                    return $r === 'ok'
+                        ? ["success" => true, "alterado" => true]
+                        : ["success" => false, "message" => "Não foi possível alterar o Resumo Diário."];
+                }
                 return ["success" => true, "ja_registrado" => true];
             }
             $idLixeira = $existente['id'];
