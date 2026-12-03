@@ -11,8 +11,10 @@
  *   data    -> dia do resumo, AAAA-MM-DD (obrigatório)
  *   resumo  -> objeto com os dados das seções (ver
  *              ResumoDiarioService::camposDoResumo) (obrigatório)
+ *   alterar -> true = "Alterar Resumo": grava por cima do resumo do dia
  *
- * Saída: { "success": true|false, "message": "...", "ja_registrado": bool }
+ * Saída: { "success": true|false, "message": "...", "ja_registrado": bool,
+ *          "alterado": bool }
  */
 
 require_once __DIR__ . "/../../entitie/ResumoDiario.php";
