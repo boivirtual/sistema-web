@@ -381,6 +381,64 @@ class ResumoDiarioDao{
         'equipe' => 's', 'obs_gerais' => 's',
     ];
 
+    // Resumo (tipo 'R', fora da lixeira) da fazenda no dia (AAAA-MM-DD): os
+    // campos das seções (chaves de CAMPOS_RESUMO, valores como estão no
+    // banco). null se não há, false se a consulta falhar.
+    public function lerResumo($fazenda, $dia){
+        $fazenda = (int) $fazenda;
+        $colunas = [];
+        foreach (array_keys(self::CAMPOS_RESUMO) as $campo) {
+            $colunas[] = 'tbl_resumo_diario_' . $campo . ' AS ' . $campo;
+        }
+        $st = mysqli_prepare(
+            $this->con,
+            "SELECT " . implode(', ', $colunas) . "
+               FROM tbl_resumo_diario
+              WHERE tbl_resumo_diario_fazenda = ? AND tbl_resumo_diario_data = ?
+                AND tbl_resumo_diario_tipo = 'R' AND tbl_resumo_diario_lixeira = 0
+              LIMIT 1"
+        );
+        if (!$st) {
+            return false;
+        }
+        mysqli_stmt_bind_param($st, 'is', $fazenda, $dia);
+        if (!mysqli_stmt_execute($st)) {
+            mysqli_stmt_close($st);
+            return false;
+        }
+        $r = mysqli_stmt_get_result($st);
+        $linha = $r ? mysqli_fetch_assoc($r) : null;
+        mysqli_stmt_close($st);
+        return $linha ?: null;
+    }
+
+    // Alterar Resumo: grava os $campos das seções no resumo $id (fora da
+    // lixeira), com alterado_em/por. Devolve 'ok' ou 'erro'.
+    public function alterarResumo($id, $usuario, $agora, array $campos){
+        $nomes = [];
+        $tipos = '';
+        $valores = [];
+        foreach (self::CAMPOS_RESUMO as $campo => $tipo) {
+            $nomes[] = 'tbl_resumo_diario_' . $campo;
+            $tipos .= $tipo;
+            $valores[] = $campos[$campo] ?? null;
+        }
+        $sql = "UPDATE tbl_resumo_diario SET " . implode(' = ?, ', $nomes) . " = ?,
+                    tbl_resumo_diario_alterado_em = ?, tbl_resumo_diario_alterado_por = ?
+                WHERE tbl_resumo_diario_id = ? AND tbl_resumo_diario_lixeira = 0
+                  AND tbl_resumo_diario_tipo = 'R'";
+        $tipos .= 'ssi';
+        $valores = array_merge($valores, [$agora, mb_substr((string) $usuario, 0, 30), (int) $id]);
+        $st = mysqli_prepare($this->con, $sql);
+        if (!$st) {
+            return 'erro';
+        }
+        mysqli_stmt_bind_param($st, $tipos, ...$valores);
+        $ok = mysqli_stmt_execute($st);
+        mysqli_stmt_close($st);
+        return $ok ? 'ok' : 'erro';
+    }
+
     // Registro da fazenda no dia (AAAA-MM-DD), mesmo na lixeira:
     // ['id', 'tipo', 'lixeira'], null se não há, false se a consulta falhar.
     public function registroDoDia($fazenda, $dia){
