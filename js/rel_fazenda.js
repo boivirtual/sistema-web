@@ -755,12 +755,32 @@ function relfazItensServicos(r) {
         $.each(porTipo[tipo], function(j, s) {
             var a = $.grep(andamentos, function(x) { return x.nome == s.andamento; })[0]
                  || { icone: 'fas fa-tools', cor: 'azul' };
-            var detalhes = relfazLinhaDetalhe(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', $.map(s.acoes || [], relfazEscapar).join(', '))
+            // Texto da linha: Pasto (Limpeza / Plantio), Bebedouro (Limpeza / Manutenção) e Cerca (Elétrica / Liso /
+            // Farpado) mostram o que fazer; Máquina (manutenção) mostra qual máquina; os outros, a descrição.
+            // O que não vai na linha (inclusive a descrição) fica no olho.
+            var acoes = $.map(s.acoes || [], relfazEscapar).join(', ');
+            var texto = '';
+            var campoTexto = '';
+            if (acoes && (s.tipo == 'Pasto' || s.tipo == 'Bebedouro' || s.tipo == 'Cerca')) {
+                texto = acoes;
+                campoTexto = 'acoes';
+            }
+            else if (s.maquina && s.tipo == 'Máquina (manutenção)') {
+                texto = relfazEscapar(s.maquina);
+                campoTexto = 'maquina';
+            }
+            else {
+                texto = relfazEscapar(s.descricao || 'Sem descrição');
+                campoTexto = 'descricao';
+            }
+
+            var detalhes = (campoTexto != 'descricao' ? relfazLinhaDetalhe('Descrição', relfazEscapar(s.descricao)) : '')
+                         + (campoTexto != 'acoes' ? relfazLinhaDetalhe(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', acoes) : '')
                          + relfazLinhaDetalhe('Tipo de limpeza', relfazEscapar(s.tipo_limpeza))
-                         + relfazLinhaDetalhe('Máquina', relfazEscapar(s.maquina))
+                         + (campoTexto != 'maquina' ? relfazLinhaDetalhe('Máquina', relfazEscapar(s.maquina)) : '')
                          + relfazLinhaDetalhe('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '));
 
-            itens += relfazItem(a.icone, a.cor, relfazEscapar(s.descricao || 'Sem descrição'), relfazEscapar(s.andamento), null,
+            itens += relfazItem(a.icone, a.cor, texto, relfazEscapar(s.andamento), null,
                                 null, detalhes, { titulo: 'Ver detalhes' });
         });
     });
