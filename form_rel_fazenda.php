@@ -299,10 +299,17 @@
         margin-bottom: 6px;
     }
 
+    /* Ícone do título com largura fixa: as linhas do card começam logo abaixo do texto do título */
+    .relfaz-card-titulo > i {
+        width: 18px;
+        margin-right: 2px;
+        text-align: center;
+    }
+
     .relfaz-card-lista {
         list-style: none;
         margin: 0;
-        padding: 0;
+        padding: 0 0 0 24px;
     }
 
     .relfaz-item {
