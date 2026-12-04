@@ -888,21 +888,30 @@ function relfazCard(icone, cor, titulo, itens) {
 }
 
 function relfazCardsDiario(r, retorno) {
-    // Card 1 - Atividades registradas
+    // Card 1 - Atividades registradas: só mostra o que teve no dia (sem nada, avisa em cinza)
     var atividades = '';
 
     if (r.chuva_mm !== null && r.chuva_mm > 0) {
         atividades += relfazItem('fas fa-cloud-showers-heavy', 'azul', 'Choveu', relfazValor(relfazNumero(r.chuva_mm) + ' mm'));
     }
-    else {
-        atividades += relfazItem('fas fa-cloud-showers-heavy', 'cinza', 'Choveu');
+    if (r.mudou_pasto == 'S') {
+        atividades += relfazItemSimNao('fas fa-exchange-alt', 'azul', 'Mudou pasto', r.mudou_pasto, relfazListaPastos(retorno.pastos_alterados), 'Ver pastos');
     }
-
-    atividades += relfazItemSimNao('fas fa-exchange-alt', 'azul', 'Mudou pasto', r.mudou_pasto, relfazListaPastos(retorno.pastos_alterados), 'Ver pastos');
-    atividades += relfazItemSimNao('fas fa-seedling', 'verde', 'Nutrição', r.nutricao, relfazListaNutricao(retorno.nutricoes), 'Ver nutrição');
-    atividades += relfazItemQuantidade('fas fa-baby', 'verde', 'Nascimentos', r.nascimentos);
-    atividades += relfazItemQuantidade('fas fa-heart-broken', 'amarelo', 'Aborto / Natimorto', r.abortos);
-    atividades += relfazItemQuantidade('fas fa-skull-crossbones', 'vermelho', 'Morreu', r.mortes);
+    if (r.nutricao == 'S') {
+        atividades += relfazItemSimNao('fas fa-seedling', 'verde', 'Nutrição', r.nutricao, relfazListaNutricao(retorno.nutricoes), 'Ver nutrição');
+    }
+    if (r.nascimentos !== null && r.nascimentos > 0) {
+        atividades += relfazItemQuantidade('fas fa-baby', 'verde', 'Nascimentos', r.nascimentos);
+    }
+    if (r.abortos !== null && r.abortos > 0) {
+        atividades += relfazItemQuantidade('fas fa-heart-broken', 'amarelo', 'Aborto / Natimorto', r.abortos);
+    }
+    if (r.mortes !== null && r.mortes > 0) {
+        atividades += relfazItemQuantidade('fas fa-skull-crossbones', 'vermelho', 'Morreu', r.mortes);
+    }
+    if (!atividades) {
+        atividades = relfazItem('fas fa-clipboard-list', 'cinza', 'Nenhuma atividade registrada');
+    }
 
     // Card 2 - Conferência do rebanho
     var conferencia = '';
