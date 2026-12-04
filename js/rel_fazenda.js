@@ -873,7 +873,8 @@ function relfazItemQuantidade(icone, cor, texto, quantidade) {
 // Atividade Sim/Não (mudou pasto, nutrição)
 function relfazItemSimNao(icone, cor, texto, valor, lista, tituloOlho) {
     if (valor == 'S') {
-        return relfazItem(icone, cor, texto, 'Sim', null, null, lista, { titulo: tituloOlho });
+        // sem o badge 'Sim': o ícone colorido já mostra que foi feito (cinza = não foi)
+        return relfazItem(icone, cor, texto, null, null, null, lista, { titulo: tituloOlho });
     }
     return relfazItem(icone, 'cinza', texto);
 }
