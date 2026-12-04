@@ -895,10 +895,11 @@ function relfazCardsDiario(r, retorno) {
         atividades += relfazItem('fas fa-cloud-showers-heavy', 'azul', 'Choveu', relfazValor(relfazNumero(r.chuva_mm) + ' mm'));
     }
     if (r.mudou_pasto == 'S') {
-        atividades += relfazItemSimNao('fas fa-exchange-alt', 'azul', 'Mudou pasto', r.mudou_pasto, relfazListaPastos(retorno.pastos_alterados), 'Ver pastos');
+        // sem o 'Sim': no card só aparece o que teve
+        atividades += relfazItem('fas fa-exchange-alt', 'azul', 'Mudou pasto', null, null, null, relfazListaPastos(retorno.pastos_alterados), { titulo: 'Ver pastos' });
     }
     if (r.nutricao == 'S') {
-        atividades += relfazItemSimNao('fas fa-seedling', 'verde', 'Nutrição', r.nutricao, relfazListaNutricao(retorno.nutricoes), 'Ver nutrição');
+        atividades += relfazItem('fas fa-seedling', 'verde', 'Nutrição', null, null, null, relfazListaNutricao(retorno.nutricoes), { titulo: 'Ver nutrição' });
     }
     if (r.nascimentos !== null && r.nascimentos > 0) {
         atividades += relfazItemQuantidade('fas fa-baby', 'verde', 'Nascimentos', r.nascimentos);
