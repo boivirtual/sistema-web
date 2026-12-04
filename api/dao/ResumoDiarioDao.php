@@ -418,6 +418,34 @@ class ResumoDiarioDao{
         return $achou ? $linha : null;
     }
 
+    // Serviços (JSON, como gravados) do último Resumo (tipo 'R', fora da
+    // lixeira) da fazenda ANTES do dia (AAAA-MM-DD): ['data', 'servicos'].
+    // null se não há resumo antes, false se a consulta falhar.
+    public function servicosDoUltimoResumo($fazenda, $dia){
+        $fazenda = (int) $fazenda;
+        $st = mysqli_prepare(
+            $this->con,
+            "SELECT tbl_resumo_diario_data, tbl_resumo_diario_servicos
+               FROM tbl_resumo_diario
+              WHERE tbl_resumo_diario_fazenda = ? AND tbl_resumo_diario_data < ?
+                AND tbl_resumo_diario_tipo = 'R' AND tbl_resumo_diario_lixeira = 0
+              ORDER BY tbl_resumo_diario_data DESC
+              LIMIT 1"
+        );
+        if (!$st) {
+            return false;
+        }
+        mysqli_stmt_bind_param($st, 'is', $fazenda, $dia);
+        if (!mysqli_stmt_execute($st)) {
+            mysqli_stmt_close($st);
+            return false;
+        }
+        mysqli_stmt_bind_result($st, $data, $servicos);
+        $achou = mysqli_stmt_fetch($st);
+        mysqli_stmt_close($st);
+        return $achou ? ['data' => (string) $data, 'servicos' => $servicos] : null;
+    }
+
     // Alterar Resumo: grava os $campos das seções no resumo $id (fora da
     // lixeira), com alterado_em/por. Devolve 'ok' ou 'erro'.
     public function alterarResumo($id, $usuario, $agora, array $campos){
