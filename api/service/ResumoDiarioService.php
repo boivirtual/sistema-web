@@ -258,6 +258,42 @@ class ResumoDiarioService{
         return ["success" => true, "resumo" => $resumo];
     }
 
+    /**
+     * Seção 6 (Serviços): os serviços "Em andamento" e "Será feito" do
+     * último Resumo da fazenda antes do dia $dia (DateTime) — eles vêm
+     * para o resumo do dia, para o usuário atualizar o andamento ou excluir.
+     * (O último resumo, e não só o do dia anterior: um dia de Folga ou sem
+     * resumo no meio não faz os pendentes sumirem.)
+     *
+     * Devolve { success, data (Y-m-d do resumo de onde vieram, ou null),
+     *           servicos: [...] }.
+     */
+    public function servicosPendentes($bd, $fazenda, DateTime $dia){
+        $dao = new ResumoDiarioDao($bd);
+        if (!$dao->conectado()) {
+            return ["success" => false, "message" => "Não foi possível conectar ao banco."];
+        }
+        $ultimo = $dao->servicosDoUltimoResumo($fazenda, $dia->format('Y-m-d'));
+        if ($ultimo === false) {
+            return ["success" => false, "message" => "Erro ao consultar os serviços pendentes."];
+        }
+        $pendentes = [];
+        if ($ultimo !== null) {
+            $lista = json_decode((string) $ultimo['servicos'], true);
+            foreach (is_array($lista) ? $lista : [] as $s) {
+                $andamento = is_array($s) ? (string) ($s['andamento'] ?? '') : '';
+                if ($andamento === 'Em andamento' || $andamento === 'Será feito') {
+                    $pendentes[] = $s;
+                }
+            }
+        }
+        return [
+            "success"  => true,
+            "data"     => $ultimo !== null && count($pendentes) > 0 ? $ultimo['data'] : null,
+            "servicos" => $pendentes,
+        ];
+    }
+
     /** Campos guardados em JSON (listas e seleções múltiplas). */
     const CAMPOS_LISTA = [
         'pastos_conferidos', 'pastos_diferenca', 'curral_atividades', 'remedios',
