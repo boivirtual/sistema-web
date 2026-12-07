@@ -106,7 +106,7 @@
 
     // Filtro da última consulta: só é mantido quando a tela é recarregada de dentro do próprio
     // programa (Voltar/Fechar da inclusão/edição), que chama com ?manter=1.
-    // Aberta pelo menu, começa do padrão: Modalidade Nutrição e Ativo Sim.
+    // Aberta pelo menu, começa do padrão: todas as Modalidades e Ativo Sim.
     if (!isset($_GET['manter'])) {
         unset($_SESSION['cad_produtos_filtro_modalidade'], $_SESSION['cad_produtos_filtro_ativo']);
     }
