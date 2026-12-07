@@ -209,24 +209,27 @@ class ResumoDiarioDao{
     }
 
     // Nutrições da fazenda no dia (AAAA-MM-DD; sem as excluídas), por pasto
-    // e produto: [{ pasto, produto, quantidade, unidade }], na ordem do
-    // pasto e do produto. null se a consulta falhar.
+    // e mistura: [{ pasto, produto, quantidade, unidade }], na ordem do
+    // pasto e da mistura. null se a consulta falhar. Os lançamentos são da
+    // Nutrição do Mapa de Gado, que desde 2026-12-07 usa o cadastro de
+    // misturas (tbl_nutricao_mistura) — o nome vem de lá.
     public function nutricoesDoDia($fazenda, $dia){
         $fazenda = (int) $fazenda;
         $st = mysqli_prepare(
             $this->con,
-            "SELECT tbl_pasto_descricao, tbl_produto_descricao,
+            "SELECT tbl_pasto_descricao, tbl_nutricao_mistura_descricao,
                     SUM(tbl_nutricao_quantidade_produto), tab_codigo_unidade_produtos
                FROM tbl_nutricao
                JOIN tbl_pasto ON tbl_pasto_id = tbl_nutricao_codigo_pasto
-               JOIN tbl_produto ON tbl_produto_codigo_id = tbl_nutricao_codigo_produto
+               JOIN tbl_nutricao_mistura
+                    ON tbl_nutricao_mistura_codigo_id = tbl_nutricao_codigo_produto
                LEFT JOIN tabela_unidade_produtos
-                      ON tab_codigo_unidade_id = tbl_produto_unidade
+                      ON tab_codigo_unidade_id = tbl_nutricao_mistura_unidade
               WHERE tbl_nutricao_codigo_local = ? AND tbl_nutricao_data = ?
                 AND tbl_nutricao_lixeira = 0
-              GROUP BY tbl_pasto_descricao, tbl_produto_descricao,
+              GROUP BY tbl_pasto_descricao, tbl_nutricao_mistura_descricao,
                        tab_codigo_unidade_produtos
-              ORDER BY tbl_pasto_descricao, tbl_produto_descricao"
+              ORDER BY tbl_pasto_descricao, tbl_nutricao_mistura_descricao"
         );
         if (!$st) {
             return null;
