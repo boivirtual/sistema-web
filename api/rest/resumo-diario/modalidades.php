@@ -8,7 +8,9 @@
  *   bd -> nome do banco da conta (obrigatório)
  *
  * Saída: { "success": true,
- *          "modalidades": [ { "id": 1, "descricao": "NUTRIÇÃO" } ] }
+ *          "modalidades": [ { "id": 1, "descricao": "NUTRIÇÃO" } ],
+ *          "produtos": [ { "id": 2, "descricao": "SAL MINERAL", "modalidade": 1 } ] }
+ * (produtos ativos da tbl_produto, para o select Produto da modalidade)
  */
 
 require_once __DIR__ . "/../../entitie/ResumoDiario.php";

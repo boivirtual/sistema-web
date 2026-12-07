@@ -299,7 +299,11 @@ class ResumoDiarioService{
      * (tbl_modalidade_produto), para o select Tipo. "Serviço Externo" e
      * "Outros" não ficam na tabela: o app põe no fim da lista.
      *
-     * Devolve { success, modalidades: [{ id, descricao }] }
+     * Junto vêm os produtos ativos da tbl_produto com a modalidade de cada
+     * um (select Produto do Pedido).
+     *
+     * Devolve { success, modalidades: [{ id, descricao }],
+     *           produtos: [{ id, descricao, modalidade }] }
      */
     public function modalidadesProduto($bd){
         $dao = new ResumoDiarioDao($bd);
