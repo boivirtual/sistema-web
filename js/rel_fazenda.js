@@ -90,9 +90,9 @@ $(document).ready(function() {
         $item.find('.relfaz-item-olho').toggleClass('fa-eye fa-eye-slash');
     });
 
-    // Semanal: imprimir / salvar em PDF
+    // Semanal: gera o PDF só com o resumo (sem menu e cabeçalho do sistema)
     $(document).on('click', '#relfaz_imprimir', function() {
-        window.print();
+        relsemGerarPdf();
     });
 
     // Semanal: clicar num dia da semana abre o Diário daquele dia
