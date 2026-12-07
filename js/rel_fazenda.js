@@ -1029,6 +1029,7 @@ function relsemDocumentoPdf(fazenda, periodo, conteudo, estilos) {
 
     var css = '@page { size: A4 portrait; margin: 12mm 10mm 14mm;'
             +   ' @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 9px Lato, Arial, sans-serif; color: #888780; } }'
+            + '*, *:before, *:after { box-sizing: border-box; }'
             + 'html, body { background: #fff !important; margin: 0; padding: 0; overflow: visible !important; height: auto !important; }'
             + 'body { font-family: Lato, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }'
             + '.relpdf { width: 1000px; zoom: .7; }'
