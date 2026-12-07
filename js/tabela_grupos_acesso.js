@@ -139,6 +139,7 @@ $('#modal_editar').on('show.bs.modal', function (event) {
     if (array_cadastro[4]==1){modal.find("#opc705").attr("checked",true)} else {modal.find("#opc705").attr("checked",false)}
     if (array_cadastro[5]==1){modal.find("#opc706").attr("checked",true)} else {modal.find("#opc706").attr("checked",false)}
     if (array_cadastro[6]==1){modal.find("#opc707").attr("checked",true)} else {modal.find("#opc707").attr("checked",false)}
+    if (array_cadastro[7]==1){modal.find("#opc708").attr("checked",true)} else {modal.find("#opc708").attr("checked",false)}
 
     if (array_parametro[0]==1){modal.find("#opc800").attr("checked",true)} else {modal.find("#opc800").attr("checked",false)}
     if (array_parametro[1]==1){modal.find("#opc801").attr("checked",true)} else {modal.find("#opc801").attr("checked",false)}
