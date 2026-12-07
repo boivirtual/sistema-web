@@ -90,6 +90,22 @@ $(document).ready(function() {
         $item.find('.relfaz-item-olho').toggleClass('fa-eye fa-eye-slash');
     });
 
+    // Semanal: imprimir / salvar em PDF
+    $(document).on('click', '#relfaz_imprimir', function() {
+        window.print();
+    });
+
+    // Semanal: clicar num dia da semana abre o Diário daquele dia
+    $(document).on('click', '.relsem-dia[data-data]', function() {
+        var partes = String($(this).data('data')).split('-');
+        relfazDataAutomatica = false;
+        relfazDataBase = new Date(+partes[0], +partes[1] - 1, +partes[2]);
+        relfazPeriodo = 'D';
+        $('.relfaz-view-btn').removeClass('active');
+        $('.relfaz-view-btn[data-periodo="D"]').addClass('active');
+        relfazAtualizar();
+    });
+
     // Diário: clique no ícone abre o seletor de data do navegador
     $(document).on('click', '#relfaz_calendario i', function() {
         var campo = document.getElementById('relfaz_data_dia');
