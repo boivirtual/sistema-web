@@ -253,7 +253,8 @@
             'obs_gerais'          => trim((string) $obs_gerais),
             'misturas'            => misturas_do_dia($misturas),
             'servicos'            => servicos_do_dia($servicos),
-            'pedidos'             => registros_do_json($pedidos, array('tipo', 'descricao', 'quantidade', 'urgencia', 'urgencia_descricao')),
+            // tipo = modalidade (ou Serviço Externo / Outros); produto = da tbl_produto, quando houver
+            'pedidos'             => registros_do_json($pedidos, array('tipo', 'produto', 'descricao', 'quantidade', 'urgencia', 'urgencia_descricao')),
             'chegadas_saidas'     => registros_do_json($chegadas_saidas, array('tipo', 'local', 'produtos'))
         );
     }
