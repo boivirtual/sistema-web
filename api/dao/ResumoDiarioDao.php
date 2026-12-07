@@ -418,6 +418,40 @@ class ResumoDiarioDao{
         return $achou ? $linha : null;
     }
 
+    // Seção 5 (modal Mistura(s)): produtos ativos, fora da lixeira, só da
+    // Modalidade 1 - Nutrição, em ordem de descrição, com a unidade:
+    // [{ id, descricao, unidade }]. null se a consulta falhar.
+    public function produtosMistura(){
+        $st = mysqli_prepare(
+            $this->con,
+            "SELECT tbl_produto_codigo_id, tbl_produto_descricao, tab_codigo_unidade_produtos
+               FROM tbl_produto
+               LEFT JOIN tabela_unidade_produtos ON tbl_produto_unidade = tab_codigo_unidade_id
+              WHERE tbl_produto_lixeira = 0
+                AND IFNULL(tbl_produto_ativo, 'S') <> 'N'
+                AND tbl_produto_codigo_modalidade = 1
+              ORDER BY tbl_produto_descricao"
+        );
+        if (!$st) {
+            return null;
+        }
+        if (!mysqli_stmt_execute($st)) {
+            mysqli_stmt_close($st);
+            return null;
+        }
+        mysqli_stmt_bind_result($st, $id, $descricao, $unidade);
+        $lista = [];
+        while (mysqli_stmt_fetch($st)) {
+            $lista[] = [
+                "id"        => (int) $id,
+                "descricao" => (string) $descricao,
+                "unidade"   => (string) ($unidade ?? ''),
+            ];
+        }
+        mysqli_stmt_close($st);
+        return $lista;
+    }
+
     // Serviços (JSON, como gravados) do último Resumo (tipo 'R', fora da
     // lixeira) da fazenda ANTES do dia (AAAA-MM-DD): ['data', 'servicos'].
     // null se não há resumo antes, false se a consulta falhar.
