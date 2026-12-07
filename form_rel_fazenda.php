@@ -876,6 +876,8 @@
                                     <button type="button" class="relfaz-view-btn" data-periodo="S">Semanal</button>
                                     <button type="button" class="relfaz-view-btn" data-periodo="M">Mensal</button>
                                 </div>
+                                <!-- Semanal: imprime / salva em PDF pelo navegador -->
+                                <button type="button" class="btn btn-default btn-sm" id="relfaz_imprimir"><i class="fas fa-print"></i> Imprimir</button>
                             </div>
 
                             <div class="relfaz-dados-area" id="relfaz_dados">
