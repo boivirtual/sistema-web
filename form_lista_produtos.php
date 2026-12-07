@@ -19,8 +19,8 @@
     $ativo = array_values(array_unique($ativo));
 
     // Guarda o filtro para remontar a consulta ao recarregar a tela (Voltar/Fechar da inclusão/edição).
-    $_SESSION['produtos_filtro_modalidade'] = isset($_POST['modalidade']) ? (string)$_POST['modalidade'] : '';
-    $_SESSION['produtos_filtro_ativo'] = implode(',', $ativo);
+    $_SESSION['cad_produtos_filtro_modalidade'] = isset($_POST['modalidade']) ? (string)$_POST['modalidade'] : '';
+    $_SESSION['cad_produtos_filtro_ativo'] = implode(',', $ativo);
 
     $where_produtos = "WHERE 1=1";
     if (count($modalidades) > 0) {
