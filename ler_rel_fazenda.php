@@ -341,5 +341,30 @@
         }
     }
 
+    // Semanal/Mensal: pastos que mais receberam nutrição no período (tbl_nutricao, a Nutrição do Mapa de Gado)
+    $nutricao_pastos = array();
+
+    if ($inicio !== $fim && count($registros) > 0) {
+        $st = mysqli_prepare($conector, "SELECT tbl_pasto_descricao, SUM(tbl_nutricao_quantidade_produto) AS total
+                                           FROM tbl_nutricao
+                                           JOIN tbl_pasto ON tbl_pasto_id = tbl_nutricao_codigo_pasto
+                                          WHERE tbl_nutricao_codigo_local = ?
+                                            AND tbl_nutricao_data BETWEEN ? AND ?
+                                            AND tbl_nutricao_lixeira = 0
+                                          GROUP BY tbl_pasto_descricao
+                                          ORDER BY total DESC
+                                          LIMIT 3");
+        if ($st) {
+            mysqli_stmt_bind_param($st, 'iss', $fazenda, $inicio, $fim);
+            mysqli_stmt_execute($st);
+            mysqli_stmt_bind_result($st, $nut_pasto, $nut_total);
+            while (mysqli_stmt_fetch($st)) {
+                $nutricao_pastos[] = array('pasto' => (string) $nut_pasto, 'quantidade' => (float) $nut_total);
+            }
+            mysqli_stmt_close($st);
+        }
+    }
+
     responder(array('ok' => true, 'fazenda_nome' => (string) $fazenda_nome, 'registros' => $registros,
-                    'pastos_alterados' => $pastos_alterados, 'nutricoes' => $nutricoes));
+                    'pastos_alterados' => $pastos_alterados, 'nutricoes' => $nutricoes,
+                    'nutricao_pastos' => $nutricao_pastos));
