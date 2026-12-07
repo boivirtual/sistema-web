@@ -1020,6 +1020,99 @@ var RELSEM_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 var RELSEM_DIAS_LONGOS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 var RELSEM_CURRAL = { lotes: 'Lotes', remedio: 'Remédio', marcacao: 'Marcação', desmama: 'Desmama', descorna: 'Descorna' };
 
+// Documento do PDF: os mesmos estilos da tela, um cabeçalho com fazenda e período e o resumo
+// na largura da tela (reduzido para caber no A4), mantendo cores, ícones e layout dos cards.
+function relsemDocumentoPdf(fazenda, periodo, conteudo, estilos) {
+    var agora = new Date();
+    var gerado = ('0' + agora.getDate()).slice(-2) + '/' + ('0' + (agora.getMonth() + 1)).slice(-2) + '/' + agora.getFullYear()
+               + ' às ' + ('0' + agora.getHours()).slice(-2) + ':' + ('0' + agora.getMinutes()).slice(-2);
+
+    var css = '@page { size: A4 portrait; margin: 12mm 10mm 14mm;'
+            +   ' @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 9px Lato, Arial, sans-serif; color: #888780; } }'
+            + 'html, body { background: #fff !important; margin: 0; padding: 0; overflow: visible !important; height: auto !important; }'
+            + 'body { font-family: Lato, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }'
+            + '.relpdf { width: 1000px; zoom: .7; }'
+            + '.relpdf .relsem { max-width: none; padding: 0; }'
+            + '.relpdf-topo { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 2px 12px; margin-bottom: 14px; border-bottom: 2px solid #1D9E75; }'
+            + '.relpdf-titulo { margin: 0; font-size: 26px; font-weight: 700; color: #2c2c2a; }'
+            + '.relpdf-titulo i { color: #1D9E75; margin-right: 8px; }'
+            + '.relpdf-sub { margin: 4px 0 0; font-size: 16px; color: #555; }'
+            + '.relpdf-gerado { font-size: 12px; color: #888780; text-align: right; }'
+            + '.relpdf-marca { font-size: 15px; font-weight: 700; color: #1D9E75; }'
+            + '.relsem-card, .relsem-kpi, .relsem-dia, .relsem-duas, .relsem-linha { break-inside: avoid; page-break-inside: avoid; }'
+            + '.relsem-dia[data-data] { cursor: default; }';
+
+    return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório Semanal</title>'
+         + estilos
+         + '<style>' + css + '</style></head><body>'
+         + '<div class="relpdf">'
+         +   '<div class="relpdf-topo">'
+         +     '<div><p class="relpdf-titulo"><i class="fas fa-file-alt"></i>Relatório Semanal da Fazenda</p>'
+         +       '<p class="relpdf-sub"><b>' + $('<div>').text(fazenda).html() + '</b> · ' + $('<div>').text(periodo).html() + '</p></div>'
+         +     '<div class="relpdf-gerado"><div class="relpdf-marca">Boi Virtual</div>Gerado em ' + gerado + '</div>'
+         +   '</div>'
+         +   conteudo
+         + '</div></body></html>';
+}
+
+// Gera o PDF do Semanal: monta o documento num quadro escondido e abre a janela de impressão do navegador
+// (escolher "Salvar como PDF"). O nome sugerido para o arquivo vem do título da página.
+function relsemGerarPdf() {
+    var $resumo = $('#relfaz_dados .relsem');
+    if (!$resumo.length) {
+        return;
+    }
+
+    var fazenda = $.trim($('#relfaz_fazenda_botao .relfaz-fazenda-nome').text());
+    var periodo = $.trim($('#relfaz_periodo_titulo').text());
+
+    // Os mesmos estilos da tela (Bootstrap, Font Awesome e os do relatório), com o endereço completo
+    var estilos = '';
+    $('head link[rel="stylesheet"]').each(function() {
+        estilos += '<link rel="stylesheet" href="' + this.href + '">';
+    });
+    $('head style').each(function() {
+        estilos += '<style>' + this.innerHTML + '</style>';
+    });
+
+    var html = relsemDocumentoPdf(fazenda, periodo, $resumo.prop('outerHTML'), estilos);
+
+    $('#relsem_pdf_quadro').remove();
+    var quadro = $('<iframe id="relsem_pdf_quadro" style="position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0;"></iframe>').appendTo('body')[0];
+    var doc = quadro.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    // Nome do arquivo: Relatório Semanal - Fazenda - período
+    var tituloOriginal = document.title;
+    var nomeArquivo = 'Relatório Semanal - ' + fazenda + ' - ' + periodo;
+
+    // Espera os estilos e os ícones carregarem antes de abrir a impressão
+    var imprimir = function() {
+        document.title = nomeArquivo;
+        quadro.contentWindow.focus();
+        quadro.contentWindow.print();
+        setTimeout(function() { document.title = tituloOriginal; }, 1000);
+    };
+    var pronto = false;
+    var abrir = function() {
+        if (pronto) {
+            return;
+        }
+        pronto = true;
+        var fontes = quadro.contentWindow.document.fonts;
+        if (fontes && fontes.ready) {
+            fontes.ready.then(function() { setTimeout(imprimir, 200); });
+        }
+        else {
+            setTimeout(imprimir, 500);
+        }
+    };
+    $(quadro).on('load', abrir);
+    setTimeout(abrir, 1500);
+}
+
 // AAAA-MM-DD -> DD/MM
 function relsemDdMm(iso) {
     var p = String(iso).split('-');
