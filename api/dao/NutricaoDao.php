@@ -67,18 +67,22 @@ class NutricaoDao{
     public function listarProdutos(){
         $a = [];
         mysqli_set_charset($this->con, "utf8");
-        $r = mysqli_query($this->con, "SELECT tbl_produto_codigo_id, tbl_produto_descricao,
+        // Desde 2026-12-07 a Nutrição do Mapa de Gado usa o cadastro de
+        // misturas (tbl_nutricao_mistura), como o web (ler_nutricao_mistura.php).
+        // Os códigos são os mesmos que a tbl_produto tinha, então os
+        // lançamentos antigos continuam apontando certo.
+        $r = mysqli_query($this->con, "SELECT tbl_nutricao_mistura_codigo_id, tbl_nutricao_mistura_descricao,
                 tab_codigo_unidade_produtos
-            FROM tbl_produto
-            LEFT JOIN tabela_unidade_produtos ON tbl_produto_unidade = tab_codigo_unidade_id
-            WHERE tbl_produto_lixeira = 0
-              AND IFNULL(tbl_produto_ativo, 'S') <> 'N'
-            ORDER BY tbl_produto_descricao");
+            FROM tbl_nutricao_mistura
+            LEFT JOIN tabela_unidade_produtos ON tbl_nutricao_mistura_unidade = tab_codigo_unidade_id
+            WHERE IFNULL(tbl_nutricao_mistura_lixeira, 0) = 0
+              AND IFNULL(tbl_nutricao_mistura_ativo, 'S') <> 'N'
+            ORDER BY tbl_nutricao_mistura_descricao");
         if ($r) {
             while ($row = mysqli_fetch_assoc($r)) {
                 $a[] = [
-                    "id" => (int) $row['tbl_produto_codigo_id'],
-                    "descricao" => (string) $row['tbl_produto_descricao'],
+                    "id" => (int) $row['tbl_nutricao_mistura_codigo_id'],
+                    "descricao" => (string) $row['tbl_nutricao_mistura_descricao'],
                     "unidade" => (string) ($row['tab_codigo_unidade_produtos'] ?? ''),
                 ];
             }
