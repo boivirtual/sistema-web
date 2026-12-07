@@ -371,6 +371,10 @@ function relfazMontarDados(retorno, periodo) {
     else if (periodo == 'D') {
         html += relfazCardsDiario(retorno.registros[0], retorno);
     }
+    // Semanal: resumo da semana (dias, números, o que pede atenção e cada área)
+    else if (periodo == 'S') {
+        html += '<div class="relfaz-rolagem">' + relsemMontar(retorno, relfazIntervalo()) + '</div>';
+    }
 
     $('#relfaz_dados').html(html);
     $('#relfaz_dados [data-toggle="tooltip"]').tooltip({ container: 'body' });
