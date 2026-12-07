@@ -115,10 +115,10 @@ class NutricaoDao{
         $r = mysqli_query($this->con, "SELECT tbl_nutricao_id, tbl_nutricao_data,
                 tbl_nutricao_codigo_local, tbl_nutricao_codigo_pasto, tbl_nutricao_codigo_produto,
                 tbl_nutricao_qtd_animais, tbl_nutricao_quantidade_produto, tbl_nutricao_media_cabeca,
-                tbl_produto_descricao, tab_codigo_unidade_produtos
+                tbl_nutricao_mistura_descricao, tab_codigo_unidade_produtos
             FROM tbl_nutricao
-            JOIN tbl_produto ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id
-            JOIN tabela_unidade_produtos ON tbl_produto_unidade = tab_codigo_unidade_id
+            JOIN tbl_nutricao_mistura ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id
+            JOIN tabela_unidade_produtos ON tbl_nutricao_mistura_unidade = tab_codigo_unidade_id
             WHERE tbl_nutricao_codigo_local IN (" . implode(',', $ids) . ") AND
                   tbl_nutricao_lixeira = 0{$filtro}
             ORDER BY tbl_nutricao_id");
