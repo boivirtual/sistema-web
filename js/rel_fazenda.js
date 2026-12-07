@@ -1238,8 +1238,14 @@ function relsemCardAtencao(resumos, dias) {
         $.each(r.pedidos || [], function(j, p) {
             if (p.urgencia == 'Até amanhã') {
                 var nome = p.produto && p.produto != 'Outro' ? p.produto : (p.descricao || p.tipo);
+                // dia em que o pedido foi feito e há quantos dias (vermelho: já passou do "amanhã")
+                var partes = r.data.split('-');
+                var dias = Math.round((relfazHoje() - new Date(+partes[0], +partes[1] - 1, +partes[2])) / 86400000);
+                var ha = dias <= 0 ? 'hoje' : (dias == 1 ? 'há 1 dia' : 'há ' + dias + ' dias');
                 linhas += relsemLinha('<span class="relsem-ponto" style="background: #E24B4A;"></span> Pedido para amanhã: '
-                                      + relfazEscapar(nome), '<span class="relsem-sm">' + relsemDdMm(r.data) + '</span>');
+                                      + relfazEscapar(nome),
+                                      '<span class="relsem-sm">pedido em ' + relsemDdMm(r.data) + ' · '
+                                      + '<span' + (dias > 1 ? ' class="relsem-erro"' : '') + '>' + ha + '</span></span>');
             }
         });
     });
