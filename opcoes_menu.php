@@ -201,6 +201,9 @@
               <li id="opc705"><a class="" href="form_cadastro_nutricao_mistura.php">Mistura para Nutrição</a></li>
               <li id="opc705d"><a style="color:#666666" href="#">Mistura para Nutrição</a></li>
 
+              <li id="opc708"><a class="" href="form_cadastro_produtos.php">Produtos</a></li>
+              <li id="opc708d"><a style="color:#666666" href="#">Produtos</a></li>
+
             </ul>
           </li>
 
