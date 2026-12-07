@@ -295,6 +295,25 @@ class ResumoDiarioService{
     }
 
     /**
+     * Seção 7 (modal Pedido): as modalidades de produto do cadastro
+     * (tbl_modalidade_produto), para o select Tipo. "Serviço Externo" e
+     * "Outros" não ficam na tabela: o app põe no fim da lista.
+     *
+     * Devolve { success, modalidades: [{ id, descricao }] }
+     */
+    public function modalidadesProduto($bd){
+        $dao = new ResumoDiarioDao($bd);
+        if (!$dao->conectado()) {
+            return ["success" => false, "message" => "Não foi possível conectar ao banco."];
+        }
+        $lista = $dao->modalidadesProduto();
+        if ($lista === null) {
+            return ["success" => false, "message" => "Erro ao consultar as modalidades."];
+        }
+        return ["success" => true, "modalidades" => $lista];
+    }
+
+    /**
      * Seção 5 (modal Mistura(s)): os produtos que podem entrar na mistura —
      * só os da Modalidade 1 - Nutrição, ativos.
      *
