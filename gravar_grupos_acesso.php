@@ -48,6 +48,7 @@ if(isset($_POST['opc704'])) { $array_cadastros[3] = 1; } else { $array_cadastros
 if(isset($_POST['opc705'])) { $array_cadastros[4] = 1; } else { $array_cadastros[4] = 0; }
 if(isset($_POST['opc706'])) { $array_cadastros[5] = 1; } else { $array_cadastros[5] = 0; }
 if(isset($_POST['opc707'])) { $array_cadastros[6] = 1; } else { $array_cadastros[6] = 0; }
+if(isset($_POST['opc708'])) { $array_cadastros[7] = 1; } else { $array_cadastros[7] = 0; }
 $grupo_array_cadastros = implode("!",$array_cadastros);
 
 $array_parametros = array();
