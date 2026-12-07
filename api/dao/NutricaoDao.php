@@ -130,7 +130,7 @@ class NutricaoDao{
                     "local" => (int) $row['tbl_nutricao_codigo_local'],
                     "pasto" => (int) $row['tbl_nutricao_codigo_pasto'],
                     "produto" => (int) $row['tbl_nutricao_codigo_produto'],
-                    "produto_descricao" => (string) $row['tbl_produto_descricao'],
+                    "produto_descricao" => (string) $row['tbl_nutricao_mistura_descricao'],
                     "unidade" => (string) $row['tab_codigo_unidade_produtos'],
                     "quantidade" => (float) $row['tbl_nutricao_quantidade_produto'],
                     "qtd_animais" => (int) $row['tbl_nutricao_qtd_animais'],
