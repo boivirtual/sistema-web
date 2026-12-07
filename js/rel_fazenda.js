@@ -232,6 +232,7 @@ function relfazAtualizarTitulo() {
     // Diário: calendário depois da data no lugar das setas; Semanal/Mensal: setas
     var diario = (relfazPeriodo == 'D');
     $('#relfaz_anterior, #relfaz_proximo').toggle(!diario);
+    $('#relfaz_imprimir').toggle(relfazPeriodo == 'S');
     $('#relfaz_calendario').css('display', diario ? 'inline-block' : 'none');
     $('#relfaz_data_dia').val(relfazDataISO(relfazDataBase));
 
