@@ -294,6 +294,24 @@ class ResumoDiarioService{
         ];
     }
 
+    /**
+     * Seção 5 (modal Mistura(s)): os produtos que podem entrar na mistura —
+     * só os da Modalidade 1 - Nutrição, ativos.
+     *
+     * Devolve { success, produtos: [{ id, descricao, unidade }] }
+     */
+    public function produtosMistura($bd){
+        $dao = new ResumoDiarioDao($bd);
+        if (!$dao->conectado()) {
+            return ["success" => false, "message" => "Não foi possível conectar ao banco."];
+        }
+        $lista = $dao->produtosMistura();
+        if ($lista === null) {
+            return ["success" => false, "message" => "Erro ao consultar os produtos da nutrição."];
+        }
+        return ["success" => true, "produtos" => $lista];
+    }
+
     /** Campos guardados em JSON (listas e seleções múltiplas). */
     const CAMPOS_LISTA = [
         'pastos_conferidos', 'pastos_diferenca', 'curral_atividades', 'remedios',
