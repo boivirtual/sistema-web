@@ -1,6 +1,6 @@
 /**TABELA DE ANIMAIS*/
 window.addEventListener("load", function(event) {
-    // Cadastro de Produtos: já abre consultando com o filtro padrão (Nutrição + Ativo Sim).
+    // Cadastro de Produtos: já abre consultando com o filtro padrão (todas as Modalidades + Ativo Sim).
     if ($('#modalidade_filtro').length) {
         consultar();
     }
