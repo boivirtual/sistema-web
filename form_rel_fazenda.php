@@ -876,8 +876,8 @@
                                     <button type="button" class="relfaz-view-btn" data-periodo="S">Semanal</button>
                                     <button type="button" class="relfaz-view-btn" data-periodo="M">Mensal</button>
                                 </div>
-                                <!-- Semanal: imprime / salva em PDF pelo navegador -->
-                                <button type="button" class="btn btn-default btn-sm" id="relfaz_imprimir"><i class="fas fa-print"></i> Imprimir</button>
+                                <!-- Semanal: gera o PDF só com o resumo (js/rel_fazenda.js: relsemGerarPdf) -->
+                                <button type="button" class="btn btn-default btn-sm" id="relfaz_imprimir"><i class="fas fa-file-pdf"></i> Gerar PDF</button>
                             </div>
 
                             <div class="relfaz-dados-area" id="relfaz_dados">
