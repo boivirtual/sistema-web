@@ -421,6 +421,32 @@ class ResumoDiarioDao{
         return $achou ? $linha : null;
     }
 
+    // Seção 7 (modal Pedido, select Tipo): modalidades de produto fora da
+    // lixeira, em ordem de código: [{ id, descricao }]. null se falhar.
+    public function modalidadesProduto(){
+        $st = mysqli_prepare(
+            $this->con,
+            "SELECT tbl_codigo_modalidade, tbl_descricao_modalidade
+               FROM tbl_modalidade_produto
+              WHERE IFNULL(tbl_modalidade_lixeira, 0) = 0
+              ORDER BY tbl_codigo_modalidade"
+        );
+        if (!$st) {
+            return null;
+        }
+        if (!mysqli_stmt_execute($st)) {
+            mysqli_stmt_close($st);
+            return null;
+        }
+        mysqli_stmt_bind_result($st, $id, $descricao);
+        $lista = [];
+        while (mysqli_stmt_fetch($st)) {
+            $lista[] = ["id" => (int) $id, "descricao" => trim((string) $descricao)];
+        }
+        mysqli_stmt_close($st);
+        return $lista;
+    }
+
     // Seção 5 (modal Mistura(s)): produtos ativos, fora da lixeira, só da
     // Modalidade 1 - Nutrição, em ordem de descrição, com a unidade:
     // [{ id, descricao, unidade }]. null se a consulta falhar.
