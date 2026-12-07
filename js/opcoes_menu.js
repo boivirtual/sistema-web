@@ -250,6 +250,13 @@ $(window).on("load", function () {
         $("#opc707").hide();
         $("#opc707d").show();
     }
+    if (array_cadastro[7] == 1) {
+        $("#opc708").show();
+        $("#opc708d").hide();
+    } else {
+        $("#opc708").hide();
+        $("#opc708d").show();
+    }
 
     if (array_parametros[0] == 1) {
         $("#opc800").show();
