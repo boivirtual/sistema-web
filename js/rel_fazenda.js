@@ -1087,6 +1087,7 @@ function relsemGerarPdf() {
     // Nome do arquivo: Relatório Semanal - Fazenda - período
     var tituloOriginal = document.title;
     var nomeArquivo = 'Relatório Semanal - ' + fazenda + ' - ' + periodo;
+    doc.title = nomeArquivo;
 
     // Espera os estilos e os ícones carregarem antes de abrir a impressão
     var imprimir = function() {
