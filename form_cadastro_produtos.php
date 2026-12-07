@@ -68,7 +68,7 @@
     if(isset($_SESSION['menu_cadastros'])) {
         $array_cadastro = explode("!",$_SESSION['menu_cadastros']);
 
-        if ($array_cadastro[4] == 0){
+        if (!isset($array_cadastro[7]) || $array_cadastro[7] != 1){
             echo '<div class="alert alert-danger alert_erro" id="alert_erro" >';
             echo '<strong class="negrito">Atenção! </strong><span>Você não tem acesso a esse programa!</span>';  
             echo '</div>';         
