@@ -307,10 +307,16 @@ class ResumoDiarioService{
             return ["success" => false, "message" => "Não foi possível conectar ao banco."];
         }
         $lista = $dao->modalidadesProduto();
-        if ($lista === null) {
+        $produtos = $dao->produtosPedido();
+        if ($lista === null || $produtos === null) {
             return ["success" => false, "message" => "Erro ao consultar as modalidades."];
         }
-        return ["success" => true, "modalidades" => $lista];
+        return [
+            "success"     => true,
+            "modalidades" => $lista,
+            // produtos ativos de cada modalidade (select Produto do Pedido)
+            "produtos"    => $produtos,
+        ];
     }
 
     /**
