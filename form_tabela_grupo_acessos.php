@@ -833,6 +833,12 @@
                                             <input type="checkbox" id="opc707" name="opc707" value="" onclick=" destrava_alteracao()"> Embrião
                                             </label>
                                         </div>
+
+                                        <div class="form-group col-md-12">
+                                            <label class="checkbox-inline">
+                                            <input type="checkbox" id="opc708" name="opc708" value="" onclick=" destrava_alteracao()"> Produtos
+                                            </label>
+                                        </div>
                                     </div>
                                 </section>
 
