@@ -1137,7 +1137,7 @@ function relsemCardDias(dias) {
         else if (d.estado == 'falta') {
             nFalta++;
             classe = 'relsem-dia-falta';
-            conteudo = 'Falta';
+            conteudo = 'Falta Registrar';
         }
         else {
             classe = 'relsem-dia-futuro';
