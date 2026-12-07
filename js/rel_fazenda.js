@@ -1066,10 +1066,13 @@ function relsemGerarPdf() {
     var fazenda = $.trim($('#relfaz_fazenda_botao .relfaz-fazenda-nome').text());
     var periodo = $.trim($('#relfaz_periodo_titulo').text());
 
-    // Os mesmos estilos da tela (Bootstrap, Font Awesome e os do relatório), com o endereço completo
+    // Os mesmos estilos da tela (Font Awesome e os do relatório), com o endereço completo.
+    // Sem o Bootstrap: a regra de impressão dele tira todas as cores de fundo e deixa o texto preto.
     var estilos = '';
     $('head link[rel="stylesheet"]').each(function() {
-        estilos += '<link rel="stylesheet" href="' + this.href + '">';
+        if (this.href.indexOf('bootstrap') == -1) {
+            estilos += '<link rel="stylesheet" href="' + this.href + '">';
+        }
     });
     $('head style').each(function() {
         estilos += '<style>' + this.innerHTML + '</style>';
