@@ -198,7 +198,7 @@
               <li id="opc703d"><a style="color:#666666" href="#">Lotes de Animais</a></li>
 -->
 
-              <li id="opc705"><a class="" href="form_cadastro_produtos.php">Mistura para Nutrição</a></li>
+              <li id="opc705"><a class="" href="form_cadastro_nutricao_mistura.php">Mistura para Nutrição</a></li>
               <li id="opc705d"><a style="color:#666666" href="#">Mistura para Nutrição</a></li>
 
             </ul>

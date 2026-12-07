@@ -250,8 +250,8 @@
         $sql = "SELECT * from tbl_nutricao
             INNER JOIN tbl_pessoa
                     ON tbl_nutricao_codigo_local = tbl_pessoa_id
-            INNER JOIN tbl_produto
-                    ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id 
+            INNER JOIN tbl_nutricao_mistura
+                    ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id 
 
             WHERE tbl_nutricao_lixeira=0 AND 
                   tbl_nutricao_codigo_local='$local_filtro'".$wperiodo . $wlote . $wproduto . $wpasto .
@@ -282,7 +282,7 @@
                         $total_nutricao_dia = $consumo_cabeca_gramas;
 
                         $soma_por_produto = array();
-                        acumular_consumo_por_produto($soma_por_produto, $codigo_produto, $reg_nutricao->tbl_produto_descricao, $consumo_cabeca_gramas);
+                        acumular_consumo_por_produto($soma_por_produto, $codigo_produto, $reg_nutricao->tbl_nutricao_mistura_descricao, $consumo_cabeca_gramas);
 
                         for ($i=1; $i<=31; $i++){
                             $i = str_pad($i, 2, "0", STR_PAD_LEFT);
@@ -302,7 +302,7 @@
                         $total_nutricao_dia = $consumo_cabeca_gramas;
 
                         $soma_por_produto = array();
-                        acumular_consumo_por_produto($soma_por_produto, $codigo_produto, $reg_nutricao->tbl_produto_descricao, $consumo_cabeca_gramas);
+                        acumular_consumo_por_produto($soma_por_produto, $codigo_produto, $reg_nutricao->tbl_nutricao_mistura_descricao, $consumo_cabeca_gramas);
 
                         for ($i=1; $i<=31; $i++){
                             $i = str_pad($i, 2, "0", STR_PAD_LEFT);
@@ -318,7 +318,7 @@
                     // faz contas aqui
                     $total_nutricao_dia+=$consumo_cabeca_gramas;
 
-                    acumular_consumo_por_produto($soma_por_produto, $codigo_produto, $reg_nutricao->tbl_produto_descricao, $consumo_cabeca_gramas);
+                    acumular_consumo_por_produto($soma_por_produto, $codigo_produto, $reg_nutricao->tbl_nutricao_mistura_descricao, $consumo_cabeca_gramas);
 
                     $dia = substr($reg_nutricao->tbl_nutricao_data, 8, 2);
                     if ($valor[$dia]=='') {
@@ -408,8 +408,8 @@
         $sql = "SELECT * FROM tbl_nutricao
             INNER JOIN tbl_pasto
                     ON tbl_pasto_id = tbl_nutricao_codigo_pasto
-            INNER JOIN tbl_produto
-                    ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id
+            INNER JOIN tbl_nutricao_mistura
+                    ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id
             WHERE tbl_nutricao_lixeira=0 AND
                   tbl_nutricao_codigo_local='$local_filtro'" . $wperiodo . $wlote . $wpasto . $wproduto .
             "ORDER BY tbl_nutricao_data DESC";
@@ -422,7 +422,7 @@
             $codigo_nutricao_id = $reg_nut->tbl_nutricao_id;
             $codigo_local = $reg_nut->tbl_nutricao_codigo_local;
             $codigo_produto = $reg_nut->tbl_nutricao_codigo_produto;
-            $desc_produto = $reg_nut->tbl_produto_descricao;
+            $desc_produto = $reg_nut->tbl_nutricao_mistura_descricao;
             $codigo_pasto = $reg_nut->tbl_nutricao_codigo_pasto;
             $desc_pasto = $reg_nut->tbl_pasto_descricao;
             $lote = $reg_nut->tbl_nutricao_lote_pasto;
@@ -919,15 +919,15 @@
             $wperiodo = " AND tbl_nutricao_data >= '$data_inicial' AND tbl_nutricao_data <= '$data_final'";
         }
 
-        $tbl_nutricao = mysqli_query($conector, "SELECT tbl_produto_descricao from tbl_nutricao
-            INNER JOIN tbl_produto
-                    ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id
+        $tbl_nutricao = mysqli_query($conector, "SELECT tbl_nutricao_mistura_descricao from tbl_nutricao
+            INNER JOIN tbl_nutricao_mistura
+                    ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id
 
             WHERE tbl_nutricao_lixeira=0 AND
                   tbl_nutricao_codigo_local='$local_filtro' AND
                   tbl_nutricao_id_lote = '$id_lote'" . $wperiodo . $wproduto . "
-            GROUP BY tbl_produto_descricao
-            ORDER BY tbl_produto_descricao ASC");
+            GROUP BY tbl_nutricao_mistura_descricao
+            ORDER BY tbl_nutricao_mistura_descricao ASC");
 
         $num_rows_nutricao = mysqli_num_rows($tbl_nutricao);
         $descricao_produto_anterior = '';
@@ -937,9 +937,9 @@
         if ($num_rows_nutricao>0) {
             while ($reg = mysqli_fetch_object($tbl_nutricao)) {
 
-                if ($reg->tbl_produto_descricao!=$descricao_produto_anterior) {
-                    $descricao_produto_anterior=$reg->tbl_produto_descricao;
-                    $descricao_produto.= $reg->tbl_produto_descricao.'/';
+                if ($reg->tbl_nutricao_mistura_descricao!=$descricao_produto_anterior) {
+                    $descricao_produto_anterior=$reg->tbl_nutricao_mistura_descricao;
+                    $descricao_produto.= $reg->tbl_nutricao_mistura_descricao.'/';
                 }
             }
         }

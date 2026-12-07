@@ -58,12 +58,12 @@ if ($tipo_gravacao==0 || $tipo_gravacao==1) {
 
 	//$qtd_estoque_atual = $qtd_estoque_anterior + ($qtd_entrada * $qtd_uni);
 
-	$tbl_produto = mysqli_query($conector, "select * from tbl_produto 
-			    where tbl_produto_descricao='$descricao' and 
-			          tbl_produto_apresentacao='$apresentacao' and 
-			          tbl_produto_qtd_unidade='$qtd_uni' and 
-			          tbl_produto_unidade='$unidade' and 
-			          tbl_produto_lixeira=0");
+	$tbl_produto = mysqli_query($conector, "select * from tbl_nutricao_mistura 
+			    where tbl_nutricao_mistura_descricao='$descricao' and 
+			          tbl_nutricao_mistura_apresentacao='$apresentacao' and 
+			          tbl_nutricao_mistura_qtd_unidade='$qtd_uni' and 
+			          tbl_nutricao_mistura_unidade='$unidade' and 
+			          tbl_nutricao_mistura_lixeira=0");
 	$num_rows = mysqli_num_rows($tbl_produto);
 
 	if ($num_rows!=0){
@@ -74,10 +74,10 @@ if ($tipo_gravacao==0 || $tipo_gravacao==1) {
 		}
 		else {
 			$reg = mysqli_fetch_object($tbl_produto);
-	    	$descricao_produto = $reg->tbl_produto_descricao;
-	    	$apresentacao_produto = $reg->tbl_produto_apresentacao;
-	    	$qtd_apresentacao_produto = $reg->tbl_produto_qtd_unidade;
-	    	$unidade_produto = $reg->tbl_produto_unidade;
+	    	$descricao_produto = $reg->tbl_nutricao_mistura_descricao;
+	    	$apresentacao_produto = $reg->tbl_nutricao_mistura_apresentacao;
+	    	$qtd_apresentacao_produto = $reg->tbl_nutricao_mistura_qtd_unidade;
+	    	$unidade_produto = $reg->tbl_nutricao_mistura_unidade;
 
 			$descricao_ant = $_POST['descricao_anterior'];
 			$apresentacao_ant = $_POST['apresentacao_anterior'];
@@ -100,19 +100,19 @@ if ($tipo_gravacao==0 || $tipo_gravacao==1) {
 $nomeusuario = $_SESSION['nome_usuario'];
 
 if ($tipo_gravacao==1){
-	$sql = ("UPDATE tbl_produto SET
-				tbl_produto_codigo_generico='$codigo_padrao',
-				tbl_produto_complemento_descricao='$descricao_complementar',
-	 			tbl_produto_descricao='$descricao',
-				tbl_produto_codigo_modalidade='$modalidade',
-				tbl_produto_apresentacao='$apresentacao',
-				tbl_produto_qtd_unidade='$qtd_uni',
-				tbl_produto_unidade='$unidade',
-				tbl_produto_observacao='$observacao',
-				tbl_produto_ativo='$ativo',
-				tbl_produto_alterado_em='$data_sistema',
-				tbl_produto_alterado_por='$nomeusuario'
-	 		WHERE tbl_produto_codigo_id='$codigo'");
+	$sql = ("UPDATE tbl_nutricao_mistura SET
+				tbl_nutricao_mistura_codigo_generico='$codigo_padrao',
+				tbl_nutricao_mistura_complemento_descricao='$descricao_complementar',
+	 			tbl_nutricao_mistura_descricao='$descricao',
+				tbl_nutricao_mistura_codigo_modalidade='$modalidade',
+				tbl_nutricao_mistura_apresentacao='$apresentacao',
+				tbl_nutricao_mistura_qtd_unidade='$qtd_uni',
+				tbl_nutricao_mistura_unidade='$unidade',
+				tbl_nutricao_mistura_observacao='$observacao',
+				tbl_nutricao_mistura_ativo='$ativo',
+				tbl_nutricao_mistura_alterado_em='$data_sistema',
+				tbl_nutricao_mistura_alterado_por='$nomeusuario'
+	 		WHERE tbl_nutricao_mistura_codigo_id='$codigo'");
 
 	$resultado = mysqli_query($conector,$sql);
 	$resposta = array('success' => true, 'message' => 'Registro alterado com sucesso.');
@@ -141,25 +141,25 @@ if ($tipo_gravacao==1){
 	exit;
 }
 else{
-	$sql = "INSERT INTO tbl_produto (
-			tbl_produto_codigo_generico,
-			tbl_produto_complemento_descricao,
-			tbl_produto_descricao,
-			tbl_produto_codigo_modalidade,
-			tbl_produto_apresentacao,
-			tbl_produto_qtd_unidade,
-			tbl_produto_unidade,
-			tbl_produto_codigo_fabricante,
-			tbl_produto_referencia_fornecedor,
-			tbl_produto_observacao,
-			tbl_produto_incluido_em,
-			tbl_produto_incluido_por,
-			tbl_produto_alterado_em,
-			tbl_produto_alterado_por,
-			tbl_produto_lixeira,
-			tbl_produto_lixeira_em,
-			tbl_produto_lixeira_por,
-			tbl_produto_ativo
+	$sql = "INSERT INTO tbl_nutricao_mistura (
+			tbl_nutricao_mistura_codigo_generico,
+			tbl_nutricao_mistura_complemento_descricao,
+			tbl_nutricao_mistura_descricao,
+			tbl_nutricao_mistura_codigo_modalidade,
+			tbl_nutricao_mistura_apresentacao,
+			tbl_nutricao_mistura_qtd_unidade,
+			tbl_nutricao_mistura_unidade,
+			tbl_nutricao_mistura_codigo_fabricante,
+			tbl_nutricao_mistura_referencia_fornecedor,
+			tbl_nutricao_mistura_observacao,
+			tbl_nutricao_mistura_incluido_em,
+			tbl_nutricao_mistura_incluido_por,
+			tbl_nutricao_mistura_alterado_em,
+			tbl_nutricao_mistura_alterado_por,
+			tbl_nutricao_mistura_lixeira,
+			tbl_nutricao_mistura_lixeira_em,
+			tbl_nutricao_mistura_lixeira_por,
+			tbl_nutricao_mistura_ativo
 	        )
 		    VALUES (
 		    		'$codigo_padrao',

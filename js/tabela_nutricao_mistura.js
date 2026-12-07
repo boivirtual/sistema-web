@@ -102,7 +102,7 @@ $(document).ready(function(){
 
 function sair_inclusao() {
     // ?manter=1: ao recarregar, mantém o filtro da última consulta.
-    location.href='form_cadastro_produtos.php?manter=1';
+    location.href='form_cadastro_nutricao_mistura.php?manter=1';
 }
 
 function atualiza_cor_descricao_padrao() {
@@ -125,7 +125,7 @@ function consultar() {
     $('#btn_consultar_produtos').hide();
     $('#lista_produtos').html('<p class="text-center" style="padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Consultando...</p>');
 
-    $.post("form_lista_produtos.php", {modalidade: modalidades.join(','), ativo: ativo.join(',')}, function(valor){
+    $.post("form_lista_nutricao_mistura.php", {modalidade: modalidades.join(','), ativo: ativo.join(',')}, function(valor){
         $("div[id=lista_produtos]").html(valor);
         iniciar_tabela_produtos();
     }).fail(function () {
@@ -317,7 +317,7 @@ function gravar_produtos() {
 
     $.ajax({
         type: "POST",
-        url: 'gravar_produtos.php',
+        url: 'gravar_nutricao_mistura.php',
         data: dados,
         success: function(data){
             if (data.error) {

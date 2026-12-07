@@ -107,12 +107,12 @@
     $tbl_local_distribuir = mysqli_query($conector, "SELECT * FROM tbl_pessoa 
         WHERE tbl_pessoa_classe=4 AND tbl_pessoa_lixeira=0"); 
 
-    $tbl_produto = mysqli_query($conector, "SELECT * FROM tbl_produto 
+    $tbl_produto = mysqli_query($conector, "SELECT * FROM tbl_nutricao_mistura 
         INNER JOIN tabela_unidade_produtos
-                ON tab_codigo_unidade_id = tbl_produto_unidade 
+                ON tab_codigo_unidade_id = tbl_nutricao_mistura_unidade 
         INNER JOIN tbl_apresentacao_produtos
-                ON tab_codigo_apresentacao_id = tbl_produto_apresentacao 
-        WHERE tbl_produto_lixeira=0"); 
+                ON tab_codigo_apresentacao_id = tbl_nutricao_mistura_apresentacao 
+        WHERE tbl_nutricao_mistura_lixeira=0"); 
 
     if ($_SESSION['data_inicial_nutricao']==''){
         //$data_inicial = $ano . '-' . $mes . '-01';

@@ -221,7 +221,7 @@
                         </div>
 
                         <div class="modal-body" >
-                            <form method="POST" action="gravar_produtos.php" enctype="multipart/form-data" id="form_gravar_produto">
+                            <form method="POST" action="gravar_nutricao_mistura.php" enctype="multipart/form-data" id="form_gravar_produto">
                                 <input name="codigo_produto" type="hidden" id="codigo_produto">
                                 <input name="tipo_gravacao" type="hidden" id="tipo_gravacao">
                               
@@ -530,7 +530,7 @@
     </section>
 
 <?php 
-  $javascript_file_name = 'tabela_produtos.js';
+  $javascript_file_name = 'tabela_nutricao_mistura.js';
   require 'rodape.php';
 ?>
 

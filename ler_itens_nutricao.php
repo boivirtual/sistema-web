@@ -16,10 +16,10 @@ include "conecta_mysql.inc";
 
     if($numLinhas > 0){
         $objItens = mysqli_query($conector, "SELECT * FROM tbl_nutricao 
-            JOIN tbl_produto 
-              ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id 
+            JOIN tbl_nutricao_mistura 
+              ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id 
             JOIN tabela_unidade_produtos 
-              ON tbl_produto_unidade = tab_codigo_unidade_id 
+              ON tbl_nutricao_mistura_unidade = tab_codigo_unidade_id 
            WHERE tbl_nutricao_data = '$data' AND 
                  tbl_nutricao_codigo_local = '$local' AND 
                  tbl_nutricao_codigo_pasto = '$pasto' AND 
@@ -48,7 +48,7 @@ include "conecta_mysql.inc";
 
                 echo "<tr>
                         <td>$data</td>
-                        <td>$regItens->tbl_produto_descricao</td>
+                        <td>$regItens->tbl_nutricao_mistura_descricao</td>
                         <td>$qtd_prouto</td>
                         <td>$regItens->tab_codigo_unidade_produtos</td>
                         <td>$regItens->tbl_nutricao_qtd_animais</td>

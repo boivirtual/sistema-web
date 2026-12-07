@@ -313,17 +313,17 @@
         }
 
         // Nutrição distribuída no dia, por pasto e produto
-        $st = mysqli_prepare($conector, "SELECT tbl_pasto_descricao, tbl_produto_descricao,
+        $st = mysqli_prepare($conector, "SELECT tbl_pasto_descricao, tbl_nutricao_mistura_descricao,
                                                 SUM(tbl_nutricao_quantidade_produto), tab_codigo_unidade_produtos
                                            FROM tbl_nutricao
                                            JOIN tbl_pasto ON tbl_pasto_id = tbl_nutricao_codigo_pasto
-                                           JOIN tbl_produto ON tbl_produto_codigo_id = tbl_nutricao_codigo_produto
+                                           JOIN tbl_nutricao_mistura ON tbl_nutricao_mistura_codigo_id = tbl_nutricao_codigo_produto
                                            LEFT JOIN tabela_unidade_produtos
-                                                  ON tab_codigo_unidade_id = tbl_produto_unidade
+                                                  ON tab_codigo_unidade_id = tbl_nutricao_mistura_unidade
                                           WHERE tbl_nutricao_codigo_local = ? AND tbl_nutricao_data = ?
                                             AND tbl_nutricao_lixeira = 0
-                                          GROUP BY tbl_pasto_descricao, tbl_produto_descricao, tab_codigo_unidade_produtos
-                                          ORDER BY tbl_pasto_descricao, tbl_produto_descricao");
+                                          GROUP BY tbl_pasto_descricao, tbl_nutricao_mistura_descricao, tab_codigo_unidade_produtos
+                                          ORDER BY tbl_pasto_descricao, tbl_nutricao_mistura_descricao");
         if ($st) {
             mysqli_stmt_bind_param($st, 'is', $fazenda, $inicio);
             mysqli_stmt_execute($st);

@@ -922,7 +922,7 @@ function abrir_modal_nutricao(){
 
     $.ajax({
         type: "POST",
-        url: "ler_produto_nutricao.php",
+        url: "ler_nutricao_mistura.php",
         success: function(data){
             $("#nomeProduto").html(data);
         }
@@ -3916,7 +3916,7 @@ function voltar(){
 
     $.ajax({
         type: "POST",
-        url: "ler_produto_nutricao.php",
+        url: "ler_nutricao_mistura.php",
         success: function(data){
             $("#nomeProduto").html(data);
         }
@@ -4035,7 +4035,7 @@ function selecionouProduto(){
     if($("#nomeProduto").val() != "000000000"){
         $.ajax({
             type: "POST",
-            url: "ler_unidade_produto.php",
+            url: "ler_unidade_nutricao_mistura.php",
             data: {'idProduto': $("#nomeProduto").val()},
             success: function(data){
                 $("#undProduto").val(data);

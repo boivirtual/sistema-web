@@ -389,8 +389,8 @@ if ($tipo_periodo_lote=='P') {
     $sql = "SELECT * from tbl_nutricao
         INNER JOIN tbl_pessoa
                 ON tbl_nutricao_codigo_local = tbl_pessoa_id
-        INNER JOIN tbl_produto
-                ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id 
+        INNER JOIN tbl_nutricao_mistura
+                ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id 
 
         WHERE tbl_nutricao_lixeira=0 AND 
               tbl_nutricao_codigo_local='$local_filtro'".$wperiodo . $wlote . $wproduto . $wpasto .
@@ -436,7 +436,7 @@ if ($tipo_periodo_lote=='P') {
                         }
 
                         $dados_produto = array();
-                        nutricao_excel_acumular_produto($dados_produto, $codigo_produto, utf8_encode($reg_nutricao->tbl_produto_descricao), $consumo_cabeca_gramas, $dia, $dia_encerramento_row);
+                        nutricao_excel_acumular_produto($dados_produto, $codigo_produto, utf8_encode($reg_nutricao->tbl_nutricao_mistura_descricao), $consumo_cabeca_gramas, $dia, $dia_encerramento_row);
                     }
                     else {
                         // Imprime lote
@@ -460,7 +460,7 @@ if ($tipo_periodo_lote=='P') {
                         }
 
                         $dados_produto = array();
-                        nutricao_excel_acumular_produto($dados_produto, $codigo_produto, utf8_encode($reg_nutricao->tbl_produto_descricao), $consumo_cabeca_gramas, $dia, $dia_encerramento_row);
+                        nutricao_excel_acumular_produto($dados_produto, $codigo_produto, utf8_encode($reg_nutricao->tbl_nutricao_mistura_descricao), $consumo_cabeca_gramas, $dia, $dia_encerramento_row);
                     }
                 }
                 else {
@@ -477,7 +477,7 @@ if ($tipo_periodo_lote=='P') {
                         $encerramento[$dia_encerramento_row]=$dia_encerramento_row;
                     }
 
-                    nutricao_excel_acumular_produto($dados_produto, $codigo_produto, utf8_encode($reg_nutricao->tbl_produto_descricao), $consumo_cabeca_gramas, $dia, $dia_encerramento_row);
+                    nutricao_excel_acumular_produto($dados_produto, $codigo_produto, utf8_encode($reg_nutricao->tbl_nutricao_mistura_descricao), $consumo_cabeca_gramas, $dia, $dia_encerramento_row);
                 }
             }
 
@@ -591,8 +591,8 @@ else {
         $sql = "SELECT * FROM tbl_nutricao
             INNER JOIN tbl_pasto
                     ON tbl_pasto_id = tbl_nutricao_codigo_pasto
-            INNER JOIN tbl_produto
-                    ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id
+            INNER JOIN tbl_nutricao_mistura
+                    ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id
             WHERE tbl_nutricao_lixeira=0 AND
                   tbl_nutricao_codigo_local='$local_filtro'" . $wperiodo . $wlote . $wpasto . $wproduto .
             "ORDER BY tbl_nutricao_data DESC";
@@ -605,7 +605,7 @@ else {
             $codigo_nutricao_id = $reg_nut->tbl_nutricao_id;
             $codigo_local = $reg_nut->tbl_nutricao_codigo_local;
             $codigo_produto = $reg_nut->tbl_nutricao_codigo_produto;
-            $desc_produto = utf8_encode($reg_nut->tbl_produto_descricao);
+            $desc_produto = utf8_encode($reg_nut->tbl_nutricao_mistura_descricao);
             $codigo_pasto = $reg_nut->tbl_nutricao_codigo_pasto;
             $desc_pasto = utf8_encode($reg_nut->tbl_pasto_descricao);
             $lote = utf8_encode($reg_nut->tbl_nutricao_lote_pasto);
@@ -1134,14 +1134,14 @@ function monta_produto($conector, $local_filtro, $id_lote, $data_inicial, $data_
         $wperiodo = " AND tbl_nutricao_data >= '$data_inicial' AND tbl_nutricao_data <= '$data_final'";
     }
 
-    $tbl_nutricao = mysqli_query($conector, "SELECT tbl_produto_descricao from tbl_nutricao
-        INNER JOIN tbl_produto
-                ON tbl_nutricao_codigo_produto = tbl_produto_codigo_id
+    $tbl_nutricao = mysqli_query($conector, "SELECT tbl_nutricao_mistura_descricao from tbl_nutricao
+        INNER JOIN tbl_nutricao_mistura
+                ON tbl_nutricao_codigo_produto = tbl_nutricao_mistura_codigo_id
             WHERE tbl_nutricao_lixeira=0 AND
                   tbl_nutricao_codigo_local='$local_filtro' AND
                   tbl_nutricao_id_lote = '$id_lote'" . $wperiodo . $wproduto . "
-        GROUP BY tbl_produto_descricao
-        ORDER BY tbl_produto_descricao ASC");
+        GROUP BY tbl_nutricao_mistura_descricao
+        ORDER BY tbl_nutricao_mistura_descricao ASC");
 
     $num_rows_nutricao = mysqli_num_rows($tbl_nutricao);
     $descricao_produto_anterior = '';
@@ -1149,9 +1149,9 @@ function monta_produto($conector, $local_filtro, $id_lote, $data_inicial, $data_
 
     if ($num_rows_nutricao>0) {
         while ($reg = mysqli_fetch_object($tbl_nutricao)) {
-            if (utf8_encode($reg->tbl_produto_descricao)!=$descricao_produto_anterior) {
-                $descricao_produto_anterior=utf8_encode($reg->tbl_produto_descricao);
-                $descricao_produto.= utf8_encode($reg->tbl_produto_descricao).'/';
+            if (utf8_encode($reg->tbl_nutricao_mistura_descricao)!=$descricao_produto_anterior) {
+                $descricao_produto_anterior=utf8_encode($reg->tbl_nutricao_mistura_descricao);
+                $descricao_produto.= utf8_encode($reg->tbl_nutricao_mistura_descricao).'/';
             }
         }
     }

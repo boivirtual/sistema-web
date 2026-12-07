@@ -1,5 +1,5 @@
 <?php
-    // Lista do Cadastro de Mistura para Nutrição (form_cadastro_produtos.php), carregada pelo Consultar.
+    // Lista do Cadastro de Mistura para Nutrição (form_cadastro_nutricao_mistura.php), carregada pelo Consultar.
     // Filtros: modalidade -> códigos de tbl_modalidade_produto separados por vírgula (vazio = Todas)
     //          ativo      -> "S" e/ou "N" (só um marcado filtra; os dois ou nenhum trazem todos)
     @ session_start();
@@ -24,13 +24,13 @@
 
     $where_produtos = "WHERE 1=1";
     if (count($modalidades) > 0) {
-        $where_produtos .= " AND tbl_produto_codigo_modalidade IN (" . implode(',', $modalidades) . ")";
+        $where_produtos .= " AND tbl_nutricao_mistura_codigo_modalidade IN (" . implode(',', $modalidades) . ")";
     }
     if ($ativo === array('S')) {
-        $where_produtos .= " AND tbl_produto_ativo = 'S'";
+        $where_produtos .= " AND tbl_nutricao_mistura_ativo = 'S'";
     }
     else if ($ativo === array('N')) {
-        $where_produtos .= " AND (tbl_produto_ativo <> 'S' OR tbl_produto_ativo IS NULL)";
+        $where_produtos .= " AND (tbl_nutricao_mistura_ativo <> 'S' OR tbl_nutricao_mistura_ativo IS NULL)";
     }
 ?>
 
@@ -88,21 +88,21 @@
                           
             echo '<tbody>';
           
-                $sql = "SELECT * from tbl_produto $where_produtos
-                             ORDER BY tbl_produto_ativo DESC, tbl_produto_descricao ASC";
+                $sql = "SELECT * from tbl_nutricao_mistura $where_produtos
+                             ORDER BY tbl_nutricao_mistura_ativo DESC, tbl_nutricao_mistura_descricao ASC";
                 $rs = mysqli_query($conector, $sql); 
 
                 while ($reg_produto = mysqli_fetch_object($rs)){
-                    $codigo = $reg_produto->tbl_produto_codigo_id;
-                    $codigo_modalidade = $reg_produto->tbl_produto_codigo_modalidade;
-                    $descricao_produto = $reg_produto->tbl_produto_descricao;
-                    $codigo_apresentacao = $reg_produto->tbl_produto_apresentacao;
-                    $qtd_apresentacao = $reg_produto->tbl_produto_qtd_unidade; 
-                    $codigo_unidade = $reg_produto->tbl_produto_unidade; 
-                    $obs = $reg_produto->tbl_produto_observacao;
-                    $ativo = $reg_produto->tbl_produto_ativo;
-                    $descricao_complementar = $reg_produto->tbl_produto_complemento_descricao;
-                    $codigo_padrao = $reg_produto->tbl_produto_codigo_generico;
+                    $codigo = $reg_produto->tbl_nutricao_mistura_codigo_id;
+                    $codigo_modalidade = $reg_produto->tbl_nutricao_mistura_codigo_modalidade;
+                    $descricao_produto = $reg_produto->tbl_nutricao_mistura_descricao;
+                    $codigo_apresentacao = $reg_produto->tbl_nutricao_mistura_apresentacao;
+                    $qtd_apresentacao = $reg_produto->tbl_nutricao_mistura_qtd_unidade; 
+                    $codigo_unidade = $reg_produto->tbl_nutricao_mistura_unidade; 
+                    $obs = $reg_produto->tbl_nutricao_mistura_observacao;
+                    $ativo = $reg_produto->tbl_nutricao_mistura_ativo;
+                    $descricao_complementar = $reg_produto->tbl_nutricao_mistura_complemento_descricao;
+                    $codigo_padrao = $reg_produto->tbl_nutricao_mistura_codigo_generico;
 
                     $tab_unidade = mysqli_query($conector, "select * from tabela_unidade_produtos where tab_codigo_unidade_id='$codigo_unidade'");
                     $num_rows = mysqli_num_rows($tab_unidade);
@@ -140,10 +140,10 @@
                     $apresentacao = $desc_apresentacao . ' ' . number_format($qtd_apresentacao, 2, ",", ".") . ' ' . $simbolo_unidade;
 
 
-                    $incluido_em=new DateTime($reg_produto->tbl_produto_incluido_em);
-                    $incluido_por=$reg_produto->tbl_produto_incluido_por; 
-                    $alterado_em=new DateTime($reg_produto->tbl_produto_alterado_em);
-                    $alterado_por=$reg_produto->tbl_produto_alterado_por; 
+                    $incluido_em=new DateTime($reg_produto->tbl_nutricao_mistura_incluido_em);
+                    $incluido_por=$reg_produto->tbl_nutricao_mistura_incluido_por; 
+                    $alterado_em=new DateTime($reg_produto->tbl_nutricao_mistura_alterado_em);
+                    $alterado_por=$reg_produto->tbl_nutricao_mistura_alterado_por; 
 
                     $incluido_em_edi = $incluido_em->format('d/m/Y H:i:s');
                     $alterado_em_edi = $alterado_em->format('d/m/Y H:i:s');

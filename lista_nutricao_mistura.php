@@ -1,9 +1,9 @@
 <?php
 include "conecta_mysql.inc";
 
-$tbl_produto = mysqli_query($conector, "SELECT * FROM tbl_produto 
-                            WHERE tbl_produto_codigo_modalidade = 1 AND 
-                                  tbl_produto_lixeira=0");  
+$tbl_produto = mysqli_query($conector, "SELECT * FROM tbl_nutricao_mistura 
+                            WHERE tbl_nutricao_mistura_codigo_modalidade = 1 AND 
+                                  tbl_nutricao_mistura_lixeira=0");  
 
 $num_rows = mysqli_num_rows($tbl_produto);
 
@@ -11,11 +11,11 @@ echo  '<option value="000000000">'.htmlentities('Todos').'</option>';
 
 if ($num_rows!=0) {
     while($reg_produto = mysqli_fetch_object($tbl_produto)) { 
-        $codigo_produto = $reg_produto->tbl_produto_codigo_id;
-        $codigo_apresentacao = $reg_produto->tbl_produto_apresentacao;
-        $codigo_unidade = $reg_produto->tbl_produto_unidade; 
+        $codigo_produto = $reg_produto->tbl_nutricao_mistura_codigo_id;
+        $codigo_apresentacao = $reg_produto->tbl_nutricao_mistura_apresentacao;
+        $codigo_unidade = $reg_produto->tbl_nutricao_mistura_unidade; 
 
-        $qtd_apresentacao = $reg_produto->tbl_produto_qtd_unidade; 
+        $qtd_apresentacao = $reg_produto->tbl_nutricao_mistura_qtd_unidade; 
         $tab_unidade = mysqli_query($conector, "select * from tabela_unidade_produtos where tab_codigo_unidade_id='$codigo_unidade'");
         $num_rows = mysqli_num_rows($tab_unidade);
 
@@ -40,8 +40,8 @@ if ($num_rows!=0) {
 
         $apresentacao = $desc_apresentacao . ' ' . number_format($qtd_apresentacao, 2, ",", ".") . ' ' . $simbolo_unidade;
 
-        //$descricao = $reg_produto->tbl_produto_descricao . ' ' . $apresentacao;
-        $descricao = $reg_produto->tbl_produto_descricao;
+        //$descricao = $reg_produto->tbl_nutricao_mistura_descricao . ' ' . $apresentacao;
+        $descricao = $reg_produto->tbl_nutricao_mistura_descricao;
 
         echo '<option value="'.$codigo_produto.'">' .$descricao. '</option>';
                                                 

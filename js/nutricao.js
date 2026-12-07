@@ -34,7 +34,7 @@ function restaurar_selecao_filtro(seletor, valorCsv, multiplo) {
 }
 
 window.addEventListener("load", function(event) {
-    $.post("lista_produto.php", {}, function(valor){
+    $.post("lista_nutricao_mistura.php", {}, function(valor){
         $("select[name=codigo_produto]").html(valor);
         $('.selectpicker').selectpicker('refresh');
         restaurar_selecao_filtro('#codigo_produto', $('#restaura_produto').val(), true);

@@ -179,15 +179,15 @@
                     }
                 }
 
-                $tbl_produto = mysqli_query($conector, "select * from tbl_produto where tbl_produto_codigo_id='$codigo_produto'");
+                $tbl_produto = mysqli_query($conector, "select * from tbl_nutricao_mistura where tbl_nutricao_mistura_codigo_id='$codigo_produto'");
                 $num_rows = mysqli_num_rows($tbl_produto);
 
                 if ($num_rows!=0){
                     $reg_prod = mysqli_fetch_object($tbl_produto);
                    
-                    $qtd_apresentacao = $reg_prod->tbl_produto_qtd_unidade; 
-                    $codigo_unidade = $reg_prod->tbl_produto_unidade;
-                    $codigo_apresentacao = $reg_prod->tbl_produto_apresentacao;
+                    $qtd_apresentacao = $reg_prod->tbl_nutricao_mistura_qtd_unidade; 
+                    $codigo_unidade = $reg_prod->tbl_nutricao_mistura_unidade;
+                    $codigo_apresentacao = $reg_prod->tbl_nutricao_mistura_apresentacao;
 
                     $tab_unidade = mysqli_query($conector, "select * from tabela_unidade_produtos where tab_codigo_unidade_id='$codigo_unidade'");
                     $num_rows = mysqli_num_rows($tab_unidade);
@@ -213,7 +213,7 @@
 
                     $apresentacao = $desc_apresentacao . ' ' . number_format($qtd_apresentacao, 2, ",", ".") . ' ' . $simbolo_unidade;
 
-                    $desc_produto = $reg_prod->tbl_produto_descricao . ' ' . $apresentacao;
+                    $desc_produto = $reg_prod->tbl_nutricao_mistura_descricao . ' ' . $apresentacao;
                 }
                 else {
                     $desc_produto = '';
