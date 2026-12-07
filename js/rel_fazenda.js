@@ -1010,3 +1010,592 @@ function relfazCardsDiario(r, retorno) {
          + relfazCard('fas fa-users', 'azul', 'Equipe do dia', relfazItensEquipe(r))
          + '</div></div>';
 }
+
+// =====================================================================
+// Semanal: resumo da semana (dias, números, o que pede atenção e cada área), montado com os registros
+// da tbl_resumo_diario do período (ler_rel_fazenda.php). Mesmo layout da proposta aprovada.
+// =====================================================================
+
+var RELSEM_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+var RELSEM_DIAS_LONGOS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+var RELSEM_CURRAL = { lotes: 'Lotes', remedio: 'Remédio', marcacao: 'Marcação', desmama: 'Desmama', descorna: 'Descorna' };
+
+// AAAA-MM-DD -> DD/MM
+function relsemDdMm(iso) {
+    var p = String(iso).split('-');
+    return p[2] + '/' + p[1];
+}
+
+function relsemPlural(n, singular, plural) {
+    return relfazNumero(n) + ' ' + (n == 1 ? singular : plural);
+}
+
+function relsemLinha(esquerda, direita) {
+    return '<div class="relsem-linha"><span>' + esquerda + '</span><span>' + (direita || '') + '</span></div>';
+}
+
+function relsemCard(icone, titulo, corpo, classe) {
+    return '<div class="relsem-card' + (classe ? ' ' + classe : '') + '">'
+         +   '<p class="relsem-titulo"><i class="' + icone + '"></i>' + titulo + '</p>'
+         +   corpo
+         + '</div>';
+}
+
+function relsemVazio(texto) {
+    return '<p class="relsem-vazio">' + texto + '</p>';
+}
+
+function relsemKpi(rotulo, valor, sub) {
+    return '<div class="relsem-kpi"><p class="relsem-kpi-rotulo">' + rotulo + '</p>'
+         + '<p class="relsem-kpi-valor">' + valor + '</p>'
+         + '<p class="relsem-sm">' + sub + '</p></div>';
+}
+
+// Minutos entre duas horas HH:MM (passando da meia-noite, soma 24h); sem uma das horas = 0
+function relsemMinutos(inicio, termino) {
+    if (!inicio || !termino) {
+        return 0;
+    }
+    var a = inicio.split(':'), b = termino.split(':');
+    var m = (+b[0] * 60 + +b[1]) - (+a[0] * 60 + +a[1]);
+    if (isNaN(m)) {
+        return 0;
+    }
+    return m < 0 ? m + 24 * 60 : m;
+}
+
+function relsemHoras(minutos) {
+    var h = Math.floor(minutos / 60), m = minutos % 60;
+    return h + 'h' + (m ? ('0' + m).slice(-2) : '');
+}
+
+// O mais frequente de uma lista de textos (empate: o primeiro que apareceu)
+function relsemMaisComum(lista) {
+    var conta = {}, melhor = null;
+    $.each(lista, function(i, t) {
+        conta[t] = (conta[t] || 0) + 1;
+        if (melhor === null || conta[t] > conta[melhor]) {
+            melhor = t;
+        }
+    });
+    return melhor;
+}
+
+function relsemMontar(retorno, intervalo) {
+    var porData = {};
+    var resumos = [];   // só os Resumos (sem as Folgas), em ordem de data
+    $.each(retorno.registros, function(i, r) {
+        porData[r.data] = r;
+        if (r.tipo != 'F') {
+            resumos.push(r);
+        }
+    });
+
+    // Os 7 dias: resumo, folga, sem resumo (até hoje) ou ainda por vir
+    var hoje = relfazDataISO(relfazHoje());
+    var dias = [];
+    for (var d = new Date(intervalo.inicio); d <= intervalo.fim; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+        var iso = relfazDataISO(d);
+        var r = porData[iso];
+        dias.push({
+            iso: iso,
+            semana: d.getDay(),
+            estado: r ? (r.tipo == 'F' ? 'folga' : 'ok') : (iso <= hoje ? 'falta' : 'futuro')
+        });
+    }
+
+    return '<div class="relsem">'
+         + relsemCardDias(dias)
+         + relsemKpis(resumos)
+         + relsemCardAtencao(resumos, dias)
+         + '<div class="relsem-duas">' + relsemCardRebanho(resumos) + relsemCardSanidade(resumos) + '</div>'
+         + relsemCardNutricao(resumos, retorno.nutricao_pastos || [])
+         + '<div class="relsem-duas">' + relsemCardServicos(resumos) + relsemCardPedidos(resumos) + '</div>'
+         + '<div class="relsem-duas">' + relsemCardEquipe(dias, porData) + relsemCardMaquinas(resumos) + '</div>'
+         + relsemCardObservacoes(resumos)
+         + '</div>';
+}
+
+// Dias da semana: verde = resumo, cinza = folga, vermelho = sem resumo. Clicar abre o Diário do dia.
+function relsemCardDias(dias) {
+    var nOk = 0, nFolga = 0, nFalta = 0, celulas = '';
+
+    $.each(dias, function(i, d) {
+        var dia = d.iso.split('-')[2];
+        var conteudo = '', classe = '', clique = '';
+
+        if (d.estado == 'ok') {
+            nOk++;
+            classe = 'relsem-dia-ok';
+            conteudo = '<i class="fas fa-check"></i>';
+        }
+        else if (d.estado == 'folga') {
+            nFolga++;
+            classe = 'relsem-dia-folga';
+            conteudo = 'Folga';
+        }
+        else if (d.estado == 'falta') {
+            nFalta++;
+            classe = 'relsem-dia-falta';
+            conteudo = 'Falta';
+        }
+        else {
+            classe = 'relsem-dia-futuro';
+            conteudo = '—';
+        }
+        if (d.estado == 'ok' || d.estado == 'folga') {
+            clique = ' data-data="' + d.iso + '" style="cursor: pointer;" data-toggle="tooltip" data-placement="top" title="Abrir o dia"';
+        }
+
+        celulas += '<div class="relsem-dia ' + classe + '"' + clique + '>'
+                 + RELSEM_DIAS[d.semana] + '<br><b>' + dia + '</b><br>' + conteudo + '</div>';
+    });
+
+    var resumo = [relsemPlural(nOk, 'resumo', 'resumos')];
+    if (nFolga) {
+        resumo.push(relsemPlural(nFolga, 'folga', 'folgas'));
+    }
+    if (nFalta) {
+        resumo.push(nFalta + ' sem resumo');
+    }
+
+    return '<div class="relsem-card">'
+         +   '<div class="relsem-topo">'
+         +     '<p class="relsem-titulo"><i class="far fa-calendar-alt"></i>Dias da semana</p>'
+         +     '<span class="relsem-sm">' + resumo.join(' · ') + '</span>'
+         +   '</div>'
+         +   '<div class="relsem-dias">' + celulas + '</div>'
+         + '</div>';
+}
+
+// Números da semana: rebanho, chuva, nascimentos / mortes, pesados e mistura preparada
+function relsemKpis(resumos) {
+    var rebanho = null, temContagem = false, diasDiferenca = 0;
+    var chuva = 0, diasChuva = 0, nasc = 0, mortes = 0, abortos = 0, pesados = 0, diasPesagem = 0;
+    var mistura = 0, produtos = {};
+
+    $.each(resumos, function(i, r) {
+        if (r.animais_encontrados !== null && r.animais_esperados !== null) {
+            temContagem = true;
+            if (r.animais_encontrados !== r.animais_esperados) {
+                diasDiferenca++;
+            }
+        }
+        // rebanho: a última contagem do gado todo; sem ela, o último esperado
+        if (r.conferiu_gado == 'T' && r.animais_encontrados !== null) {
+            rebanho = r.animais_encontrados;
+        }
+        else if (rebanho === null && r.animais_esperados !== null) {
+            rebanho = r.animais_esperados;
+        }
+        if (r.chuva_mm) {
+            chuva += r.chuva_mm;
+            diasChuva++;
+        }
+        nasc += r.nascimentos || 0;
+        mortes += r.mortes || 0;
+        abortos += r.abortos || 0;
+        if (r.pesados) {
+            pesados += r.pesados;
+            diasPesagem++;
+        }
+        $.each(r.misturas || [], function(j, itens) {
+            $.each(itens, function(k, p) {
+                var unidade = (p.unidade || 'Kg').toUpperCase();
+                if (unidade == 'KG') {
+                    mistura += parseFloat(String(p.qtde).replace(',', '.')) || 0;
+                }
+                produtos[$.trim(p.produto).toUpperCase()] = true;
+            });
+        });
+    });
+
+    var subRebanho = !temContagem ? 'sem contagem'
+                   : (diasDiferenca ? '<span class="relsem-erro">Diferença em ' + relsemPlural(diasDiferenca, 'dia', 'dias') + '</span>'
+                                    : '<span class="relsem-ok">Sem faltas</span>');
+    var nProdutos = Object.keys(produtos).length;
+
+    return '<div class="relsem-kpis">'
+         + relsemKpi('Rebanho', rebanho === null ? '—' : relfazNumero(rebanho), subRebanho)
+         + relsemKpi('Chuva na semana', relfazNumero(chuva) + ' mm', diasChuva ? 'em ' + relsemPlural(diasChuva, 'dia', 'dias') : 'sem chuva')
+         + relsemKpi('Nasc. / mortes', relfazNumero(nasc) + ' / ' + relfazNumero(mortes),
+                     abortos ? relsemPlural(abortos, 'aborto', 'abortos') : 'nenhum aborto')
+         + relsemKpi('Pesados', relfazNumero(pesados), diasPesagem ? 'em ' + relsemPlural(diasPesagem, 'dia', 'dias') : 'sem pesagem')
+         + relsemKpi('Mistura preparada', relfazNumero(mistura) + ' kg', nProdutos ? relsemPlural(nProdutos, 'produto', 'produtos') : 'nenhuma mistura')
+         + '</div>';
+}
+
+// Chave de um serviço (o mesmo serviço repetido de um dia para o outro)
+function relsemChaveServico(s) {
+    return [s.tipo, (s.acoes || []).join(','), s.maquina, s.tipo_limpeza, s.descricao, (s.pastos || []).join(',')].join('|');
+}
+
+// Pede atenção: pedidos para amanhã, serviços em andamento, diferença na contagem e dias sem resumo
+function relsemCardAtencao(resumos, dias) {
+    var linhas = '';
+
+    $.each(resumos, function(i, r) {
+        $.each(r.pedidos || [], function(j, p) {
+            if (p.urgencia == 'Até amanhã') {
+                var nome = p.produto && p.produto != 'Outro' ? p.produto : (p.descricao || p.tipo);
+                linhas += relsemLinha('<span class="relsem-ponto" style="background: #E24B4A;"></span> Pedido para amanhã: '
+                                      + relfazEscapar(nome), '<span class="relsem-sm">' + relsemDdMm(r.data) + '</span>');
+            }
+        });
+    });
+
+    // Serviços que ainda estão em andamento no último resumo da semana (e há quantos dias)
+    if (resumos.length) {
+        var ultimo = resumos[resumos.length - 1];
+        var emAndamento = $.grep(ultimo.servicos || [], function(s) { return s.andamento == 'Em andamento'; });
+        if (emAndamento.length) {
+            var maisDias = 0, tipos = [];
+            $.each(emAndamento, function(i, s) {
+                var chave = relsemChaveServico(s);
+                var nDias = $.grep(resumos, function(r) {
+                    return $.grep(r.servicos || [], function(x) {
+                        return x.andamento == 'Em andamento' && relsemChaveServico(x) == chave;
+                    }).length > 0;
+                }).length;
+                maisDias = Math.max(maisDias, nDias);
+                if ($.inArray(s.tipo, tipos) < 0) {
+                    tipos.push(s.tipo);
+                }
+            });
+            linhas += relsemLinha('<i class="fas fa-hourglass-half"></i> '
+                                  + relsemPlural(emAndamento.length, 'serviço em andamento', 'serviços em andamento')
+                                  + (maisDias > 1 ? ' há ' + maisDias + ' dias' : ''),
+                                  '<span class="relsem-sm">' + $.map(tipos, relfazEscapar).join(', ') + '</span>');
+        }
+    }
+
+    $.each(resumos, function(i, r) {
+        if (r.animais_encontrados !== null && r.animais_esperados !== null && r.animais_encontrados !== r.animais_esperados) {
+            var dif = r.animais_encontrados - r.animais_esperados;
+            linhas += relsemLinha('<i class="fas fa-exclamation-triangle"></i> Contagem de ' + relsemDdMm(r.data) + ': '
+                                  + (dif < 0 ? 'faltaram ' : 'sobraram ') + relsemPlural(Math.abs(dif), 'animal', 'animais'),
+                                  '<span class="relsem-sm">' + $.map(r.pastos_diferenca || [], relfazEscapar).join(', ') + '</span>');
+        }
+    });
+
+    $.each(dias, function(i, d) {
+        if (d.estado == 'falta') {
+            linhas += relsemLinha('<i class="far fa-calendar-times"></i> ' + RELSEM_DIAS_LONGOS[d.semana] + ' '
+                                  + relsemDdMm(d.iso) + ' sem resumo', '<span class="relsem-sm">cobrar</span>');
+        }
+    });
+
+    if (!linhas) {
+        return relsemCard('fas fa-check-circle', 'Pede atenção', '<p class="relsem-vazio relsem-ok">Nada pendente nesta semana.</p>');
+    }
+    return relsemCard('fas fa-exclamation-triangle', 'Pede atenção', linhas, 'relsem-atencao');
+}
+
+function relsemCardRebanho(resumos) {
+    var todo = 0, parcial = 0, prenhas = 0, diasCurral = 0, atividades = {};
+
+    $.each(resumos, function(i, r) {
+        if (r.conferiu_gado == 'T') {
+            todo++;
+        }
+        else if (r.conferiu_gado == 'P') {
+            parcial++;
+        }
+        if (r.conferiu_prenhas == 'S') {
+            prenhas++;
+        }
+        var teve = false;
+        $.each(r.curral_atividades || [], function(j, a) {
+            if (RELSEM_CURRAL[a]) {
+                atividades[a] = (atividades[a] || 0) + 1;
+                teve = true;
+            }
+        });
+        if (teve) {
+            diasCurral++;
+        }
+    });
+
+    var chips = '';
+    $.each(RELSEM_CURRAL, function(codigo, nome) {
+        if (atividades[codigo]) {
+            chips += '<span class="relsem-pilula relsem-chip">' + nome + ' ' + atividades[codigo] + 'x</span>';
+        }
+    });
+
+    var contagens = (todo || parcial)
+                  ? relsemPlural(todo, 'gado todo', 'gado todo') + ' · ' + relsemPlural(parcial, 'parcial', 'parciais')
+                  : 'nenhuma';
+
+    return relsemCard('fas fa-paw', 'Rebanho e curral',
+               relsemLinha('Contagens', contagens)
+             + relsemLinha('Prenhas conferidas', prenhas + ' de ' + relsemPlural(resumos.length, 'dia', 'dias'))
+             + relsemLinha('Dias com curral', relfazNumero(diasCurral))
+             + (chips ? '<div class="relsem-chips">' + chips + '</div>' : ''));
+}
+
+function relsemCardSanidade(resumos) {
+    var vacinas = 0, cabecas = 0, medicamentos = 0, outros = 0, outrosTipos = [];
+    var porCategoria = {}, sintomas = [];
+
+    $.each(resumos, function(i, r) {
+        $.each(r.remedios || [], function(j, a) {
+            var qtde = a.qtde || 0;
+            if (a.tipo == 'Vacina' || a.tipo == 'Vermífugo') {
+                vacinas++;
+                cabecas += qtde;
+            }
+            else if (a.tipo == 'Medicamento') {
+                medicamentos++;
+            }
+            else {
+                outros++;
+                if (a.tipo && $.inArray(a.tipo, outrosTipos) < 0) {
+                    outrosTipos.push(a.tipo);
+                }
+            }
+            if (a.categoria) {
+                porCategoria[a.categoria] = (porCategoria[a.categoria] || 0) + qtde;
+            }
+            $.merge(sintomas, a.sintomas || []);
+        });
+    });
+
+    if (!vacinas && !medicamentos && !outros) {
+        return relsemCard('fas fa-syringe', 'Sanidade', relsemVazio('Nenhuma aplicação na semana.'));
+    }
+
+    var maisTratada = null;
+    $.each(porCategoria, function(cat, qtde) {
+        if (maisTratada === null || qtde > porCategoria[maisTratada]) {
+            maisTratada = cat;
+        }
+    });
+    var sintoma = relsemMaisComum(sintomas);
+
+    return relsemCard('fas fa-syringe', 'Sanidade',
+               relsemLinha('Vacinas e vermífugos', relsemPlural(vacinas, 'aplic.', 'aplic.') + ' · ' + relfazNumero(cabecas) + ' cab.')
+             + relsemLinha('Medicamentos', relsemPlural(medicamentos, 'tratamento', 'tratamentos'))
+             + (outros ? relsemLinha('Outros (' + relfazEscapar(outrosTipos.join(', ').toLowerCase()) + ')',
+                                     relsemPlural(outros, 'aplic.', 'aplic.')) : '')
+             + (maisTratada ? relsemLinha('<span class="relsem-sm">Mais tratados</span>',
+                                          '<span class="relsem-sm">' + relfazEscapar(maisTratada) + ' (' + relfazNumero(porCategoria[maisTratada]) + ')</span>') : '')
+             + (sintoma ? relsemLinha('<span class="relsem-sm">Sintoma mais comum</span>',
+                                      '<span class="relsem-sm">' + relfazEscapar(sintoma) + '</span>') : ''));
+}
+
+// Nutrição: barras com o total de cada produto das misturas da semana e os dias com nutrição nos cochos
+function relsemCardNutricao(resumos, pastos) {
+    var produtos = [], porNome = {}, diasNutricao = 0;
+
+    $.each(resumos, function(i, r) {
+        if (r.nutricao == 'S') {
+            diasNutricao++;
+        }
+        $.each(r.misturas || [], function(j, itens) {
+            $.each(itens, function(k, p) {
+                var nome = $.trim(p.produto) || 'Sem nome';
+                var chave = nome.toUpperCase() + '|' + (p.unidade || 'Kg').toUpperCase();
+                if (!porNome[chave]) {
+                    porNome[chave] = { nome: nome, unidade: (p.unidade || 'Kg').toLowerCase(), total: 0 };
+                    produtos.push(porNome[chave]);
+                }
+                porNome[chave].total += parseFloat(String(p.qtde).replace(',', '.')) || 0;
+            });
+        });
+    });
+
+    produtos.sort(function(a, b) { return b.total - a.total; });
+    var maior = produtos.length ? produtos[0].total : 0;
+
+    var barras = '';
+    $.each(produtos, function(i, p) {
+        var largura = maior > 0 ? Math.max(2, p.total / maior * 100) : 0;
+        barras += '<span>' + relfazEscapar(p.nome) + '</span>'
+                + '<div class="relsem-barra" style="width: ' + largura + '%;"></div>'
+                + '<span style="text-align: right;">' + relfazNumero(p.total) + ' ' + relfazEscapar(p.unidade) + '</span>';
+    });
+
+    var rodape = 'Distribuído nos cochos: ' + diasNutricao + ' de ' + relsemPlural(resumos.length, 'dia', 'dias');
+    if (pastos.length) {
+        rodape += ' · pastos mais tratados: ' + $.map(pastos.slice(0, 2), function(p) { return relfazEscapar(p.pasto); }).join(', ');
+    }
+
+    return relsemCard('fas fa-seedling', 'Nutrição',
+               (barras ? '<div class="relsem-barras">' + barras + '</div>' : relsemVazio('Nenhuma mistura preparada na semana.'))
+             + '<p class="relsem-sm" style="margin: 10px 0 0;">' + rodape + '</p>');
+}
+
+// Serviços: cada serviço uma vez só, com o andamento mais recente da semana
+function relsemCardServicos(resumos) {
+    var servicos = [], porChave = {};
+
+    $.each(resumos, function(i, r) {
+        $.each(r.servicos || [], function(j, s) {
+            var chave = relsemChaveServico(s);
+            if (!porChave[chave]) {
+                porChave[chave] = s;
+                servicos.push(chave);
+            }
+            porChave[chave] = s; // fica o andamento do dia mais recente
+        });
+    });
+
+    if (!servicos.length) {
+        return relsemCard('fas fa-tools', 'Serviços', relsemVazio('Nenhum serviço na semana.'));
+    }
+
+    var classes = { 'Feito': 'relsem-feito', 'Em andamento': 'relsem-andamento', 'Será feito': 'relsem-sera' };
+    var linhas = '';
+    $.each(servicos, function(i, chave) {
+        var s = porChave[chave];
+        var tipo = s.tipo == 'Máquina (manutenção)' ? 'Máquina' : (s.tipo || 'Outro');
+        var oQue = (s.acoes && s.acoes.length) ? s.acoes.join(', ') : (s.maquina || '');
+        var titulo = relfazEscapar(tipo) + (oQue ? ' — ' + relfazEscapar(oQue) : '')
+                   + (s.tipo_limpeza ? ' (' + relfazEscapar(s.tipo_limpeza) + ')' : '');
+        var sub = (s.pastos && s.pastos.length) ? s.pastos.join(', ') : s.descricao;
+
+        linhas += relsemLinha(titulo + (sub ? '<br><span class="relsem-sm">' + relfazEscapar(sub) + '</span>' : ''),
+                              s.andamento ? '<span class="relsem-pilula ' + (classes[s.andamento] || 'relsem-chip') + '">'
+                                            + relfazEscapar(s.andamento) + '</span>' : '');
+    });
+
+    return relsemCard('fas fa-tools', 'Serviços', linhas);
+}
+
+function relsemCardPedidos(resumos) {
+    var cores = { 'Até amanhã': '#E24B4A', 'Semana que vem': '#EF9F27', 'Manutenção de estoque': '#639922' };
+    var pedidos = [], porChave = {};
+
+    $.each(resumos, function(i, r) {
+        $.each(r.pedidos || [], function(j, p) {
+            var chave = [p.tipo, p.produto, p.descricao, p.quantidade].join('|');
+            if (!porChave[chave]) {
+                pedidos.push(chave);
+            }
+            porChave[chave] = p;
+        });
+    });
+
+    if (!pedidos.length) {
+        return relsemCard('fas fa-shopping-cart', 'Pedidos', relsemVazio('Nenhum pedido na semana.'));
+    }
+
+    var linhas = '';
+    $.each(pedidos, function(i, chave) {
+        var p = porChave[chave];
+        var nome = p.produto && p.produto != 'Outro' ? p.produto : (p.descricao || p.tipo);
+        var sub = [p.tipo, p.quantidade].filter(function(t) { return t; }).join(' · ');
+        var urgencia = p.urgencia == 'Outro' && p.urgencia_descricao ? p.urgencia_descricao : p.urgencia;
+        var cor = cores[p.urgencia] || '#B4B2A9';
+
+        linhas += relsemLinha('<span class="relsem-ponto" style="background: ' + cor + ';"></span> ' + relfazEscapar(nome)
+                              + (sub ? '<br><span class="relsem-sm">' + relfazEscapar(sub) + '</span>' : ''),
+                              '<span class="relsem-sm">' + relfazEscapar(urgencia || '') + '</span>');
+    });
+
+    return relsemCard('fas fa-shopping-cart', 'Pedidos', linhas);
+}
+
+// Equipe: funcionário x dia (● integral, ◐ meio período, ✕ falta, – folga)
+function relsemCardEquipe(dias, porData) {
+    var nomes = [];
+    $.each(dias, function(i, d) {
+        var r = porData[d.iso];
+        $.each(r && r.equipe ? r.equipe : [], function(j, f) {
+            var nome = relfazDoisNomes(f.nome);
+            if ($.inArray(nome, nomes) < 0) {
+                nomes.push(nome);
+            }
+        });
+    });
+
+    if (!nomes.length) {
+        return relsemCard('fas fa-users', 'Equipe', relsemVazio('Nenhum funcionário informado na semana.'));
+    }
+
+    var simbolos = {
+        'Integral':        '<span class="relsem-ok">●</span>',
+        'Meio Período':    '<span style="color: #854F0B;">◐</span>',
+        'Falta':           '<span class="relsem-erro">✕</span>',
+        'Folga Combinada': '<span class="relsem-sm">–</span>'
+    };
+
+    var grade = '<span></span>';
+    $.each(dias, function(i, d) {
+        grade += '<span class="relsem-sm">' + RELSEM_DIAS[d.semana].charAt(0) + '</span>';
+    });
+
+    $.each(nomes, function(i, nome) {
+        grade += '<span class="relsem-nome" title="' + relfazEscapar(nome) + '">' + relfazEscapar(nome) + '</span>';
+        $.each(dias, function(j, d) {
+            var r = porData[d.iso];
+            var marca = '<span class="relsem-sm">·</span>';
+            if (r && r.tipo == 'F') {
+                marca = '<span class="relsem-sm">–</span>';
+            }
+            else if (r) {
+                $.each(r.equipe || [], function(k, f) {
+                    if (relfazDoisNomes(f.nome) == nome) {
+                        marca = simbolos[f.presenca] || marca;
+                    }
+                });
+            }
+            grade += marca;
+        });
+    });
+
+    return relsemCard('fas fa-users', 'Equipe',
+               '<div class="relsem-equipe">' + grade + '</div>'
+             + '<p class="relsem-sm" style="margin: 8px 0 0;">● integral · ◐ meio período · ✕ falta · – folga</p>');
+}
+
+function relsemCardMaquinas(resumos) {
+    var trator = 0, diasTrator = 0, bomba = 0, diasBomba = 0, motivos = [], chegadas = 0, saidas = 0;
+
+    $.each(resumos, function(i, r) {
+        var t = relsemMinutos(r.trator_inicio, r.trator_termino);
+        if (t) {
+            trator += t;
+            diasTrator++;
+        }
+        var b = relsemMinutos(r.bomba_inicio, r.bomba_termino);
+        if (b) {
+            bomba += b;
+            diasBomba++;
+        }
+        $.merge(motivos, r.trator_motivos || []);
+        $.each(r.chegadas_saidas || [], function(j, m) {
+            if (m.tipo == 'Saída') {
+                saidas++;
+            }
+            else {
+                chegadas++;
+            }
+        });
+    });
+
+    var motivo = relsemMaisComum(motivos);
+
+    return relsemCard('fas fa-tractor', 'Máquinas e chegadas',
+               relsemLinha('Trator', diasTrator ? relsemHoras(trator) + ' em ' + relsemPlural(diasTrator, 'dia', 'dias') : 'sem uso')
+             + (motivo ? relsemLinha('<span class="relsem-sm">Motivo principal</span>', '<span class="relsem-sm">' + relfazEscapar(motivo) + '</span>') : '')
+             + relsemLinha('Bomba d\'água', diasBomba ? relsemHoras(bomba) + ' em ' + relsemPlural(diasBomba, 'dia', 'dias') : 'sem uso')
+             + relsemLinha('Chegadas / saídas', chegadas + ' / ' + saidas));
+}
+
+// Observações da semana: do rebanho, do curral e as gerais, com o dia e quem fez o resumo
+function relsemCardObservacoes(resumos) {
+    var linhas = '';
+
+    $.each(resumos, function(i, r) {
+        $.each([['obs_rebanho', 'Rebanho'], ['curral_outras', 'Curral'], ['obs_gerais', 'Geral']], function(j, o) {
+            if (r[o[0]]) {
+                linhas += relsemLinha('<span class="relsem-sm">' + relsemDdMm(r.data) + ' · ' + o[1] + '</span><br>' + relfazEscapar(r[o[0]]),
+                                      '<span class="relsem-sm">' + relfazEscapar(relfazDoisNomes(r.usuario || '')) + '</span>');
+            }
+        });
+    });
+
+    return relsemCard('far fa-sticky-note', 'Observações da semana', linhas || relsemVazio('Nenhuma observação na semana.'));
+}
