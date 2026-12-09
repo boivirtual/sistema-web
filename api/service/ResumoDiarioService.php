@@ -305,6 +305,23 @@ class ResumoDiarioService{
      * Devolve { success, modalidades: [{ id, descricao }],
      *           produtos: [{ id, descricao, modalidade }] }
      */
+    /**
+     * Apresentação do produto para o Pedido: "Saco 25 Kg" (Apresentação,
+     * Quantidade da Apresentação e Unidade da tbl_produto). Quantidade zero:
+     * só a apresentação. Casas decimais só quando tiver ("Frasco 0,5 L").
+     */
+    private function textoApresentacao($apresentacao, $qtd, $unidade){
+        $partes = [];
+        if ($apresentacao !== "") {
+            $partes[] = $apresentacao;
+        }
+        if ($qtd > 0) {
+            $numero = rtrim(rtrim(number_format($qtd, 3, ",", "."), "0"), ",");
+            $partes[] = $unidade !== "" ? $numero . " " . $unidade : $numero;
+        }
+        return implode(" ", $partes);
+    }
+
     public function modalidadesProduto($bd){
         $dao = new ResumoDiarioDao($bd);
         if (!$dao->conectado()) {
