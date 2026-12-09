@@ -471,13 +471,16 @@ class ResumoDiarioDao{
             mysqli_stmt_close($st);
             return null;
         }
-        mysqli_stmt_bind_result($st, $id, $descricao, $modalidade);
+        mysqli_stmt_bind_result($st, $id, $descricao, $modalidade, $apresentacao, $qtdUnidade, $unidade);
         $lista = [];
         while (mysqli_stmt_fetch($st)) {
             $lista[] = [
-                "id"         => (int) $id,
-                "descricao"  => trim((string) $descricao),
-                "modalidade" => (int) $modalidade,
+                "id"           => (int) $id,
+                "descricao"    => trim((string) $descricao),
+                "modalidade"   => (int) $modalidade,
+                "apresentacao" => trim((string) $apresentacao),
+                "qtd_unidade"  => (float) $qtdUnidade,
+                "unidade"      => trim((string) $unidade),
             ];
         }
         mysqli_stmt_close($st);
