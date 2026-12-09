@@ -315,6 +315,12 @@ class ResumoDiarioService{
         if ($lista === null || $produtos === null) {
             return ["success" => false, "message" => "Erro ao consultar as modalidades."];
         }
+        // apresentação em uma frase só: "Saco 25 Kg" (sem a quantidade, só "Saco")
+        foreach ($produtos as &$p) {
+            $p["apresentacao"] = $this->textoApresentacao($p["apresentacao"], $p["qtd_unidade"], $p["unidade"]);
+            unset($p["qtd_unidade"], $p["unidade"]);
+        }
+        unset($p);
         return [
             "success"     => true,
             "modalidades" => $lista,
