@@ -449,12 +449,17 @@ class ResumoDiarioDao{
 
     // Seção 7 (modal Pedido, select Produto): produtos ativos, fora da
     // lixeira, com a modalidade de cada um, em ordem de descrição:
-    // [{ id, descricao, modalidade }]. null se a consulta falhar.
+    // e a apresentação (Saco), a quantidade dela (25) e a unidade (Kg):
+    // [{ id, descricao, modalidade, apresentacao, qtd_unidade, unidade }].
+    // null se a consulta falhar.
     public function produtosPedido(){
         $st = mysqli_prepare(
             $this->con,
-            "SELECT tbl_produto_codigo_id, tbl_produto_descricao, tbl_produto_codigo_modalidade
+            "SELECT tbl_produto_codigo_id, tbl_produto_descricao, tbl_produto_codigo_modalidade,
+                    tab_descricao_apresentacao_produtos, tbl_produto_qtd_unidade, tab_codigo_unidade_produtos
                FROM tbl_produto
+               LEFT JOIN tbl_apresentacao_produtos ON tbl_produto_apresentacao = tab_codigo_apresentacao_id
+               LEFT JOIN tabela_unidade_produtos ON tbl_produto_unidade = tab_codigo_unidade_id
               WHERE tbl_produto_lixeira = 0
                 AND IFNULL(tbl_produto_ativo, 'S') <> 'N'
               ORDER BY tbl_produto_descricao"
