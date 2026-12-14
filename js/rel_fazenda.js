@@ -864,19 +864,20 @@ function relfazItensServicos(r) {
     return itens;
 }
 
-// Card Solicitação de produtos (Seção 7): só o tipo e a urgência (que dá a cor, como no app); o olho mostra o restante
+// Card Solicitação de produtos (Seção 7): descrição, quantidade (logo abaixo) e urgência (que dá a cor, como no app)
+// Sem descrição, mostra o produto e, sem ele, o tipo
 function relfazItensPedidos(r) {
     var cores = { 'Até amanhã': 'vermelho', 'Semana que vem': 'amarelo-vivo', 'Manutenção de estoque': 'verde' };
     var itens = '';
 
     $.each(r.pedidos || [], function(i, p) {
         var urgencia = p.urgencia == 'Outro' && p.urgencia_descricao ? p.urgencia_descricao : p.urgencia;
-        var detalhes = relfazLinhaDetalhe('Descrição', relfazEscapar(p.descricao))
-                     + relfazLinhaDetalhe('Quantidade', relfazEscapar(p.quantidade));
+        var texto = relfazEscapar(p.descricao || p.produto || p.tipo || 'Sem descrição');
+        var qtde = p.quantidade ? 'Qtde: ' + relfazEscapar(p.quantidade) : null;
 
-        itens += relfazItem('fas fa-shopping-cart', cores[p.urgencia] || 'azul', relfazEscapar(p.tipo),
+        itens += relfazItem('fas fa-shopping-cart', cores[p.urgencia] || 'azul', texto,
                             urgencia ? '<span class="relfaz-badge-quebra">' + relfazEscapar(urgencia) + '</span>' : '',
-                            null, null, detalhes, { titulo: 'Ver detalhes' });
+                            null, qtde);
     });
 
     return itens || relfazItem('fas fa-shopping-cart', 'cinza', 'Nenhuma solicitação');
