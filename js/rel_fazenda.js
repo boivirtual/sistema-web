@@ -493,7 +493,7 @@ function relfazListaRemedios(remedios) {
                +     (m.dose ? '<span class="relfaz-lista-sub">Qtde/Cabeça: ' + relfazEscapar(m.dose)
                              + (m.unidade ? ' ' + relfazEscapar(m.unidade) : '') + '</span>' : '')
                +     (m.sintomas && m.sintomas.length
-                        ? '<span class="relfaz-lista-sub">' + $.map(m.sintomas, relfazEscapar).join(', ') + '</span>' : '')
+                        ? '<span class="relfaz-lista-sub">Sintomas: ' + $.map(m.sintomas, relfazEscapar).join(', ') + '</span>' : '')
                +   '</td>'
                + '</tr>';
         grupoAnterior = grupo;
