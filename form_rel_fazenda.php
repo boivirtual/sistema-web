@@ -649,6 +649,11 @@
     .relfaz-cor-amarelo  { background: #FFE9D0; color: #D15C00; } /* alerta: laranja, para se diferenciar do vermelho */
     .relfaz-cor-amarelo-vivo { background: #FFEB8A; color: #6B5400; } /* Meio Período */
     .relfaz-cor-vermelho { background: #FCEBEB; color: #A32D2D; }
+    /* Atividades do curral: espaço entre as que tiveram registro e as que não tiveram */
+    .relfaz-separador-nao-feitas {
+        height: 14px;
+    }
+
     .relfaz-cor-cinza    { background: #f5f6f7; color: #c4c9cd; }
 
     .relfaz-badge.relfaz-cor-cinza { color: #6c757d; }

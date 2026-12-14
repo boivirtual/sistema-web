@@ -512,23 +512,47 @@ function relfazItensCurral(r) {
         return $.inArray(codigo, marcadas) >= 0 ? 'S' : 'N';
     }
 
-    var itens = relfazItemQuantidade('fas fa-weight', 'azul', 'Animais pesados', r.pesados);
+    // Primeiro as atividades que tiveram registro; depois, separadas por um espaço, as que não tiveram (em cinza)
+    var feitas = '';
+    var naoFeitas = '';
 
-    itens += relfazItemSimNao('fas fa-code-branch', 'azul', 'Separou os lotes', marcada('lotes'));
-    itens += relfazItemSimNao('fas fa-syringe', 'verde', 'Aplicou remédio(s)', marcada('remedio'),
-                              relfazListaRemedios(r.remedios), 'Ver remédios aplicados');
-    itens += relfazItemSimNao('fas fa-tag', 'azul', 'Tatuagem ou marcação', marcada('marcacao'));
-    itens += relfazItemSimNao('fas fa-child', 'verde', 'Desmama', marcada('desmama'));
-    itens += relfazItemSimNao('fas fa-cut', 'amarelo', 'Descorna (mochação)', marcada('descorna'));
+    function incluir(feita, html) {
+        if (feita) {
+            feitas += html;
+        }
+        else {
+            naoFeitas += html;
+        }
+    }
+
+    incluir(r.pesados !== null && r.pesados > 0,
+            relfazItemQuantidade('fas fa-weight', 'azul', 'Animais pesados', r.pesados));
+    incluir(marcada('lotes') == 'S',
+            relfazItemSimNao('fas fa-code-branch', 'azul', 'Separou os lotes', marcada('lotes')));
+    incluir(marcada('remedio') == 'S',
+            relfazItemSimNao('fas fa-syringe', 'verde', 'Aplicou remédio(s)', marcada('remedio'),
+                             relfazListaRemedios(r.remedios), 'Ver remédios aplicados'));
+    incluir(marcada('marcacao') == 'S',
+            relfazItemSimNao('fas fa-tag', 'azul', 'Tatuagem ou marcação', marcada('marcacao')));
+    incluir(marcada('desmama') == 'S',
+            relfazItemSimNao('fas fa-child', 'verde', 'Desmama', marcada('desmama')));
+    incluir(marcada('descorna') == 'S',
+            relfazItemSimNao('fas fa-cut', 'amarelo', 'Descorna (mochação)', marcada('descorna')));
 
     if (marcada('nenhuma') == 'S') {
-        itens += relfazItem('fas fa-ban', 'amarelo', 'Nenhuma das atividades');
+        feitas += relfazItem('fas fa-ban', 'amarelo', 'Nenhuma das atividades');
     }
 
     if (r.curral_outras) {
-        itens += relfazItem('fas fa-comment-alt', 'azul', 'Outras atividades ou observações', null, null,
-                            '<span class="relfaz-detalhe-obs">' + relfazEscapar(r.curral_outras) + '</span>');
+        feitas += relfazItem('fas fa-comment-alt', 'azul', 'Outras atividades ou observações', null, null,
+                             '<span class="relfaz-detalhe-obs">' + relfazEscapar(r.curral_outras) + '</span>');
     }
+
+    var itens = feitas;
+    if (feitas && naoFeitas) {
+        itens += '<li class="relfaz-separador-nao-feitas"></li>';
+    }
+    itens += naoFeitas;
 
     return itens;
 }
