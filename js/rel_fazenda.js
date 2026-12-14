@@ -1003,7 +1003,7 @@ function relfazCardsDiario(r, retorno) {
         // Pastos conferidos (e a diferença, se houver) só aparecem ao clicar no olho
         var pastos = '';
         if (r.pastos_conferidos && r.pastos_conferidos.length) {
-            pastos = '<span class="relfaz-detalhe-pastos">Pastos conferidos: '
+            pastos = '<span class="relfaz-detalhe-pastos">'
                    + $.map(r.pastos_conferidos, relfazEscapar).join(', ') + '</span>';
         }
         var temDiferenca = (diferenca !== '');
