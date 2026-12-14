@@ -873,7 +873,7 @@ function relfazItensPedidos(r) {
     $.each(r.pedidos || [], function(i, p) {
         var urgencia = p.urgencia == 'Outro' && p.urgencia_descricao ? p.urgencia_descricao : p.urgencia;
         var texto = relfazEscapar(p.descricao || p.produto || p.tipo || 'Sem descrição');
-        var qtde = p.quantidade ? 'Qtde: ' + relfazEscapar(p.quantidade) : null;
+        var qtde = p.quantidade ? relfazEscapar(p.quantidade) : null;
 
         itens += relfazItem('fas fa-shopping-cart', cores[p.urgencia] || 'azul', texto,
                             urgencia ? '<span class="relfaz-badge-quebra">' + relfazEscapar(urgencia) + '</span>' : '',
