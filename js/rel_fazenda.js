@@ -1297,7 +1297,7 @@ function relsemCardDias(dias) {
          + '</div>';
 }
 
-// Números da semana: rebanho, chuva, nascimentos / mortes, pesados e mistura preparada
+// Números da semana: rebanho, chuva, nascimentos / abortos / mortes, pesados e mistura preparada
 function relsemKpis(resumos) {
     var rebanho = null, temContagem = false, diasDiferenca = 0;
     var chuva = 0, diasChuva = 0, nasc = 0, mortes = 0, abortos = 0, pesados = 0, diasPesagem = 0;
@@ -1347,9 +1347,9 @@ function relsemKpis(resumos) {
     return '<div class="relsem-kpis">'
          + relsemKpi('Rebanho', rebanho === null ? '—' : relfazNumero(rebanho), subRebanho)
          + relsemKpi('Chuva na semana', relfazNumero(chuva) + ' mm', diasChuva ? 'em ' + relsemPlural(diasChuva, 'dia', 'dias') : 'sem chuva')
-         + relsemKpi('Nasc. / mortes', relfazNumero(nasc) + ' / ' + relfazNumero(mortes),
-                     abortos ? relsemPlural(abortos, 'aborto', 'abortos') : 'nenhum aborto')
-         + relsemKpi('Pesados', relfazNumero(pesados), diasPesagem ? 'em ' + relsemPlural(diasPesagem, 'dia', 'dias') : 'sem pesagem')
+         + relsemKpi('Nascimento / Aborto / Morte', relfazNumero(nasc) + ' / ' + relfazNumero(abortos) + ' / ' + relfazNumero(mortes),
+                     '&nbsp;')
+         + relsemKpi('Pesados', relfazNumero(pesados), diasPesagem ? 'em ' + relsemPlural(diasPesagem, 'dia', 'dias') : '&nbsp;')
          + relsemKpi('Mistura preparada', relfazNumero(mistura) + ' kg', nProdutos ? relsemPlural(nProdutos, 'produto', 'produtos') : 'nenhuma mistura')
          + '</div>';
 }
@@ -1359,25 +1359,9 @@ function relsemChaveServico(s) {
     return [s.tipo, (s.acoes || []).join(','), s.maquina, s.tipo_limpeza, s.descricao, (s.pastos || []).join(',')].join('|');
 }
 
-// Pede atenção: pedidos para amanhã, serviços em andamento, diferença na contagem e dias sem resumo
+// Pede atenção: serviços em andamento, diferença na contagem e dias sem resumo (os pedidos ficam só no card Pedidos)
 function relsemCardAtencao(resumos, dias) {
     var linhas = '';
-
-    $.each(resumos, function(i, r) {
-        $.each(r.pedidos || [], function(j, p) {
-            if (p.urgencia == 'Até amanhã') {
-                var nome = p.produto && p.produto != 'Outro' ? p.produto : (p.descricao || p.tipo);
-                // dia em que o pedido foi feito e há quantos dias (vermelho: já passou do "amanhã")
-                var partes = r.data.split('-');
-                var dias = Math.round((relfazHoje() - new Date(+partes[0], +partes[1] - 1, +partes[2])) / 86400000);
-                var ha = dias <= 0 ? 'hoje' : (dias == 1 ? 'há 1 dia' : 'há ' + dias + ' dias');
-                linhas += relsemLinha('<span class="relsem-ponto" style="background: #E24B4A;"></span> Pedido para amanhã: '
-                                      + relfazEscapar(nome),
-                                      '<span class="relsem-sm">pedido em ' + relsemDdMm(r.data) + ' · '
-                                      + '<span' + (dias > 1 ? ' class="relsem-erro"' : '') + '>' + ha + '</span></span>');
-            }
-        });
-    });
 
     // Serviços que ainda estão em andamento no último resumo da semana (e há quantos dias)
     if (resumos.length) {
@@ -1600,13 +1584,14 @@ function relsemCardServicos(resumos) {
 
 function relsemCardPedidos(resumos) {
     var cores = { 'Até amanhã': '#E24B4A', 'Semana que vem': '#EF9F27', 'Manutenção de estoque': '#639922' };
-    var pedidos = [], porChave = {};
+    var pedidos = [], porChave = {}, dataPedido = {};
 
     $.each(resumos, function(i, r) {
         $.each(r.pedidos || [], function(j, p) {
             var chave = [p.tipo, p.produto, p.descricao, p.quantidade].join('|');
             if (!porChave[chave]) {
                 pedidos.push(chave);
+                dataPedido[chave] = r.data; // dia em que o pedido apareceu pela 1ª vez na semana
             }
             porChave[chave] = p;
         });
@@ -1621,12 +1606,11 @@ function relsemCardPedidos(resumos) {
         var p = porChave[chave];
         var nome = p.produto && p.produto != 'Outro' ? p.produto : (p.descricao || p.tipo);
         var sub = [p.tipo, p.quantidade].filter(function(t) { return t; }).join(' · ');
-        var urgencia = p.urgencia == 'Outro' && p.urgencia_descricao ? p.urgencia_descricao : p.urgencia;
         var cor = cores[p.urgencia] || '#B4B2A9';
 
         linhas += relsemLinha('<span class="relsem-ponto" style="background: ' + cor + ';"></span> ' + relfazEscapar(nome)
                               + (sub ? '<br><span class="relsem-sm">' + relfazEscapar(sub) + '</span>' : ''),
-                              '<span class="relsem-sm">' + relfazEscapar(urgencia || '') + '</span>');
+                              '<span class="relsem-sm">' + relsemDdMm(dataPedido[chave]) + '</span>');
     });
 
     return relsemCard('fas fa-shopping-cart', 'Pedidos', linhas);
