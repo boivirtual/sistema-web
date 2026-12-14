@@ -850,11 +850,12 @@ function relfazItensServicos(r) {
                 campoTexto = 'descricao';
             }
 
-            var detalhes = (campoTexto != 'descricao' ? relfazLinhaDetalhe('Descrição', relfazEscapar(s.descricao)) : '')
+            // Olho: tipo de limpeza (Pasto + Limpeza; "Outro" não aparece), descrição e pastos vão sem rótulo
+            var detalhes = (s.tipo_limpeza != 'Outro' ? relfazLinhaSemRotulo(relfazEscapar(s.tipo_limpeza)) : '')
+                         + (campoTexto != 'descricao' ? relfazLinhaSemRotulo(relfazEscapar(s.descricao)) : '')
                          + (campoTexto != 'acoes' ? relfazLinhaDetalhe(s.tipo == 'Cerca' ? 'Tipo de cerca' : 'O que fazer', acoes) : '')
-                         + relfazLinhaDetalhe('Tipo de limpeza', relfazEscapar(s.tipo_limpeza))
                          + (campoTexto != 'maquina' ? relfazLinhaDetalhe('Máquina', relfazEscapar(s.maquina)) : '')
-                         + relfazLinhaDetalhe('Pastos', $.map(s.pastos || [], relfazEscapar).join(', '));
+                         + relfazLinhaSemRotulo($.map(s.pastos || [], relfazEscapar).join(', '));
 
             itens += relfazItem(relfazIconeServico(s, campoTexto), a.cor, texto, relfazEscapar(s.andamento), null,
                                 null, detalhes, { titulo: 'Ver detalhes' });
