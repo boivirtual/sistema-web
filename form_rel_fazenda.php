@@ -704,6 +704,27 @@
     .relsem-equipe { display: grid; grid-template-columns: 130px repeat(7, minmax(0, 1fr)); gap: 4px; font-size: 12px; text-align: center; align-items: center; }
     .relsem-equipe .relsem-nome { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .relsem-vazio { font-size: 13px; color: #888780; margin: 0; }
+    /* Semanal: card Serviços da semana (barra, legenda e tabela) */
+    .relsem-servicos .relsem-titulo i { color: #854F0B; }
+    .relsem-servicos-barra { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #F1EFE8; }
+    .relsem-servicos-barra span { display: block; height: 100%; }
+    .relsem-servicos-legenda { margin: 6px 0 8px; }
+    .relsem-servicos-legenda .relsem-ponto { width: 8px; height: 8px; }
+    .relsem-tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .relsem-tabela th { font-size: 12px; font-weight: 400; color: #6f6e69; padding: 4px 6px 6px 0; text-align: left; }
+    .relsem-tabela td { padding: 7px 6px 7px 0; border-top: 1px solid #efede6; vertical-align: middle; }
+    .relsem-tabela th:first-child, .relsem-tabela td:first-child { width: 38%; }
+    .relsem-tabela th:nth-child(3), .relsem-tabela td:nth-child(3) { width: 10%; }
+    .relsem-tabela th:last-child, .relsem-tabela td:last-child { width: 20%; padding-right: 0; }
+    .relsem-tabela .relsem-centro { text-align: center; }
+    .relsem-tabela .relsem-direita { text-align: right; }
+    .relsem-servico-icone { width: 18px; text-align: center; margin-right: 6px; }
+    .relsem-outros { cursor: pointer; }
+    .relsem-outros-olho { color: #888780; margin-left: 4px; }
+    .relsem-outros-item { display: none; }
+    .relsem-outros-aberto .relsem-outros-item { display: table-row; }
+    .relsem-outros-item td { border-top: 1px dashed #efede6; }
+    .relsem-outros-nome { padding-left: 24px !important; color: #444441; }
     #relfaz_imprimir { display: none; }
     @media print {
         .relsem-card, .relsem-kpi, .relsem-dia { break-inside: avoid; }

@@ -90,6 +90,13 @@ $(document).ready(function() {
         $item.find('.relfaz-item-olho').toggleClass('fa-eye fa-eye-slash');
     });
 
+    // Semanal: o olho da linha "Outro · N serviços" abre/fecha a lista desses serviços
+    $(document).on('click', '.relsem-outros', function() {
+        var $card = $(this).closest('.relsem-servicos');
+        $card.toggleClass('relsem-outros-aberto');
+        $(this).find('.relsem-outros-olho').toggleClass('fa-eye fa-eye-slash');
+    });
+
     // Semanal: gera o PDF só com o resumo (sem menu e cabeçalho do sistema)
     $(document).on('click', '#relfaz_imprimir', function() {
         relsemGerarPdf();
@@ -1239,9 +1246,8 @@ function relsemMontar(retorno, intervalo) {
          + relsemCardAtencao(resumos, dias)
          + '<div class="relsem-duas">' + relsemCardRebanho(resumos) + relsemCardSanidade(resumos) + '</div>'
          + relsemCardNutricao(resumos, retorno.nutricao_pastos || [])
-         + '<div class="relsem-duas">' + relsemCardServicos(resumos) + relsemCardPedidos(resumos) + '</div>'
-         + '<div class="relsem-duas">' + relsemCardEquipe(dias, porData) + relsemCardMaquinas(resumos) + '</div>'
-         + relsemCardObservacoes(resumos)
+         + relsemCardServicos(resumos)
+         + '<div class="relsem-duas">' + relsemCardPedidos(resumos) + relsemCardEquipe(dias, porData) + relsemCardMaquinas(resumos) + '</div>'
          + '</div>';
 }
 
@@ -1546,40 +1552,126 @@ function relsemCardNutricao(resumos, pastos) {
 }
 
 // Serviços: cada serviço uma vez só, com o andamento mais recente da semana
+// Serviços da semana: barra com a situação no fim da semana, legenda e tabela Serviço | Local | Dias | Situação no fim.
+// O mesmo serviço repetido em vários dias vira uma linha só (Dias = em quantos dias apareceu; situação = a do último dia).
+// Os do tipo "Outro" ficam juntos numa linha "Outro · N serviços"; o olho abre a lista deles.
 function relsemCardServicos(resumos) {
-    var servicos = [], porChave = {};
+    var servicos = [], porChave = {}, diasPorChave = {};
 
     $.each(resumos, function(i, r) {
         $.each(r.servicos || [], function(j, s) {
             var chave = relsemChaveServico(s);
             if (!porChave[chave]) {
-                porChave[chave] = s;
                 servicos.push(chave);
+                diasPorChave[chave] = [];
             }
             porChave[chave] = s; // fica o andamento do dia mais recente
+            if ($.inArray(r.data, diasPorChave[chave]) < 0) {
+                diasPorChave[chave].push(r.data);
+            }
         });
     });
 
     if (!servicos.length) {
-        return relsemCard('fas fa-tools', 'Serviços', relsemVazio('Nenhum serviço na semana.'));
+        return relsemCard('fas fa-tools', 'Serviços da semana', relsemVazio('Nenhum serviço na semana.'), 'relsem-servicos');
     }
 
-    var classes = { 'Feito': 'relsem-feito', 'Em andamento': 'relsem-andamento', 'Será feito': 'relsem-sera' };
-    var linhas = '';
+    var situacoes = [
+        { nome: 'Feito',        cor: '#1D9E75', classe: 'relsem-feito',     plural: 'feitos' },
+        { nome: 'Em andamento', cor: '#E8820C', classe: 'relsem-andamento', plural: 'em andamento' },
+        { nome: 'Será feito',   cor: '#378ADD', classe: 'relsem-sera',      plural: 'serão feitos' }
+    ];
+    var total = servicos.length, conta = {};
     $.each(servicos, function(i, chave) {
-        var s = porChave[chave];
-        var tipo = s.tipo == 'Máquina (manutenção)' ? 'Máquina' : (s.tipo || 'Outro');
-        var oQue = (s.acoes && s.acoes.length) ? s.acoes.join(', ') : (s.maquina || '');
-        var titulo = relfazEscapar(tipo) + (oQue ? ' — ' + relfazEscapar(oQue) : '')
-                   + (s.tipo_limpeza ? ' (' + relfazEscapar(s.tipo_limpeza) + ')' : '');
-        var sub = (s.pastos && s.pastos.length) ? s.pastos.join(', ') : s.descricao;
-
-        linhas += relsemLinha(titulo + (sub ? '<br><span class="relsem-sm">' + relfazEscapar(sub) + '</span>' : ''),
-                              s.andamento ? '<span class="relsem-pilula ' + (classes[s.andamento] || 'relsem-chip') + '">'
-                                            + relfazEscapar(s.andamento) + '</span>' : '');
+        var a = porChave[chave].andamento;
+        conta[a] = (conta[a] || 0) + 1;
     });
 
-    return relsemCard('fas fa-tools', 'Serviços', linhas);
+    var barra = '', legenda = [];
+    $.each(situacoes, function(i, x) {
+        if (conta[x.nome]) {
+            barra += '<span style="width: ' + (conta[x.nome] * 100 / total) + '%; background: ' + x.cor + ';"></span>';
+            legenda.push('<span class="relsem-ponto" style="background: ' + x.cor + ';"></span>' + x.nome + ' ' + conta[x.nome]);
+        }
+    });
+
+    var pilula = function(andamento, texto) {
+        var x = $.grep(situacoes, function(y) { return y.nome == andamento; })[0];
+        return andamento ? '<span class="relsem-pilula ' + (x ? x.classe : 'relsem-chip') + '">' + relfazEscapar(texto || andamento) + '</span>' : '';
+    };
+    var cores = { 'Pasto': '#3B6D11', 'Bebedouro': '#185FA5', 'Cerca': '#854F0B' };
+
+    var linhas = '', outros = [];
+    $.each(servicos, function(i, chave) {
+        var s = porChave[chave];
+        if (!s.tipo || s.tipo == 'Outro') {
+            outros.push(chave);
+            return;
+        }
+        var tipo = s.tipo == 'Máquina (manutenção)' ? 'Máquina' : s.tipo;
+        var campoTexto = (s.acoes && s.acoes.length) ? 'acoes' : (s.maquina ? 'maquina' : 'descricao');
+        var oQue = campoTexto == 'acoes' ? s.acoes.join(', ') : (campoTexto == 'maquina' ? s.maquina : (s.descricao || ''));
+        if (s.tipo_limpeza && s.tipo_limpeza != 'Outro') {
+            oQue += ' (' + s.tipo_limpeza + ')';
+        }
+
+        linhas += '<tr>'
+                +   '<td><i class="' + relfazIconeServico(s, campoTexto) + ' relsem-servico-icone" style="color: ' + (cores[s.tipo] || '#5F5E5A') + ';"></i>'
+                +     relfazEscapar(tipo) + (oQue ? ' · ' + relfazEscapar(oQue) : '') + '</td>'
+                +   '<td class="relsem-sm">' + ((s.pastos && s.pastos.length) ? $.map(s.pastos, relfazEscapar).join(', ') : '–') + '</td>'
+                +   '<td class="relsem-centro">' + diasPorChave[chave].length + '</td>'
+                +   '<td class="relsem-direita">' + pilula(s.andamento) + '</td>'
+                + '</tr>';
+    });
+
+    if (outros.length) {
+        var dias = [], contaOutros = {}, lista = '';
+        $.each(outros, function(i, chave) {
+            var s = porChave[chave];
+            $.each(diasPorChave[chave], function(j, d) {
+                if ($.inArray(d, dias) < 0) {
+                    dias.push(d);
+                }
+            });
+            contaOutros[s.andamento] = (contaOutros[s.andamento] || 0) + 1;
+            lista += '<tr class="relsem-outros-item">'
+                   +   '<td class="relsem-outros-nome">' + relfazEscapar(s.descricao || 'Sem descrição') + '</td>'
+                   +   '<td class="relsem-sm">' + ((s.pastos && s.pastos.length) ? $.map(s.pastos, relfazEscapar).join(', ') : '–') + '</td>'
+                   +   '<td class="relsem-centro">' + diasPorChave[chave].length + '</td>'
+                   +   '<td class="relsem-direita">' + pilula(s.andamento) + '</td>'
+                   + '</tr>';
+        });
+        // Situação da linha agrupada: quantos foram feitos; sem nenhum feito, a situação que mais aparece
+        var resumo = '';
+        $.each(situacoes, function(i, x) {
+            if (!resumo && contaOutros[x.nome]) {
+                resumo = pilula(x.nome, contaOutros[x.nome] + ' ' + (contaOutros[x.nome] == 1 ? x.nome.toLowerCase() : x.plural));
+            }
+        });
+
+        linhas += '<tr class="relsem-outros">'
+                +   '<td><i class="fas fa-ellipsis-h relsem-servico-icone" style="color: #5F5E5A;"></i>Outro · '
+                +     relsemPlural(outros.length, 'serviço', 'serviços')
+                +     ' <i class="fas fa-eye relsem-outros-olho" data-toggle="tooltip" data-placement="top" title="Ver os serviços"></i></td>'
+                +   '<td class="relsem-sm">–</td>'
+                +   '<td class="relsem-centro">' + dias.length + '</td>'
+                +   '<td class="relsem-direita">' + resumo + '</td>'
+                + '</tr>'
+                + lista;
+    }
+
+    return '<div class="relsem-card relsem-servicos">'
+         +   '<div class="relsem-topo">'
+         +     '<p class="relsem-titulo"><i class="fas fa-tools"></i>Serviços da semana</p>'
+         +     '<span class="relsem-sm">' + relsemPlural(total, 'serviço', 'serviços') + '</span>'
+         +   '</div>'
+         +   '<div class="relsem-servicos-barra">' + barra + '</div>'
+         +   '<p class="relsem-sm relsem-servicos-legenda">' + legenda.join(' &nbsp; ') + '</p>'
+         +   '<table class="relsem-tabela">'
+         +     '<thead><tr><th>Serviço</th><th>Local</th><th class="relsem-centro">Dias</th><th class="relsem-direita">Situação no fim</th></tr></thead>'
+         +     '<tbody>' + linhas + '</tbody>'
+         +   '</table>'
+         + '</div>';
 }
 
 function relsemCardPedidos(resumos) {
@@ -1703,18 +1795,3 @@ function relsemCardMaquinas(resumos) {
              + relsemLinha('Chegadas / saídas', chegadas + ' / ' + saidas));
 }
 
-// Observações da semana: do rebanho, do curral e as gerais, com o dia e quem fez o resumo
-function relsemCardObservacoes(resumos) {
-    var linhas = '';
-
-    $.each(resumos, function(i, r) {
-        $.each([['obs_rebanho', 'Rebanho'], ['curral_outras', 'Curral'], ['obs_gerais', 'Geral']], function(j, o) {
-            if (r[o[0]]) {
-                linhas += relsemLinha('<span class="relsem-sm">' + relsemDdMm(r.data) + ' · ' + o[1] + '</span><br>' + relfazEscapar(r[o[0]]),
-                                      '<span class="relsem-sm">' + relfazEscapar(relfazDoisNomes(r.usuario || '')) + '</span>');
-            }
-        });
-    });
-
-    return relsemCard('far fa-sticky-note', 'Observações da semana', linhas || relsemVazio('Nenhuma observação na semana.'));
-}
