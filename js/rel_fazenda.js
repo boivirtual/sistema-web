@@ -745,6 +745,11 @@ function relfazLinhaDetalhe(rotulo, valor) {
     return valor ? '<span class="relfaz-detalhe-linha">' + rotulo + ': ' + valor + '</span>' : '';
 }
 
+// Linha da lista aberta pelo olho, só com o valor (sem rótulo); sem valor, não aparece. O valor já vem escapado.
+function relfazLinhaSemRotulo(valor) {
+    return valor ? '<span class="relfaz-detalhe-linha">' + valor + '</span>' : '';
+}
+
 // Ícone do serviço pelo que aparece na linha (o andamento já está no badge; a cor do ícone segue o andamento).
 // Só ícones gratuitos do Font Awesome 5.8.
 function relfazIconeServico(s, campoTexto) {
