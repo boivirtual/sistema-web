@@ -899,7 +899,7 @@ function relfazItensChegadas(r) {
 
         detalhes[saida ? 'saida' : 'chegada'] += '<div class="relfaz-detalhe-bloco">'
             + relfazLinhaDetalhe(saida ? 'Para' : 'De', relfazEscapar(m.local))
-            + relfazLinhaDetalhe('Produtos', relfazEscapar(m.produtos))
+            + relfazLinhaSemRotulo(relfazEscapar(m.produtos))
             + '</div>';
     });
 
