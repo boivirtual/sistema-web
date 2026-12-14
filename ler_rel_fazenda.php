@@ -205,11 +205,16 @@
                     $aplicacao[$campo] = isset($r[$campo]) && is_scalar($r[$campo]) ? trim((string) $r[$campo]) : '';
                 }
 
+                // "Outro" com o texto digitado no app (sintoma_outro): mostra o
+                // sintoma escrito no lugar da palavra "Outro"
+                $sintomaOutro = isset($r['sintoma_outro']) && is_scalar($r['sintoma_outro'])
+                    ? trim((string) $r['sintoma_outro']) : '';
                 $aplicacao['sintomas'] = array();
                 if (isset($r['sintomas']) && is_array($r['sintomas'])) {
                     foreach ($r['sintomas'] as $sintoma) {
                         if (is_string($sintoma) && trim($sintoma) !== '') {
-                            $aplicacao['sintomas'][] = trim($sintoma);
+                            $aplicacao['sintomas'][] = (trim($sintoma) === 'Outro' && $sintomaOutro !== '')
+                                ? $sintomaOutro : trim($sintoma);
                         }
                     }
                 }
