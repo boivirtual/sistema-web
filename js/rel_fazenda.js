@@ -1247,7 +1247,7 @@ function relsemMontar(retorno, intervalo) {
          + '<div class="relsem-duas">' + relsemCardRebanho(resumos) + relsemCardSanidade(resumos) + '</div>'
          + relsemCardNutricao(resumos, retorno.nutricao_pastos || [])
          + relsemCardServicos(resumos)
-         + '<div class="relsem-duas">' + relsemCardPedidos(resumos) + relsemCardEquipe(dias, porData) + relsemCardMaquinas(resumos) + '</div>'
+         + '<div class="relsem-duas">' + relsemCardPedidos(resumos) + relsemCardMaquinas(resumos) + relsemCardEquipe(dias, porData) + '</div>'
          + '</div>';
 }
 
