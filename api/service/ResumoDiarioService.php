@@ -181,12 +181,22 @@ class ResumoDiarioService{
             return ["success" => false, "message" => "Erro ao consultar os resumos."];
         }
         $idLixeira = null;
+        $deFolga = false;
         if ($existente !== null) {
             if ($existente['lixeira'] === 0) {
                 if ($existente['tipo'] === ResumoDiario::TIPO_FOLGA) {
-                    return ["success" => false, "message" =>
-                        "O dia " . $dia->format('d/m/Y') . " já está registrado como Folga desta fazenda."];
+                    // o usuário escolheu "Registrar Resumo" no aviso de folga
+                    // do app: a Folga vira o Resumo do dia
+                    if (!$substituirFolga) {
+                        return ["success" => false, "message" =>
+                            "O dia " . $dia->format('d/m/Y') . " já está registrado como Folga desta fazenda."];
+                    }
+                    $deFolga = true;
                 }
+            }
+            if ($deFolga) {
+                $idLixeira = $existente['id'];
+            } else if ($existente['lixeira'] === 0) {
                 // "Alterar Resumo": grava por cima, com alterado_em/por
                 if ($alterar) {
                     $r = $dao->alterarResumo(
