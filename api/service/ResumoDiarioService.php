@@ -218,7 +218,8 @@ class ResumoDiarioService{
             $usuario,
             date('Y-m-d H:i:s'),
             $this->camposDoResumo($resumo),
-            $idLixeira
+            $idLixeira,
+            $deFolga
         );
         if ($r === 'erro') {
             return ["success" => false, "message" => "Não foi possível gravar o Resumo Diário."];
