@@ -1253,7 +1253,7 @@ function listar_contas_pagar_tela(opcao) {
         }
         else {
             location.href =
-                "rel_analise_pagamentos_excel.php?descricao_filtro=" +
+                "rel_analise_pagamentos_excel.php?download_token=" + token_progresso + "&descricao_filtro=" +
                 descricao_filtro +
                 "&tipo_rel=" +
                 tipo_rel +
@@ -1314,7 +1314,7 @@ function listar_contas_pagar_excel() {
     }
     else {
         location.href =
-            "rel_analise_pagamentos_excel.php?descricao_filtro=" +
+            "rel_analise_pagamentos_excel.php?download_token=" + token_progresso + "&descricao_filtro=" +
             descricao_filtro +
             "&tipo_rel=" +
             tipo_rel +
