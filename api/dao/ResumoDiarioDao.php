@@ -634,7 +634,10 @@ class ResumoDiarioDao{
                         tbl_resumo_diario_alterado_em = NULL, tbl_resumo_diario_alterado_por = NULL,
                         tbl_resumo_diario_lixeira = 0, tbl_resumo_diario_lixeira_em = NULL,
                         tbl_resumo_diario_lixeira_por = NULL
-                    WHERE tbl_resumo_diario_id = ? AND tbl_resumo_diario_lixeira = 1";
+                    WHERE tbl_resumo_diario_id = ? AND "
+                . ($deFolga
+                    ? "tbl_resumo_diario_tipo = 'F' AND tbl_resumo_diario_lixeira = 0"
+                    : "tbl_resumo_diario_lixeira = 1");
             $tipos .= 'ssi';
             $valores = array_merge($valores, [$agora, $usuario, (int) $id]);
         }
