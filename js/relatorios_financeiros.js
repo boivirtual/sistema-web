@@ -1512,6 +1512,82 @@ function limpar_tela() {
     $("#aguardar").modal("hide");
 }
 
+// Barra de progresso dos relatórios (mesmo padrão do Histórico de Animais - js/relatorio_historico_animais.js).
+// Excel: o PHP devolve o cookie download_token=<token> junto com o arquivo; quando ele aparece, fecha a barra.
+// Listagem na tela: a página nova substitui esta quando fica pronta (o PHP segura a saída até o fim).
+// Com com_progresso=true, troca a bolinha do aguarde por uma barra alimentada por ler_progresso_relatorio.php.
+var timer_aguarde_relatorio = null;
+var html_original_aguardar = null;
+
+// Se o usuário voltar a esta tela pelo botão "voltar" do navegador, não deixa o aguarde aberto
+window.addEventListener('pageshow', function(evento) {
+    if (evento.persisted) {
+        clearInterval(timer_aguarde_relatorio);
+        if (html_original_aguardar !== null) {
+            $("#aguardar .modal-body").html(html_original_aguardar);
+        }
+        limpar_tela();
+    }
+});
+
+function iniciar_aguarde_relatorio(com_progresso) {
+    var token = new Date().getTime();
+    var tentativas = 0;
+
+    document.cookie = 'download_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    clearInterval(timer_aguarde_relatorio);
+
+    if (com_progresso) {
+        if (html_original_aguardar === null) {
+            html_original_aguardar = $("#aguardar .modal-body").html();
+        }
+
+        $("#aguardar .modal-body").html(
+            '<p id="progresso_excel_etapa" style="margin-bottom: 8px;">Iniciando...</p>' +
+            '<div class="progress" style="margin-bottom: 0;">' +
+                '<div id="progresso_excel_barra" class="progress-bar progress-bar-striped active" role="progressbar" style="width: 0%; min-width: 2em;">0%</div>' +
+            '</div>'
+        );
+    }
+
+    $("#aguardar").modal();
+
+    timer_aguarde_relatorio = setInterval(function() {
+        tentativas++;
+
+        // Fecha quando o arquivo chegou, ou após 10 minutos como segurança
+        if (document.cookie.indexOf('download_token=' + token) >= 0 || tentativas > 1200) {
+            clearInterval(timer_aguarde_relatorio);
+            document.cookie = 'download_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+
+            if (com_progresso) {
+                $("#progresso_excel_barra").css('width', '100%').text('100%');
+                setTimeout(function() {
+                    limpar_tela();
+                    $("#aguardar .modal-body").html(html_original_aguardar);
+                }, 400);
+            }
+            else {
+                limpar_tela();
+            }
+            return;
+        }
+
+        // Consulta o andamento a cada 1 segundo
+        if (com_progresso && tentativas % 2 == 0) {
+            $.getJSON('ler_progresso_relatorio.php', { token: token }, function(progresso) {
+                var percentual = Math.min(parseInt(progresso.percentual, 10) || 0, 100);
+                $("#progresso_excel_barra").css('width', percentual + '%').text(percentual + '%');
+                if (progresso.etapa) {
+                    $("#progresso_excel_etapa").text(progresso.etapa);
+                }
+            });
+        }
+    }, 500);
+
+    return token;
+}
+
 function voltar_filtro_caixa() {
     location.href = "form_rel_fluxo_caixa.php";
 }
