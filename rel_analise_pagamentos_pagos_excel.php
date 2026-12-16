@@ -1,4 +1,8 @@
 <?php
+// Barra de progresso (ver funcao_progresso_relatorio.php)
+include_once "funcao_progresso_relatorio.php";
+gravar_progresso(2, 'Consultando o plano de contas...');
+
 // Filtro (conta/local/CC) que também alcança as demais parcelas de um grupo de
 // repetição. O rateio de uma repetição é salvo uma única vez, vinculado ao ctp_id
 // da 1ª ocorrência — sem isso, o filtro só encontrava essa 1ª parcela e ignorava
@@ -366,6 +370,8 @@ $linha=4;
         }
     }
 
+    gravar_progresso(5, 'Consultando os pagamentos...');
+
     $qtd_contas_sintetica = count($arry_conta_sintetica);
     $qtd_contas = count($arry_conta);
     $qtd_sub_contas = count($arry_sub_conta);
@@ -382,7 +388,13 @@ $linha=4;
     $num_rows_contas = mysqli_num_rows($contas_pag);
     $chave_ctp_anterior = 0;
 
-    while ($registro_contas_pagar = mysqli_fetch_object($contas_pag)){  
+    $lancamentos_processados = 0;
+
+    while ($registro_contas_pagar = mysqli_fetch_object($contas_pag)){
+        $lancamentos_processados++;
+        if ($lancamentos_processados % 50 == 0) {
+            gravar_progresso(5 + 45 * $lancamentos_processados / max($num_rows_contas, 1), 'Processando os pagamentos (' . $lancamentos_processados . ' de ' . $num_rows_contas . ')...');
+        }
         $numero_parcela = $registro_contas_pagar->bcp_parcela;
         $ctp_id = $registro_contas_pagar->ctp_id;
         $chave_ctp = $ctp_id . $numero_parcela;
@@ -779,6 +791,17 @@ if ($total_sem_conta != 0) {
     $spreadsheet->getActiveSheet()->setCellValueByColumnAndRow(8, $linha, $total_sem_conta);
 }
 
+// Barra de progresso: conta quantas contas analíticas têm valor (são as que aparecem),
+// para avançar a barra a cada uma (ver avancar_progresso_listagem)
+$contas_listagem = 0;
+$total_contas_listagem = 0;
+for ($p_progresso = 2; $p_progresso < $qtd_contas; $p_progresso += 6) {
+    if ($arry_conta[$p_progresso] != 0) {
+        $total_contas_listagem++;
+    }
+}
+gravar_progresso(50, 'Montando a planilha...');
+
 $index_conta_sintetica=0;
 
 for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
@@ -853,6 +876,7 @@ for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
                             if (substr($conta_inicio, 0, 3)==$cod_sub_conta){
                                 if ($valor_conta!=0 && substr($conta_inicio, 0,1)==$cod_conta_sintetica){
                                     $pla_descricao = str_repeat(" ", 16) . $conta_inicio . ' - ' . $descricao_conta;
+                                    avancar_progresso_listagem();
 
 									$linha++;
 									$spreadsheet->getActiveSheet()->getStyle('A'.$linha) ->getAlignment() ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
@@ -1095,6 +1119,7 @@ $data_vencimento_edi = \PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($array_
 				   		if ($valor_conta!=0 && substr($conta_inicio, 0,1)==$cod_conta_sintetica){
 							$linha++;
 							$pla_descricao = str_repeat(" ", 16) . $conta_inicio . ' - ' . $descricao_conta;
+							avancar_progresso_listagem();
 
 /*							$celulas = 'A'.$linha.':H'.$linha;
 		        			$spreadsheet->getActiveSheet()->getStyle($celulas)->applyFromArray(array('font' => array('color' => array('rgb' => '566573'))));*/ 
@@ -1292,6 +1317,7 @@ $data_vencimento_edi = \PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel($array_
 			if ($valor_conta!=0 && substr($conta_inicio, 0,1)==$cod_conta_sintetica){
 				$linha++;
 				$pla_descricao = str_repeat(" ", 16) . $conta_inicio . ' - ' . $descricao_conta;
+				avancar_progresso_listagem();
 
 				$spreadsheet->getActiveSheet()->getStyle('A'.$linha) ->getAlignment() ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
 
@@ -1448,6 +1474,13 @@ $spreadsheet->getActiveSheet()->setTitle('Simple');
 $spreadsheet->setActiveSheetIndex(0);
 
 // Redirect output to a client’s web browser (Xlsx)
+gravar_progresso(95, 'Gerando o arquivo Excel...');
+
+// Avisa a tela que o arquivo está pronto, para fechar a barra de progresso (ver iniciar_aguarde_relatorio no js)
+if (isset($_GET['download_token']) && ctype_digit($_GET['download_token'])) {
+    setcookie('download_token', $_GET['download_token'], 0, '/');
+}
+
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header('Content-Disposition: attachment;filename="analise_contas_pagar.xlsx"');
 header('Cache-Control: max-age=0');
@@ -1462,6 +1495,9 @@ header('Pragma: public'); // HTTP/1.0
 
 $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
 $writer->save('php://output');
+
+// Remove o arquivo temporário da barra de progresso
+remover_progresso();
 
 
 mysqli_close($conector);
@@ -1518,6 +1554,15 @@ function montar_fatias_conta_rateio($conector, $ctp_id, $cod_conta_header, $tota
     }
 
     return $fatias;
+}
+
+// Barra de progresso: avança a cada conta analítica montada (de 50% até 90%)
+function avancar_progresso_listagem() {
+    global $contas_listagem, $total_contas_listagem;
+
+    $contas_listagem++;
+    $total = max($total_contas_listagem, $contas_listagem, 1);
+    gravar_progresso(50 + 40 * $contas_listagem / $total, 'Montando a planilha (conta ' . $contas_listagem . ' de ' . $total . ')...');
 }
 
 function ler_notas($conector, $data_sistema,$tipo_data,$data_inicial,$data_final,$conta_inicio,$wfazendas,$wfornecedor,$wcc,$fazendas_ids='',$cc_ids=''){

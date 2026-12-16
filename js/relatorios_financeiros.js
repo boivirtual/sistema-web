@@ -1178,13 +1178,14 @@ function listar_contas_pagar_tela(opcao) {
 
     var tipo_relatorio = $("#tipo_relatorio").val();
 
-    $("#aguardar").modal();
+    // Barra de progresso (tela e Excel) - ver iniciar_aguarde_relatorio
+    var token_progresso = iniciar_aguarde_relatorio(true);
 
     if (opcao=='1') {
 
         if (tipo_data=='P') {
             location.href =
-            "form_lista_analise_pagamento_pagos_rel.php?descricao_filtro=" +
+            "form_lista_analise_pagamento_pagos_rel.php?download_token=" + token_progresso + "&descricao_filtro=" +
             descricao_filtro +
             "&tipo_rel=" +
             tipo_rel +

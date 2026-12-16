@@ -1,4 +1,10 @@
 <?php
+    // Barra de progresso (ver funcao_progresso_relatorio.php). A página inteira fica retida (ob_start)
+    // e só é enviada no fim: assim a tela de filtros continua aberta mostrando a barra até a listagem ficar pronta.
+    include_once "funcao_progresso_relatorio.php";
+    ob_start();
+    gravar_progresso(2, 'Consultando o plano de contas...');
+
     // Filtro (conta/local/CC) que também alcança as demais parcelas de um grupo de
     // repetição. O rateio de uma repetição é salvo uma única vez, vinculado ao ctp_id
     // da 1ª ocorrência — sem isso, o filtro só encontrava essa 1ª parcela e ignorava
@@ -209,6 +215,30 @@
 </head>
 
 <body>
+    <!-- Barra de progresso enquanto o navegador desenha a listagem (continua a barra da tela de filtros).
+         JS puro: o jQuery só é carregado no rodapé. -->
+    <div id="barra_tela_fundo" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2000; background: rgba(0,0,0,0.5);">
+        <div style="width: 580px; max-width: 90%; margin: 120px auto 0; background: #fff; border-radius: 6px; padding: 15px; box-shadow: 0 3px 9px rgba(0,0,0,0.5);">
+            <p id="barra_tela_etapa" style="margin-bottom: 8px;">Exibindo na tela...</p>
+            <div class="progress" style="margin-bottom: 0;">
+                <div id="barra_tela" class="progress-bar progress-bar-striped active" role="progressbar" style="width: 95%; min-width: 2em;">95%</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function barra_tela(percentual, etapa) {
+            var barra = document.getElementById('barra_tela');
+            barra.style.width = percentual + '%';
+            barra.innerHTML = percentual + '%';
+            document.getElementById('barra_tela_etapa').innerHTML = etapa;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var fundo = document.getElementById('barra_tela_fundo');
+            fundo.parentNode.removeChild(fundo);
+        });
+    </script>
+
     <section id="container" class="">
         <?php
             include "cabecalho.php"; 
@@ -429,6 +459,8 @@
         }
     }
 
+    gravar_progresso(5, 'Consultando os pagamentos...');
+
     $qtd_contas_sintetica = count($arry_conta_sintetica);
     $qtd_sub_contas = count($arry_sub_conta);
     $qtd_contas = count($arry_conta);
@@ -445,7 +477,13 @@
     $num_rows_contas = mysqli_num_rows($contas_pag);
     $chave_ctp_anterior = 0;
 
-    while ($registro_contas_pagar = mysqli_fetch_object($contas_pag)){  
+    $lancamentos_processados = 0;
+
+    while ($registro_contas_pagar = mysqli_fetch_object($contas_pag)){
+        $lancamentos_processados++;
+        if ($lancamentos_processados % 50 == 0) {
+            gravar_progresso(5 + 45 * $lancamentos_processados / max($num_rows_contas, 1), 'Processando os pagamentos (' . $lancamentos_processados . ' de ' . $num_rows_contas . ')...');
+        }
         $numero_parcela = $registro_contas_pagar->bcp_parcela;
         $ctp_id = $registro_contas_pagar->ctp_id;
         $chave_ctp = $ctp_id . $numero_parcela;
@@ -833,6 +871,17 @@
         echo '</tr>';
     }
 
+// Barra de progresso: conta quantas contas analíticas têm valor (são as que aparecem),
+// para avançar a barra a cada uma (ver avancar_progresso_listagem)
+$contas_listagem = 0;
+$total_contas_listagem = 0;
+for ($p_progresso = 2; $p_progresso < $qtd_contas; $p_progresso += 6) {
+    if ($arry_conta[$p_progresso] != 0) {
+        $total_contas_listagem++;
+    }
+}
+gravar_progresso(50, 'Montando a listagem...');
+
 $index_conta_sintetica=0;
 
 for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
@@ -902,6 +951,7 @@ for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
                             if (substr($conta_inicio, 0, 3)==$cod_sub_conta){
                                 if ($valor_conta!=0 && substr($conta_inicio, 0,1)==$cod_conta_sintetica){
                                     $pla_descricao = str_repeat(" ", 16) . $conta_inicio . ' - ' . $descricao_conta;
+                                    avancar_progresso_listagem();
 
                                     echo '<tr>';
                                     echo '<td width="40%" style="border-right: 0;">'.$pla_descricao.'</td>';
@@ -1046,6 +1096,7 @@ for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
                     if (substr($conta_inicio, 0, 3)==$cod_sub_conta){
                         if ($valor_conta!=0 && substr($conta_inicio, 0,1)==$cod_conta_sintetica){
                             $pla_descricao = str_repeat(" ", 16) . $conta_inicio . ' - ' . $descricao_conta;
+                            avancar_progresso_listagem();
 
                             echo '<tr>';
                             echo '<td width="30%" style="border-right: 0;">'.$pla_descricao.'</td>';
@@ -1140,6 +1191,7 @@ for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
 
             if ($valor_conta!=0 && substr($conta_inicio, 0,1)==$cod_conta_sintetica){
                 $pla_descricao = str_repeat(" ", 16) . $conta_inicio . ' - ' . $descricao_conta;
+                avancar_progresso_listagem();
 
                 echo '<tr>';
                 echo '<td width="30%" style="border-right: 0;">'.$pla_descricao.'</td>';
@@ -1252,6 +1304,15 @@ for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
         }
 
         return $fatias;
+    }
+
+    // Barra de progresso: avança a cada conta analítica montada (de 50% até 95%)
+    function avancar_progresso_listagem() {
+        global $contas_listagem, $total_contas_listagem;
+
+        $contas_listagem++;
+        $total = max($total_contas_listagem, $contas_listagem, 1);
+        gravar_progresso(50 + 45 * $contas_listagem / $total, 'Montando a listagem (conta ' . $contas_listagem . ' de ' . $total . ')...');
     }
 
     function ler_notas($conector, $data_sistema,$tipo_data,$data_inicial,$data_final,$conta_inicio,$conta_fim,$wfazendas,$wfornecedor,$wcc,$fazendas_ids='',$cc_ids=''){
@@ -1493,9 +1554,16 @@ for ($i = 0; $i < $qtd_contas_sintetica; $i++) {
     </section><!--main-content -->
 
 
-<?php 
+    <!-- Linhas desenhadas; a barra some quando os scripts do rodapé terminarem de carregar (DOMContentLoaded) -->
+    <script>barra_tela(100, 'Finalizando...');</script>
+
+<?php
   $javascript_file_name = 'relatorios_financeiros.js';
   require 'rodape.php';
+
+  // Listagem pronta: remove o arquivo da barra de progresso e envia a página
+  remover_progresso();
+  ob_end_flush();
 ?>
 
 
