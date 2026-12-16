@@ -604,8 +604,10 @@ class ResumoDiarioDao{
     // (chaves de CAMPOS_RESUMO; as outras são ignoradas). $id = registro na
     // lixeira desse mesmo dia: é reaproveitado (o índice único fazenda +
     // data não deixa criar outro) — volta da lixeira com os dados novos.
+    // $deFolga = true: $id é a Folga (fora da lixeira) desse mesmo dia, que
+    // o usuário trocou por um Resumo no app — vira Resumo com os dados novos.
     // Devolve 'ok', 'duplicado' (já existe registro no dia) ou 'erro'.
-    public function gravarResumo($fazenda, $dia, $usuario, $agora, array $campos, $id = null){
+    public function gravarResumo($fazenda, $dia, $usuario, $agora, array $campos, $id = null, $deFolga = false){
         $nomes = [];
         $tipos = '';
         $valores = [];
