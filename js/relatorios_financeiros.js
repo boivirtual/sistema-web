@@ -1273,8 +1273,6 @@ function listar_contas_pagar_tela(opcao) {
                 array_cc + 
                 "&tipo=" + tipo_relatorio;
         }
-    
-        tout = setTimeout("limpar_tela()", 5000);
     }
 }
 
