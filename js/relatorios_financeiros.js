@@ -1332,8 +1332,6 @@ function listar_contas_pagar_excel() {
             "&codigo_cc=" +
             codigo_cc;
     }
-
-    tout = setTimeout("limpar_tela()", 5000);
 }
 
 function listar_previsto_realizado_tela(opcao) {
