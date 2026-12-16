@@ -12,6 +12,8 @@
  *   resumo  -> objeto com os dados das seções (ver
  *              ResumoDiarioService::camposDoResumo) (obrigatório)
  *   alterar -> true = "Alterar Resumo": grava por cima do resumo do dia
+ *   substituir_folga -> true = "Registrar Resumo" no aviso de folga: a
+ *              Folga do dia vira o Resumo
  *
  * Saída: { "success": true|false, "message": "...", "ja_registrado": bool,
  *          "alterado": bool }
