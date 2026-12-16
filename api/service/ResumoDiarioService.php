@@ -158,7 +158,9 @@ class ResumoDiarioService{
      *
      * Data futura não pode. Dia já com Resumo (ex.: o app reenviou com a
      * internet caindo): não grava de novo e responde sucesso com
-     * "ja_registrado": true. Dia de Folga: recusa. Resumo do dia na lixeira:
+     * "ja_registrado": true. Dia de Folga: recusa, a não ser com
+     * $substituirFolga (o usuário escolheu "Registrar Resumo" no aviso de
+     * folga do app): a Folga vira o Resumo. Resumo do dia na lixeira:
      * reaproveita o mesmo registro.
      *
      * Devolve { success, message?, ja_registrado? }
