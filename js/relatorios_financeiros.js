@@ -1207,7 +1207,7 @@ function listar_contas_pagar_tela(opcao) {
         }
         else {
             location.href =
-            "form_lista_analise_pagamento_rel.php?descricao_filtro=" +
+            "form_lista_analise_pagamento_rel.php?download_token=" + token_progresso + "&descricao_filtro=" +
             descricao_filtro +
             "&tipo_rel=" +
             tipo_rel +
