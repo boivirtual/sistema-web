@@ -1287,7 +1287,8 @@ function listar_contas_pagar_excel() {
     var codigo_cc = $("#codigo_cc").val();
     var codigo_fornecedor = $("#codigo_fornecedor").val();
 
-    $("#aguardar").modal();
+    // Barra de progresso do Excel - ver iniciar_aguarde_relatorio
+    var token_progresso = iniciar_aguarde_relatorio(true);
 
     if (tipo_data=='P') {
         location.href =
