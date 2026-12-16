@@ -194,9 +194,7 @@ class ResumoDiarioService{
                     $deFolga = true;
                 }
             }
-            if ($deFolga) {
-                $idLixeira = $existente['id'];
-            } else if ($existente['lixeira'] === 0) {
+            if (!$deFolga && $existente['lixeira'] === 0) {
                 // "Alterar Resumo": grava por cima, com alterado_em/por
                 if ($alterar) {
                     $r = $dao->alterarResumo(
