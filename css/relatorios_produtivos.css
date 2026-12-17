@@ -49,11 +49,3 @@
     background: rgba(255, 255, 255, .3);
     color: #fff;
 }
-
-/* Mensagem da busca sem resultado */
-.relp-vazio {
-    display: none;
-    color: #888;
-    font-size: 13px;
-    margin: 0 0 14px 0;
-}
