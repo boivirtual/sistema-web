@@ -193,6 +193,78 @@
     vertical-align: top;
 }
 
+/* Tabela de solicitações (visual da planilha) */
+.relsol-total {
+    font-size: 13px;
+    color: #939ba2;
+    margin-bottom: 8px;
+    flex: none;
+}
+
+.relsol-tabela-area {
+    overflow-x: auto;
+}
+
+.relsol-tabela {
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+.relsol-tabela > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f1f3f5;
+    color: #333;
+    font-weight: 600;
+    border-bottom: 2px solid #d5dade;
+    white-space: nowrap;
+}
+
+.relsol-tabela > tbody > tr:nth-child(odd) > td {
+    background: #fafbfc;
+}
+
+.relsol-tabela > tbody > tr:hover > td {
+    background: #eef5fc;
+}
+
+.relsol-tabela > tbody > tr > td {
+    vertical-align: middle;
+    border-top: 1px solid #edf0f2;
+}
+
+.relsol-col-data {
+    width: 105px;
+    white-space: nowrap;
+}
+
+.relsol-col-urgencia {
+    width: 240px;
+    white-space: nowrap;
+}
+
+.relsol-sem-texto {
+    color: #A0A7AE;
+    font-style: italic;
+}
+
+/* Bolinha da urgência */
+.relsol-urg {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid #555;
+    margin-right: 7px;
+    vertical-align: -1px;
+}
+
+.relsol-urg-vermelho { background: #e02b2b; }
+.relsol-urg-amarelo  { background: #ffe600; }
+.relsol-urg-verde    { background: #1fbd3a; }
+.relsol-urg-outro    { background: #fff; }
+
 @media (max-width: 767.98px) {
     .relsol-toolbar-nav {
         flex-wrap: wrap;
