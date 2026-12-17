@@ -201,10 +201,6 @@
     flex: none;
 }
 
-.relsol-tabela-area {
-    overflow-x: auto;
-}
-
 .relsol-tabela {
     margin-bottom: 0;
     font-size: 13px;
