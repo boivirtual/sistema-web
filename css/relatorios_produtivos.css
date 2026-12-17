@@ -47,6 +47,16 @@
     margin-right: 5px;
 }
 
+/* Efeito ao passar o mouse: botão sobe um pouco e ganha sombra */
+.relp-btn {
+    transition: transform .15s, box-shadow .15s;
+}
+.relp-btn:not(.disabled):hover,
+.relp-btn:not(.disabled):focus {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
+}
+
 /* Botões de telas ainda não criadas */
 .relp-btn.disabled {
     cursor: default;
