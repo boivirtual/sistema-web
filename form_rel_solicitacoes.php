@@ -69,7 +69,8 @@
 ?>
 
 <!-- container section start -->
-<section id="container" class="">
+<!-- sidebar-closed: esta tela abre com o menu recuado (as 3 barrinhas do topo abrem), igual a form_rel_fazenda.php -->
+<section id="container" class="sidebar-closed">
 
     <!--sidebar start-->
     <?php
