@@ -467,7 +467,7 @@ class ResumoDiarioService{
         if ($voltou) {
             $campos['pedidos'] = json_encode($novos, JSON_UNESCAPED_UNICODE);
             // voltou pedido: a lista não está mais vazia
-            $campos['nenhuma_solicitacao'] = null;
+            $campos['nenhuma_solicitacao'] = 'N';
         }
         return $campos;
     }
