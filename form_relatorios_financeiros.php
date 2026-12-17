@@ -105,12 +105,6 @@
 		        <div class="col-lg-12">
                     <div class="row col-md-12" id="consulta_contas">
 
-                        <div class="relp-busca">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="relp_busca" class="form-control" autocomplete="off"
-                                   placeholder="Buscar relatório (ex.: caixa, pagamento, venda)">
-                        </div>
-
                         <!-- Caixa e Planejamento -->
                         <div class="relp-secao relp-azul">
                             <h4 class="relp-titulo"><i class="fas fa-wallet"></i> Caixa e Planejamento</h4>
@@ -137,8 +131,6 @@
                             </div>
                         </div>
 
-                        <p class="relp-vazio" id="relp_vazio">Nenhum relatório encontrado.</p>
-
                     </div>
     	        </div>
 	        </div>
@@ -148,7 +140,6 @@
     </section>
 </section>
 
-<script src="js/relatorios_produtivos.js?<?php echo Versao; ?>" charset="utf-8" type="text/javascript"></script>
 
 <?php 
   require 'rodape.php';

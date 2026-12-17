@@ -1,24 +1,5 @@
 /* Menus de relatórios (Produtivos e Financeiros): botões azuis agrupados */
 
-/* Busca */
-.relp-busca {
-    position: relative;
-    max-width: 420px;
-    margin-bottom: 16px;
-}
-.relp-busca i {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #9aa3ad;
-}
-.relp-busca input.form-control {
-    padding-left: 34px;
-    height: 38px;
-    border-radius: 6px;
-}
-
 /* Seções */
 .relp-secao {
     margin-bottom: 16px;
