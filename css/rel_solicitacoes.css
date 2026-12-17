@@ -173,6 +173,26 @@
     text-align: center;
 }
 
+/* Tela cheia: a área de dados ocupa até o fim da tela (altura calculada em relsolAjustarAltura);
+   topo e filtros ficam parados e só a área de dados rola */
+.relsol-fixo .relsol-dados-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.relsol-fixo .relsol-mensagem-vazia {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.relsol-fixo .wrapper {
+    padding-bottom: 4px;
+    vertical-align: top;
+}
+
 @media (max-width: 767.98px) {
     .relsol-toolbar-nav {
         flex-wrap: wrap;
