@@ -78,9 +78,23 @@ $(document).ready(function() {
         relsolAtualizar();
     });
 
-    // Enviar p/ Trello: o envio ainda será programado (falta definir onde o link fica gravado)
-    $(document).on('click', '.relsol-enviar-trello', function() {
-        alert('O envio para o Trello ainda está em construção.');
+    // Enviar p/ Trello (ou o lápis ao lado do link): abre o modal para colar o link do card
+    $(document).on('click', '.relsol-enviar-trello, .relsol-editar-trello', function() {
+        relsolAbrirModalTrello(+$(this).data('idx'));
+    });
+
+    $(document).on('click', '#relsol_modal_gravar', function() {
+        relsolGravarLinkTrello();
+    });
+
+    $(document).on('keydown', '#relsol_modal_link', function(e) {
+        if (e.which == 13) {
+            relsolGravarLinkTrello();
+        }
+    });
+
+    $('#relsol_modal_trello').on('shown.bs.modal', function() {
+        $('#relsol_modal_link').trigger('focus');
     });
 
     // Diário: clique no ícone abre o seletor de data do navegador
