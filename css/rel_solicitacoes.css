@@ -255,6 +255,27 @@
     color: #0055cc;
 }
 
+.relsol-editar-trello {
+    margin-left: 8px;
+    color: #8a939b;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.relsol-editar-trello:hover {
+    color: #0c66e4;
+}
+
+.relsol-modal-resumo {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.relsol-modal-erro {
+    margin: 10px 0 0 0;
+    padding: 8px 12px;
+}
+
 .relsol-enviar-trello i,
 .relsol-link-trello i {
     margin-right: 3px;
