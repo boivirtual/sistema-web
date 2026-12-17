@@ -279,4 +279,13 @@
     #relsol_periodo_titulo {
         font-size: 16px;
     }
+
+    /* Celular: a tabela pode rolar para o lado */
+    .relsol-tabela-area {
+        overflow-x: auto;
+    }
+
+    .relsol-col-urgencia {
+        width: auto;
+    }
 }
