@@ -203,7 +203,8 @@ class ResumoDiarioService{
                         $existente['id'],
                         $usuario,
                         date('Y-m-d H:i:s'),
-                        $this->camposDoResumo($resumo)
+                        // pedido com link do Trello não some na alteração
+                        $this->manterPedidosComTrello($dao, $fazenda, $data, $this->camposDoResumo($resumo))
                     );
                     return $r === 'ok'
                         ? ["success" => true, "alterado" => true]
