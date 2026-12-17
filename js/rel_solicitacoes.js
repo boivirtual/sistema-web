@@ -3,7 +3,7 @@
 // bolinhas da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
 // Por enquanto a tela tem só os filtros; a área de dados ainda será construída.
 
-var relsolPeriodo = 'S';          // D = Diário, S = Semanal (padrão desta tela), M = Mensal
+var relsolPeriodo = 'M';          // D = Diário, S = Semanal, M = Mensal (padrão desta tela: mês atual)
 var relsolDataBase = relsolHoje();
 
 var RELSOL_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
