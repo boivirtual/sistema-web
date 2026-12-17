@@ -39,7 +39,17 @@
 .relp-laranja .relp-btn:focus,
 .relp-laranja .relp-btn.disabled { background: #c27a12; border-color: #c27a12; background-image: none; }
 
-/* Hover: escurece um pouco a cor do grupo */
+/* Hover: escurece um pouco a cor do grupo; a fonte continua branca
+   (sem isso o CSS do sistema escurece o texto do link ao passar o mouse) */
+.relp-botoes .relp-btn,
+.relp-botoes .relp-btn:hover,
+.relp-botoes .relp-btn:focus,
+.relp-botoes .relp-btn:active,
+.relp-botoes .relp-btn:visited {
+    color: #fff;
+    text-shadow: none;
+}
+
 .relp-btn:not(.disabled):hover,
 .relp-btn:not(.disabled):focus {
     filter: brightness(.9);
