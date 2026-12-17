@@ -321,6 +321,7 @@ function relsolMontarTabela(lista) {
                     '<th>Descrição</th>' +
                     '<th>Quantidade</th>' +
                     '<th class="relsol-col-urgencia">Urgência</th>' +
+                    '<th class="relsol-col-trello">Link p/ Trello</th>' +
                 '</tr></thead>' +
                 '<tbody>' + linhas + '</tbody>' +
             '</table>' +
