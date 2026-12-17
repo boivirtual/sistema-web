@@ -267,6 +267,24 @@ class ResumoDiarioService{
                 $resumo[$campo] = $v;
             }
         }
+
+        // Seção 7: marca com "trello": true os pedidos que já têm link do
+        // Trello (tela web Solicitações) — no app eles não podem ser excluídos
+        if (!empty($resumo['pedidos']) && is_array($resumo['pedidos'])) {
+            $uuids = [];
+            foreach ($resumo['pedidos'] as $p) {
+                if (is_array($p) && !empty($p['uuid']) && is_string($p['uuid'])) {
+                    $uuids[] = $p['uuid'];
+                }
+            }
+            $comTrello = array_flip($dao->uuidsComTrello($uuids));
+            foreach ($resumo['pedidos'] as $i => $p) {
+                if (is_array($p) && !empty($p['uuid']) && isset($comTrello[$p['uuid']])) {
+                    $resumo['pedidos'][$i]['trello'] = true;
+                }
+            }
+        }
+
         return ["success" => true, "resumo" => $resumo];
     }
 
