@@ -15,11 +15,6 @@ $(document).ready(function() {
 
     relsolAtualizarTitulo();
 
-    // A tela abre com o menu recuado (igual a Relatórios da Fazenda). O scripts.js reexibe o menu ao carregar e
-    // ao redimensionar; enquanto estiver recuado, mantém escondido (senão as 3 barrinhas pediriam dois cliques).
-    relsolManterMenuRecuado();
-    $(window).on('load resize', relsolManterMenuRecuado);
-
     // A área de dados ocupa o espaço que sobra até o fim da tela (inclusive girar o celular e abrir o menu)
     relsolAjustarAltura();
     $(window).on('load resize orientationchange', function() {
