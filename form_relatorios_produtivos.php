@@ -97,130 +97,47 @@
                         <!-- Animais -->
                         <div class="relp-secao relp-azul">
                             <h4 class="relp-titulo"><i class="fas fa-paw"></i> Animais</h4>
-                            <div class="row">
+                            <div class="relp-botoes">
                                 <?php if ($controle_estoque=='I') : ?>
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_historico_animais.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Movimentações de cada animal">
-                                        <i class="fas fa-history relp-icone"></i>
-                                        <span class="relp-nome">Histórico de Animais</span>
-                                    </a>
-                                </div>
+                                <a class="btn btn-primary relp-btn" href="form_rel_historico_animais.php?tipo=1"><i class="fas fa-history"></i> Histórico de Animais</a>
                                 <?php else : ?>
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_historico_pesagem_lote.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Pesagens de cada lote">
-                                        <i class="fas fa-history relp-icone"></i>
-                                        <span class="relp-nome">Histórico de Pesagem</span>
-                                    </a>
-                                </div>
+                                <a class="btn btn-primary relp-btn" href="form_rel_historico_pesagem_lote.php?tipo=1"><i class="fas fa-history"></i> Histórico de Pesagem</a>
                                 <?php endif; ?>
-
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_estoque_animais.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Saldo de animais por categoria">
-                                        <i class="fas fa-layer-group relp-icone"></i>
-                                        <span class="relp-nome">Estoque de Animais</span>
-                                    </a>
-                                </div>
-
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="<?php echo ($controle_estoque=='I') ? 'form_rel_gmd.php' : 'form_rel_gmd_lote.php'; ?>" data-toggle="tooltip" data-placement="bottom" data-container="body" title="GMD entre pesagens">
-                                        <i class="fas fa-weight relp-icone"></i>
-                                        <span class="relp-nome">Ganho de Peso</span>
-                                    </a>
-                                </div>
-
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_mapa_gados.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Animais e lotação por pasto">
-                                        <i class="fas fa-map-marked-alt relp-icone"></i>
-                                        <span class="relp-nome">Mapa de Gado</span>
-                                    </a>
-                                </div>
+                                <a class="btn btn-primary relp-btn" href="form_rel_estoque_animais.php"><i class="fas fa-layer-group"></i> Estoque de Animais</a>
+                                <a class="btn btn-primary relp-btn" href="<?php echo ($controle_estoque=='I') ? 'form_rel_gmd.php' : 'form_rel_gmd_lote.php'; ?>"><i class="fas fa-weight"></i> Ganho de Peso</a>
+                                <a class="btn btn-primary relp-btn" href="form_rel_mapa_gados.php"><i class="fas fa-map-marked-alt"></i> Mapa de Gado</a>
                             </div>
                         </div>
 
-                        <!-- Reprodutivos e Nutrição e Clima lado a lado -->
-                        <div class="row">
                         <?php if ($controle_estoque=='I') : ?>
                         <!-- Reprodutivos -->
-                        <div class="col-md-6">
                         <div class="relp-secao relp-roxo">
                             <h4 class="relp-titulo"><i class="fas fa-venus"></i> Reprodutivos</h4>
-                            <div class="row">
-                                <div class="col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_situacao_reprodutiva.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Status reprodutivo de cada matriz">
-                                        <i class="fas fa-clipboard-check relp-icone"></i>
-                                        <span class="relp-nome">Situação Reprodutiva</span>
-                                    </a>
-                                </div>
-
-                                <div class="col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_indices_reprodutivos.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Taxas de prenhez e parição">
-                                        <i class="fas fa-chart-line relp-icone"></i>
-                                        <span class="relp-nome">Índices Reprodutivos</span>
-                                    </a>
-                                </div>
+                            <div class="relp-botoes">
+                                <a class="btn btn-primary relp-btn" href="form_rel_situacao_reprodutiva.php?tipo=1"><i class="fas fa-clipboard-check"></i> Situação Reprodutiva</a>
+                                <a class="btn btn-primary relp-btn" href="form_rel_indices_reprodutivos.php"><i class="fas fa-chart-line"></i> Índices Reprodutivos</a>
                             </div>
-                        </div>
                         </div>
                         <?php endif; ?>
 
                         <!-- Nutrição e Clima -->
-                        <div class="col-md-6">
                         <div class="relp-secao relp-verde">
                             <h4 class="relp-titulo"><i class="fas fa-seedling"></i> Nutrição e Clima</h4>
-                            <div class="row">
-                                <div class="col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_consumo_nutricao.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Consumo por lote e período">
-                                        <i class="fas fa-tractor relp-icone"></i>
-                                        <span class="relp-nome">Consumo de Nutrição</span>
-                                    </a>
-                                </div>
-
-                                <div class="col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_registro_chuvas.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Volume de chuva por período">
-                                        <i class="fas fa-cloud-rain relp-icone"></i>
-                                        <span class="relp-nome">Chuvas</span>
-                                    </a>
-                                </div>
+                            <div class="relp-botoes">
+                                <a class="btn btn-primary relp-btn" href="form_rel_consumo_nutricao.php?tipo=1"><i class="fas fa-tractor"></i> Consumo de Nutrição</a>
+                                <a class="btn btn-primary relp-btn" href="form_rel_registro_chuvas.php"><i class="fas fa-cloud-rain"></i> Chuvas</a>
                             </div>
-                        </div>
-                        </div>
                         </div>
 
                         <!-- Gestão da Fazenda -->
                         <div class="relp-secao relp-laranja">
                             <h4 class="relp-titulo"><i class="fas fa-warehouse"></i> Gestão da Fazenda</h4>
-                            <div class="row">
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_fazenda.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Resumo geral da fazenda">
-                                        <i class="fas fa-file-invoice relp-icone"></i>
-                                        <span class="relp-nome">Relatórios da Fazenda</span>
-                                    </a>
-                                </div>
-
-                                <!-- Telas ainda não criadas: cartões "Em breve" -->
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <div class="relp-card relp-em-breve" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Pedidos e atendimentos">
-                                        <span class="relp-selo">Em breve</span>
-                                        <i class="fas fa-clipboard-list relp-icone"></i>
-                                        <span class="relp-nome">Solicitações</span>
-                                    </div>
-                                </div>
-
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <div class="relp-card relp-em-breve" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Tratamentos e vacinas">
-                                        <span class="relp-selo">Em breve</span>
-                                        <i class="fas fa-notes-medical relp-icone"></i>
-                                        <span class="relp-nome">Saúde Animal</span>
-                                    </div>
-                                </div>
-
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <div class="relp-card relp-em-breve" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Controle da jornada da equipe">
-                                        <span class="relp-selo">Em breve</span>
-                                        <i class="fas fa-user-clock relp-icone"></i>
-                                        <span class="relp-nome">Horas Trabalhadas</span>
-                                    </div>
-                                </div>
+                            <div class="relp-botoes">
+                                <a class="btn btn-primary relp-btn" href="form_rel_fazenda.php"><i class="fas fa-file-invoice"></i> Relatórios da Fazenda</a>
+                                <!-- Telas ainda não criadas: botões "em breve" (não clicáveis) -->
+                                <span class="btn btn-primary relp-btn disabled"><i class="fas fa-clipboard-list"></i> Solicitações <span class="badge relp-selo">em breve</span></span>
+                                <span class="btn btn-primary relp-btn disabled"><i class="fas fa-notes-medical"></i> Saúde Animal <span class="badge relp-selo">em breve</span></span>
+                                <span class="btn btn-primary relp-btn disabled"><i class="fas fa-user-clock"></i> Horas Trabalhadas <span class="badge relp-selo">em breve</span></span>
                             </div>
                         </div>
 

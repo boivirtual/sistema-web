@@ -114,53 +114,26 @@
                         <!-- Caixa e Planejamento -->
                         <div class="relp-secao relp-azul">
                             <h4 class="relp-titulo"><i class="fas fa-wallet"></i> Caixa e Planejamento</h4>
-                            <div class="row">
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_fluxo_caixa.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Entradas e saídas dia a dia">
-                                        <i class="fas fa-cash-register relp-icone"></i>
-                                        <span class="relp-nome">Fluxo de Caixa Diário</span>
-                                    </a>
-                                </div>
-
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_analise_previsto_realizado.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Contas planejadas comparadas ao realizado">
-                                        <i class="fas fa-balance-scale relp-icone"></i>
-                                        <span class="relp-nome">Previsto x Realizado</span>
-                                    </a>
-                                </div>
+                            <div class="relp-botoes">
+                                <a class="btn btn-primary relp-btn" href="form_rel_fluxo_caixa.php"><i class="fas fa-cash-register"></i> Fluxo de Caixa Diário</a>
+                                <a class="btn btn-primary relp-btn" href="form_rel_analise_previsto_realizado.php"><i class="fas fa-balance-scale"></i> Previsto x Realizado</a>
                             </div>
                         </div>
 
                         <!-- Contas a Pagar e Receber -->
                         <div class="relp-secao relp-roxo">
                             <h4 class="relp-titulo"><i class="fas fa-exchange-alt"></i> Contas a Pagar e Receber</h4>
-                            <div class="row">
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_analise_pagamento.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Contas pagas e a pagar">
-                                        <i class="fas fa-file-invoice-dollar relp-icone"></i>
-                                        <span class="relp-nome">Análise de Pagamentos</span>
-                                    </a>
-                                </div>
-
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_analise_recebimento.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Contas recebidas e a receber">
-                                        <i class="fas fa-hand-holding-usd relp-icone"></i>
-                                        <span class="relp-nome">Análise de Recebimentos</span>
-                                    </a>
-                                </div>
+                            <div class="relp-botoes">
+                                <a class="btn btn-primary relp-btn" href="form_rel_analise_pagamento.php?tipo=1"><i class="fas fa-file-invoice-dollar"></i> Análise de Pagamentos</a>
+                                <a class="btn btn-primary relp-btn" href="form_rel_analise_recebimento.php?tipo=1"><i class="fas fa-hand-holding-usd"></i> Análise de Recebimentos</a>
                             </div>
                         </div>
 
                         <!-- Comercial -->
                         <div class="relp-secao relp-verde">
                             <h4 class="relp-titulo"><i class="fas fa-handshake"></i> Comercial</h4>
-                            <div class="row">
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_compra_venda.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Negociações realizadas no período">
-                                        <i class="fas fa-truck-moving relp-icone"></i>
-                                        <span class="relp-nome">Compras e Vendas</span>
-                                    </a>
-                                </div>
+                            <div class="relp-botoes">
+                                <a class="btn btn-primary relp-btn" href="form_rel_compra_venda.php?tipo=1"><i class="fas fa-truck-moving"></i> Compras e Vendas</a>
                             </div>
                         </div>
 
