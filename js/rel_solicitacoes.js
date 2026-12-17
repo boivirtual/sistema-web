@@ -306,6 +306,7 @@ function relsolMontarTabela(lista) {
             '<td class="relsol-col-urgencia">' +
                 (urgencia ? '<span class="relsol-urg ' + classeUrg + '"></span>' + relsolEscapar(urgencia) : '') +
             '</td>' +
+            '<td class="relsol-col-trello">' + relsolCelulaTrello(s) + '</td>' +
         '</tr>';
     });
 
