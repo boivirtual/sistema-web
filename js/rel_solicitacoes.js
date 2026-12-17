@@ -99,6 +99,41 @@ $(document).ready(function() {
     });
 });
 
+function relsolManterMenuRecuado() {
+    // setTimeout: roda depois do responsiveView do scripts.js, que é ligado aos mesmos eventos
+    setTimeout(function() {
+        if ($('#container').hasClass('sidebar-closed') && $(window).width() > 768) {
+            $('#sidebar > ul').hide();
+        }
+    }, 0);
+}
+
+// Dá à área de dados o espaço que sobra na tela, para o topo e os filtros ficarem parados e só a área de dados
+// rolar (mesma lógica de relfazAjustarAltura em js/rel_fazenda.js). Sem espaço suficiente (celular deitado),
+// a página volta a rolar inteira.
+function relsolAjustarAltura() {
+    var $area = $('#relsol_dados');
+    var $body = $('body').addClass('relsol-fixo');
+    var principal = document.getElementById('main-content');
+    var topo = $area[0].getBoundingClientRect().top + principal.scrollTop;
+    var altura = Math.floor(Math.min(principal.getBoundingClientRect().bottom, window.innerHeight) - topo - 6);
+
+    if (altura >= 220) {
+        $area.css('height', altura + 'px');
+        principal.scrollTop = 0;
+
+        // Bordas e espaços abaixo da área: desconta o que ainda passar do fim da tela
+        var sobra = principal.scrollHeight - principal.clientHeight;
+        if (sobra > 0) {
+            $area.css('height', (altura - sobra) + 'px');
+        }
+    }
+    else {
+        $body.removeClass('relsol-fixo');
+        $area.css('height', '');
+    }
+}
+
 function relsolHoje() {
     var d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
