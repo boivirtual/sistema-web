@@ -113,15 +113,6 @@ $(document).ready(function() {
     });
 });
 
-function relsolManterMenuRecuado() {
-    // setTimeout: roda depois do responsiveView do scripts.js, que é ligado aos mesmos eventos
-    setTimeout(function() {
-        if ($('#container').hasClass('sidebar-closed') && $(window).width() > 768) {
-            $('#sidebar > ul').hide();
-        }
-    }, 0);
-}
-
 // Dá à área de dados o espaço que sobra na tela, para o topo e os filtros ficarem parados e só a área de dados
 // rolar (mesma lógica de relfazAjustarAltura em js/rel_fazenda.js). Sem espaço suficiente (celular deitado),
 // a página volta a rolar inteira.
