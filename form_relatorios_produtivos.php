@@ -128,8 +128,9 @@
                             <h4 class="relp-titulo"><i class="fas fa-warehouse"></i> Gestão da Fazenda</h4>
                             <div class="relp-botoes">
                                 <a class="btn btn-primary relp-btn" href="form_rel_fazenda.php"><i class="fas fa-file-invoice"></i> Relatórios da Fazenda</a>
+                                <a class="btn btn-primary relp-btn" href="form_rel_solicitacoes.php"><i class="fas fa-clipboard-list"></i> Solicitações</a>
                                 <!-- Telas ainda não criadas: botões "em breve" (não clicáveis) -->
-                                <span class="btn btn-primary relp-btn disabled"><i class="fas fa-clipboard-list"></i> Solicitações <span class="badge relp-selo">em breve</span></span>
+
                                 <span class="btn btn-primary relp-btn disabled"><i class="fas fa-notes-medical"></i> Saúde Animal <span class="badge relp-selo">em breve</span></span>
                                 <span class="btn btn-primary relp-btn disabled"><i class="fas fa-user-clock"></i> Horas Trabalhadas <span class="badge relp-selo">em breve</span></span>
                             </div>
