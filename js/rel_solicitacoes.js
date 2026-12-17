@@ -388,6 +388,8 @@ function relsolCelulaTrello(s, idx) {
 }
 
 function relsolMontarTabela(lista) {
+    relsolLista = lista;
+
     if (!lista.length) {
         $('#relsol_dados').html('<div class="relsol-mensagem-vazia">Nenhuma solicitação no período</div>');
         return;
