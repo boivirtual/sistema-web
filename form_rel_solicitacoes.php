@@ -155,6 +155,34 @@
     </section>
 </section>
 
+<!-- Modal: gravar o link do card do Trello de uma solicitação -->
+<div class="modal fade" id="relsol_modal_trello" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><i class="fab fa-trello"></i> Enviar p/ Trello</h4>
+            </div>
+            <div class="modal-body">
+                <fieldset class="scheduler-border">
+                    <legend class="scheduler-border fonte-legend">Solicitação</legend>
+                    <p class="relsol-modal-resumo" id="relsol_modal_resumo"></p>
+                </fieldset>
+                <div class="form-group">
+                    <label class="control-label" for="relsol_modal_link">Link do card no Trello</label>
+                    <input type="text" class="form-control" id="relsol_modal_link" autocomplete="off"
+                           placeholder="https://trello.com/c/...">
+                </div>
+                <div class="alert alert-danger relsol-modal-erro" id="relsol_modal_erro" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="relsol_modal_gravar"><i class="fas fa-save"></i> Gravar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php
   $javascript_file_name = 'rel_solicitacoes.js';
   require 'rodape.php';
