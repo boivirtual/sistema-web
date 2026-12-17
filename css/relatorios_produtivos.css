@@ -21,30 +21,31 @@
 
 /* Seções */
 .relp-secao {
-    margin-bottom: 18px;
+    margin-bottom: 6px;
 }
 .relp-titulo {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: #555;
-    margin: 0 0 10px 0;
-    padding-bottom: 6px;
+    margin: 0 0 8px 0;
+    padding-bottom: 5px;
     border-bottom: 1px solid #eee;
 }
 .relp-titulo i {
     margin-right: 6px;
 }
 .relp-col {
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 
-/* Cartões */
+/* Cartões compactos: ícone à esquerda, nome e descrição à direita */
 .relp-card {
     position: relative;
-    display: block;
-    height: 100%;
-    min-height: 104px;
-    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 60px;
+    padding: 9px 12px 9px 50px;
     background: #fff;
     border: 1px solid #e3e6ea;
     border-left: 4px solid #ccc;
