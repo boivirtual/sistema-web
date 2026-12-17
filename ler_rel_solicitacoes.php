@@ -93,7 +93,10 @@
                 'descricao'          => $descricao,
                 'quantidade'         => campo_texto($p, 'quantidade'),
                 'urgencia'           => campo_texto($p, 'urgencia'),
-                'urgencia_descricao' => campo_texto($p, 'urgencia_descricao')
+                'urgencia_descricao' => campo_texto($p, 'urgencia_descricao'),
+                // Link do card no Trello: ainda não é gravado em lugar nenhum (forma de gravar em definição);
+                // vazio = a tela mostra o botão "Enviar p/ Trello"
+                'link_trello'        => ''
             );
         }
     }
