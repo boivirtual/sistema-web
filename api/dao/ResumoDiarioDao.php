@@ -433,27 +433,32 @@ class ResumoDiarioDao{
         if (count($uuids) === 0) {
             return [];
         }
-        $st = @mysqli_prepare(
-            $this->con,
-            "SELECT tbl_solicitacao_trello_uuid FROM tbl_solicitacao_trello
-              WHERE tbl_solicitacao_trello_lixeira = 0
-                AND tbl_solicitacao_trello_uuid IN (" . implode(',', array_fill(0, count($uuids), '?')) . ")"
-        );
-        if (!$st) {
-            return [];
-        }
-        mysqli_stmt_bind_param($st, str_repeat('s', count($uuids)), ...$uuids);
-        if (!mysqli_stmt_execute($st)) {
+        // try: no PHP 8 o mysqli lança exceção se a tabela não existir
+        try {
+            $st = @mysqli_prepare(
+                $this->con,
+                "SELECT tbl_solicitacao_trello_uuid FROM tbl_solicitacao_trello
+                  WHERE tbl_solicitacao_trello_lixeira = 0
+                    AND tbl_solicitacao_trello_uuid IN (" . implode(',', array_fill(0, count($uuids), '?')) . ")"
+            );
+            if (!$st) {
+                return [];
+            }
+            mysqli_stmt_bind_param($st, str_repeat('s', count($uuids)), ...$uuids);
+            if (!mysqli_stmt_execute($st)) {
+                mysqli_stmt_close($st);
+                return [];
+            }
+            mysqli_stmt_bind_result($st, $uuid);
+            $com = [];
+            while (mysqli_stmt_fetch($st)) {
+                $com[] = (string) $uuid;
+            }
             mysqli_stmt_close($st);
+            return $com;
+        } catch (\Throwable $e) {
             return [];
         }
-        mysqli_stmt_bind_result($st, $uuid);
-        $com = [];
-        while (mysqli_stmt_fetch($st)) {
-            $com[] = (string) $uuid;
-        }
-        mysqli_stmt_close($st);
-        return $com;
     }
 
     // Seção 7 (modal Pedido, select Tipo): modalidades de produto fora da
