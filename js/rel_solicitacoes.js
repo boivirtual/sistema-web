@@ -432,4 +432,7 @@ function relsolMontarTabela(lista) {
             '</table>' +
         '</div>'
     );
+
+    // tooltip do lápis "Trocar o link" (padrão Bootstrap)
+    $('#relsol_dados [data-toggle="tooltip"]').tooltip();
 }
