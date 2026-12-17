@@ -375,6 +375,84 @@ class ResumoDiarioService{
         return ["success" => true, "produtos" => $lista];
     }
 
+    /** Código único (UUID v4) de um pedido. */
+    private function novoUuid(){
+        $b = random_bytes(16);
+        $b[6] = chr((ord($b[6]) & 0x0f) | 0x40);
+        $b[8] = chr((ord($b[8]) & 0x3f) | 0x80);
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($b), 4));
+    }
+
+    /**
+     * Seção 7 (Pedidos): cada pedido tem um código único "uuid" (o app gera;
+     * se vier sem — app antigo —, gera aqui). É ele que liga o pedido ao link
+     * do Trello (tbl_solicitacao_trello) na tela web Solicitações. Tira o
+     * "trello" (só informa o app, ver lerResumo) para não ir para o banco.
+     */
+    private function pedidosComUuid($pedidos){
+        if (!is_array($pedidos)) {
+            return $pedidos;
+        }
+        $saida = [];
+        foreach ($pedidos as $p) {
+            if (!is_array($p)) {
+                continue;
+            }
+            unset($p['trello']);
+            $uuid = isset($p['uuid']) && is_string($p['uuid']) ? trim($p['uuid']) : '';
+            $p['uuid'] = preg_match('/^[0-9a-f-]{36}$/i', $uuid) ? strtolower($uuid) : $this->novoUuid();
+            $saida[] = $p;
+        }
+        return $saida;
+    }
+
+    /**
+     * "Alterar Resumo": pedido que já tem link do Trello não pode ser
+     * excluído (o app não deixa). Se mesmo assim ele sumir da lista nova
+     * (app antigo, sem o bloqueio), volta para o fim da lista, igual ao que
+     * estava gravado — o link continua apontando para ele.
+     */
+    private function manterPedidosComTrello(ResumoDiarioDao $dao, $fazenda, $data, array $campos){
+        $antigo = $dao->lerResumo($fazenda, $data);
+        $antigos = is_array($antigo) ? json_decode((string) $antigo['pedidos'], true) : null;
+        if (!is_array($antigos) || count($antigos) === 0) {
+            return $campos;
+        }
+        $porUuid = [];
+        foreach ($antigos as $p) {
+            if (is_array($p) && !empty($p['uuid']) && is_string($p['uuid'])) {
+                $porUuid[$p['uuid']] = $p;
+            }
+        }
+        $comTrello = $dao->uuidsComTrello(array_keys($porUuid));
+        if (count($comTrello) === 0) {
+            return $campos;
+        }
+        $novos = json_decode((string) ($campos['pedidos'] ?? ''), true);
+        if (!is_array($novos)) {
+            $novos = [];
+        }
+        $presentes = [];
+        foreach ($novos as $p) {
+            if (is_array($p) && !empty($p['uuid'])) {
+                $presentes[$p['uuid']] = true;
+            }
+        }
+        $voltou = false;
+        foreach ($comTrello as $uuid) {
+            if (!isset($presentes[$uuid]) && isset($porUuid[$uuid])) {
+                $novos[] = $porUuid[$uuid];
+                $voltou = true;
+            }
+        }
+        if ($voltou) {
+            $campos['pedidos'] = json_encode($novos, JSON_UNESCAPED_UNICODE);
+            // voltou pedido: a lista não está mais vazia
+            $campos['nenhuma_solicitacao'] = null;
+        }
+        return $campos;
+    }
+
     /** Campos guardados em JSON (listas e seleções múltiplas). */
     const CAMPOS_LISTA = [
         'pastos_conferidos', 'pastos_diferenca', 'curral_atividades', 'remedios',
