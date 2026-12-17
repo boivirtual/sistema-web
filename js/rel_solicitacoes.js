@@ -303,9 +303,70 @@ function relsolDataBR(iso) {
     return p.length == 3 ? p[2] + '/' + p[1] + '/' + p[0] : relsolEscapar(iso);
 }
 
-// Coluna Link p/ Trello: com link gravado mostra o link (abre o card numa nova aba);
+var relsolLista = [];          // solicitações exibidas (o índice vai no data-idx dos botões)
+var relsolModalIdx = null;     // solicitação aberta no modal do Trello
+
+function relsolAbrirModalTrello(idx) {
+    var s = relsolLista[idx];
+    if (!s) {
+        return;
+    }
+    relsolModalIdx = idx;
+
+    $('#relsol_modal_resumo').html(
+        '<strong>' + relsolDataBR(s.data) + '</strong> · ' +
+        (s.descricao ? relsolEscapar(s.descricao) : 'Sem descrição') +
+        (s.quantidade ? ' · ' + relsolEscapar(s.quantidade) : '')
+    );
+    $('#relsol_modal_link').val(s.link_trello || '');
+    $('#relsol_modal_erro').hide().text('');
+    $('#relsol_modal_gravar').prop('disabled', false);
+    $('#relsol_modal_trello').modal('show');
+}
+
+function relsolGravarLinkTrello() {
+    var s = relsolLista[relsolModalIdx];
+    var link = $.trim($('#relsol_modal_link').val());
+    var $erro = $('#relsol_modal_erro');
+    var $botao = $('#relsol_modal_gravar');
+
+    if (!s || $botao.prop('disabled')) {
+        return;
+    }
+
+    if (!/^https:\/\/trello\.com\/c\/[A-Za-z0-9]+/.test(link)) {
+        $erro.text('Informe o link de um card do Trello (começa com https://trello.com/c/).').show();
+        return;
+    }
+
+    $erro.hide();
+    $botao.prop('disabled', true);
+
+    $.post('gravar_link_trello.php', {
+        fazenda: $('.relsol-fazenda-radio:checked').val(),
+        resumo_id: s.resumo_id,
+        item: s.item,
+        descricao: s.descricao,
+        link: link
+    }, function(retorno) {
+        $botao.prop('disabled', false);
+
+        if (!retorno || !retorno.ok) {
+            $erro.text(retorno && retorno.erro ? retorno.erro : 'Não foi possível gravar o link do Trello.').show();
+            return;
+        }
+
+        $('#relsol_modal_trello').modal('hide');
+        relsolCarregarDados();
+    }, 'json').fail(function() {
+        $botao.prop('disabled', false);
+        $erro.text('Não foi possível gravar o link do Trello.').show();
+    });
+}
+
+// Coluna Link p/ Trello: com link gravado mostra o link (abre o card numa nova aba) e o lápis para trocar;
 // sem link mostra o botão "Enviar p/ Trello"
-function relsolCelulaTrello(s) {
+function relsolCelulaTrello(s, idx) {
     var link = String(s.link_trello || '');
 
     // Só aceita link do próprio Trello (evita abrir endereço estranho gravado por engano)
