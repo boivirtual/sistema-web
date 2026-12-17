@@ -122,7 +122,7 @@
                                 </div>
 
                                 <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="<?php echo ($controle_estoque=='I') ? 'form_rel_gmd.php' : 'form_rel_gmd_lote.php'; ? data-toggle="tooltip" data-placement="bottom" data-container="body" title="GMD entre pesagens">">
+                                    <a class="relp-card" href="<?php echo ($controle_estoque=='I') ? 'form_rel_gmd.php' : 'form_rel_gmd_lote.php'; ?>" data-toggle="tooltip" data-placement="bottom" data-container="body" title="GMD entre pesagens">
                                         <i class="fas fa-weight relp-icone"></i>
                                         <span class="relp-nome">Ganho de Peso</span>
                                     </a>
