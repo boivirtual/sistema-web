@@ -78,6 +78,11 @@ $(document).ready(function() {
         relsolAtualizar();
     });
 
+    // Enviar p/ Trello: o envio ainda será programado (falta definir onde o link fica gravado)
+    $(document).on('click', '.relsol-enviar-trello', function() {
+        alert('O envio para o Trello ainda está em construção.');
+    });
+
     // Diário: clique no ícone abre o seletor de data do navegador
     $(document).on('click', '#relsol_calendario i', function() {
         var campo = document.getElementById('relsol_data_dia');
