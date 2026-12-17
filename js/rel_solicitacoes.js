@@ -301,7 +301,7 @@ function relsolMontarTabela(lista) {
 
         linhas += '<tr>' +
             '<td class="relsol-col-data">' + relsolDataBR(s.data) + '</td>' +
-            '<td>' + (s.descricao ? relsolEscapar(s.descricao) : '<span class="relsol-sem-texto">Sem descrição</span>') + '</td>' +
+            '<td class="relsol-col-descricao">' + (s.descricao ? relsolEscapar(s.descricao) : '<span class="relsol-sem-texto">Sem descrição</span>') + '</td>' +
             '<td>' + relsolEscapar(s.quantidade) + '</td>' +
             '<td class="relsol-col-urgencia">' +
                 (urgencia ? '<span class="relsol-urg ' + classeUrg + '"></span>' + relsolEscapar(urgencia) : '') +
