@@ -240,6 +240,11 @@
     white-space: nowrap;
 }
 
+/* Descrição com várias linhas (o app permite Enter): mantém as quebras, como na planilha */
+.relsol-col-descricao {
+    white-space: pre-line;
+}
+
 .relsol-sem-texto {
     color: #A0A7AE;
     font-style: italic;
