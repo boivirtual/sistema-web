@@ -52,7 +52,7 @@
                                       WHERE tbl_resumo_diario_fazenda = ?
                                         AND tbl_resumo_diario_data BETWEEN ? AND ?
                                         AND tbl_resumo_diario_lixeira = 0
-                                      ORDER BY tbl_resumo_diario_data, tbl_resumo_diario_id");
+                                      ORDER BY tbl_resumo_diario_data DESC, tbl_resumo_diario_id DESC");
     if (!$st) {
         responder(array('ok' => false, 'erro' => 'Falha ao consultar o resumo diário.'));
     }
