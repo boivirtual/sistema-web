@@ -142,12 +142,15 @@
                             </div>
                         </div>
 
+                        <!-- Reprodutivos e Nutrição e Clima lado a lado -->
+                        <div class="row">
                         <?php if ($controle_estoque=='I') : ?>
                         <!-- Reprodutivos -->
+                        <div class="col-md-6">
                         <div class="relp-secao relp-roxo">
                             <h4 class="relp-titulo"><i class="fas fa-venus"></i> Reprodutivos</h4>
                             <div class="row">
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                <div class="col-sm-6 relp-col">
                                     <a class="relp-card" href="form_rel_situacao_reprodutiva.php?tipo=1">
                                         <i class="fas fa-clipboard-check relp-icone"></i>
                                         <span class="relp-nome">Situação Reprodutiva</span>
