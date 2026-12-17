@@ -183,7 +183,7 @@
                                     </a>
                                 </div>
 
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                <div class="col-sm-6 relp-col">
                                     <a class="relp-card" href="form_rel_registro_chuvas.php">
                                         <i class="fas fa-cloud-rain relp-icone"></i>
                                         <span class="relp-nome">Chuvas</span>
@@ -191,6 +191,8 @@
                                     </a>
                                 </div>
                             </div>
+                        </div>
+                        </div>
                         </div>
 
                         <!-- Gestão da Fazenda -->
