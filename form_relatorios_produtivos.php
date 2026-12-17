@@ -207,9 +207,25 @@
                                               value="Chuvas"/>
                                         </a>
 
-                                        <a href="form_rel_fazenda.php">
-                                            <input type="button" class="btn btn-primary " aria-label="Left Align"
+                                        <a href="form_rel_fazenda.php" style="margin-left: 25px;">
+                                            <input type="button" class="btn btn-info " aria-label="Left Align"
                                               value="Relatórios da Fazenda"/>
+                                        </a>
+
+                                        <!-- Telas ainda não criadas: links provisórios -->
+                                        <a href="#" onclick="return false;">
+                                            <input type="button" class="btn btn-info " aria-label="Left Align"
+                                              value="Solicitações"/>
+                                        </a>
+
+                                        <a href="#" onclick="return false;">
+                                            <input type="button" class="btn btn-info " aria-label="Left Align"
+                                              value="Saúde Animal"/>
+                                        </a>
+
+                                        <a href="#" onclick="return false;">
+                                            <input type="button" class="btn btn-info " aria-label="Left Align"
+                                              value="Controle de Horas Trabalhadas"/>
                                         </a>
                                     </div> 
                                 </div>
