@@ -163,7 +163,7 @@
                                     <a class="relp-card" href="form_rel_compra_venda.php?tipo=1">
                                         <i class="fas fa-truck-moving relp-icone"></i>
                                         <span class="relp-nome">Compras e Vendas</span>
-                                        <span class="relp-desc">Negociações de animais</span>
+                                        <span class="relp-desc">Negociações realizadas no período</span>
                                     </a>
                                 </div>
                             </div>
