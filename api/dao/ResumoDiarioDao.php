@@ -421,6 +421,41 @@ class ResumoDiarioDao{
         return $achou ? $linha : null;
     }
 
+    // Seção 7 (Pedidos): dos $uuids informados, os que já têm link do Trello
+    // gravado na tela web Solicitações (tbl_solicitacao_trello, fora da
+    // lixeira). Devolve a lista desses uuids; [] se nenhum ou se a consulta
+    // falhar (ex.: tabela ainda não criada no servidor) — o resumo nunca
+    // deixa de funcionar por causa do Trello.
+    public function uuidsComTrello(array $uuids){
+        $uuids = array_values(array_unique(array_filter($uuids, function ($u) {
+            return is_string($u) && $u !== '';
+        })));
+        if (count($uuids) === 0) {
+            return [];
+        }
+        $st = @mysqli_prepare(
+            $this->con,
+            "SELECT tbl_solicitacao_trello_uuid FROM tbl_solicitacao_trello
+              WHERE tbl_solicitacao_trello_lixeira = 0
+                AND tbl_solicitacao_trello_uuid IN (" . implode(',', array_fill(0, count($uuids), '?')) . ")"
+        );
+        if (!$st) {
+            return [];
+        }
+        mysqli_stmt_bind_param($st, str_repeat('s', count($uuids)), ...$uuids);
+        if (!mysqli_stmt_execute($st)) {
+            mysqli_stmt_close($st);
+            return [];
+        }
+        mysqli_stmt_bind_result($st, $uuid);
+        $com = [];
+        while (mysqli_stmt_fetch($st)) {
+            $com[] = (string) $uuid;
+        }
+        mysqli_stmt_close($st);
+        return $com;
+    }
+
     // Seção 7 (modal Pedido, select Tipo): modalidades de produto fora da
     // lixeira, em ordem de código: [{ id, descricao }]. null se falhar.
     public function modalidadesProduto(){
