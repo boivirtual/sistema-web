@@ -440,7 +440,7 @@ class ResumoDiarioService{
             'nenhum_servico'        => $sn($r['nenhum_servico'] ?? null),
             'servicos'              => $lista($r['servicos'] ?? null),
             'nenhuma_solicitacao'   => $sn($r['nenhuma_solicitacao'] ?? null),
-            'pedidos'               => $lista($r['pedidos'] ?? null),
+            'pedidos'               => $lista($this->pedidosComUuid($r['pedidos'] ?? null)),
             'nenhuma_chegada_saida' => $sn($r['nenhuma_chegada_saida'] ?? null),
             'chegadas_saidas'       => $lista($r['chegadas_saidas'] ?? null),
             // Seção 9
