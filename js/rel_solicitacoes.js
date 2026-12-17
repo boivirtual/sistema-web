@@ -377,11 +377,12 @@ function relsolCelulaTrello(s, idx) {
         }
         return '<a class="relsol-link-trello" href="' + relsolEscapar(link) + '" target="_blank" rel="noopener noreferrer">' +
                    '<i class="fab fa-trello"></i> ' + relsolEscapar(texto) +
-               '</a>';
+               '</a>' +
+               '<i class="fas fa-pencil-alt relsol-editar-trello" data-idx="' + idx + '"' +
+               ' data-toggle="tooltip" data-placement="bottom" data-container="body" title="Trocar o link"></i>';
     }
 
-    return '<button type="button" class="btn btn-primary btn-xs relsol-enviar-trello"' +
-               ' data-resumo="' + (+s.resumo_id) + '" data-item="' + (+s.item) + '">' +
+    return '<button type="button" class="btn btn-primary btn-xs relsol-enviar-trello" data-idx="' + idx + '">' +
                '<i class="fab fa-trello"></i> Enviar p/ Trello' +
            '</button>';
 }
