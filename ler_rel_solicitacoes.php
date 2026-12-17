@@ -94,12 +94,50 @@
                 'quantidade'         => campo_texto($p, 'quantidade'),
                 'urgencia'           => campo_texto($p, 'urgencia'),
                 'urgencia_descricao' => campo_texto($p, 'urgencia_descricao'),
-                // Link do card no Trello: ainda não é gravado em lugar nenhum (forma de gravar em definição);
+                // Código único do pedido (gerado pelo app; pedido antigo pode vir sem — recebe ao gravar o link)
+                'uuid'               => campo_texto($p, 'uuid'),
+                // Link do card no Trello (tbl_solicitacao_trello, preenchido abaixo);
                 // vazio = a tela mostra o botão "Enviar p/ Trello"
                 'link_trello'        => ''
             );
         }
     }
     mysqli_stmt_close($st);
+
+    // Links do Trello dos pedidos listados, pelo uuid
+    $uuids = array();
+    foreach ($solicitacoes as $s) {
+        if ($s['uuid'] !== '') {
+            $uuids[] = $s['uuid'];
+        }
+    }
+
+    if (count($uuids) > 0) {
+        $links = array();
+        // try: no PHP 8 o mysqli lança exceção se a tabela ainda não existir; aí a tela só fica sem os links
+        try {
+            $st = mysqli_prepare($conector, "SELECT tbl_solicitacao_trello_uuid, tbl_solicitacao_trello_link
+                                               FROM tbl_solicitacao_trello
+                                              WHERE tbl_solicitacao_trello_lixeira = 0
+                                                AND tbl_solicitacao_trello_uuid IN (" . implode(',', array_fill(0, count($uuids), '?')) . ")");
+            if ($st) {
+                mysqli_stmt_bind_param($st, str_repeat('s', count($uuids)), ...$uuids);
+                mysqli_stmt_execute($st);
+                mysqli_stmt_bind_result($st, $link_uuid, $link);
+                while (mysqli_stmt_fetch($st)) {
+                    $links[$link_uuid] = $link;
+                }
+                mysqli_stmt_close($st);
+            }
+        } catch (Throwable $e) {
+            $links = array();
+        }
+
+        foreach ($solicitacoes as $i => $s) {
+            if ($s['uuid'] !== '' && isset($links[$s['uuid']])) {
+                $solicitacoes[$i]['link_trello'] = $links[$s['uuid']];
+            }
+        }
+    }
 
     responder(array('ok' => true, 'solicitacoes' => $solicitacoes));
