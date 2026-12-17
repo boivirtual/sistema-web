@@ -116,18 +116,16 @@
                             <h4 class="relp-titulo"><i class="fas fa-wallet"></i> Caixa e Planejamento</h4>
                             <div class="row">
                                 <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_fluxo_caixa.php">
+                                    <a class="relp-card" href="form_rel_fluxo_caixa.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Entradas e saídas dia a dia">
                                         <i class="fas fa-cash-register relp-icone"></i>
                                         <span class="relp-nome">Fluxo de Caixa Diário</span>
-                                        <span class="relp-desc">Entradas e saídas dia a dia</span>
                                     </a>
                                 </div>
 
                                 <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_analise_previsto_realizado.php">
+                                    <a class="relp-card" href="form_rel_analise_previsto_realizado.php" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Contas planejadas comparadas ao realizado">
                                         <i class="fas fa-balance-scale relp-icone"></i>
                                         <span class="relp-nome">Previsto x Realizado</span>
-                                        <span class="relp-desc">Contas planejadas comparadas ao realizado</span>
                                     </a>
                                 </div>
                             </div>
@@ -138,18 +136,16 @@
                             <h4 class="relp-titulo"><i class="fas fa-exchange-alt"></i> Contas a Pagar e Receber</h4>
                             <div class="row">
                                 <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_analise_pagamento.php?tipo=1">
+                                    <a class="relp-card" href="form_rel_analise_pagamento.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Contas pagas e a pagar">
                                         <i class="fas fa-file-invoice-dollar relp-icone"></i>
                                         <span class="relp-nome">Análise de Pagamentos</span>
-                                        <span class="relp-desc">Contas pagas e a pagar</span>
                                     </a>
                                 </div>
 
                                 <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_analise_recebimento.php?tipo=1">
+                                    <a class="relp-card" href="form_rel_analise_recebimento.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Contas recebidas e a receber">
                                         <i class="fas fa-hand-holding-usd relp-icone"></i>
                                         <span class="relp-nome">Análise de Recebimentos</span>
-                                        <span class="relp-desc">Contas recebidas e a receber</span>
                                     </a>
                                 </div>
                             </div>
@@ -160,10 +156,9 @@
                             <h4 class="relp-titulo"><i class="fas fa-handshake"></i> Comercial</h4>
                             <div class="row">
                                 <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
-                                    <a class="relp-card" href="form_rel_compra_venda.php?tipo=1">
+                                    <a class="relp-card" href="form_rel_compra_venda.php?tipo=1" data-toggle="tooltip" data-placement="bottom" data-container="body" title="Negociações realizadas no período">
                                         <i class="fas fa-truck-moving relp-icone"></i>
                                         <span class="relp-nome">Compras e Vendas</span>
-                                        <span class="relp-desc">Negociações realizadas no período</span>
                                     </a>
                                 </div>
                             </div>
