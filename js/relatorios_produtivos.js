@@ -1,4 +1,4 @@
-/* Relatórios Produtivos: busca que filtra os cartões enquanto digita */
+/* Menus de relatórios (Produtivos e Financeiros): busca que filtra os botões enquanto digita */
 
 document.addEventListener("DOMContentLoaded", function () {
     var campo = document.getElementById("relp_busca");
@@ -17,13 +17,9 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".relp-secao").forEach(function (secao) {
             var visiveisSecao = 0;
 
-            secao.querySelectorAll(".relp-col").forEach(function (col) {
-                // Busca no nome e também na descrição do tooltip
-                // (o Bootstrap move o title para data-original-title)
-                var card = col.querySelector(".relp-card");
-                var desc = card ? (card.getAttribute("data-original-title") || card.getAttribute("title") || "") : "";
-                var achou = normalizar(col.textContent + " " + desc).indexOf(termo) > -1;
-                col.style.display = achou ? "" : "none";
+            secao.querySelectorAll(".relp-btn").forEach(function (botao) {
+                var achou = normalizar(botao.textContent).indexOf(termo) > -1;
+                botao.style.display = achou ? "" : "none";
                 if (achou) visiveisSecao++;
             });
 
