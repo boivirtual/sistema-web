@@ -284,6 +284,28 @@ function relsolDataBR(iso) {
     return p.length == 3 ? p[2] + '/' + p[1] + '/' + p[0] : relsolEscapar(iso);
 }
 
+// Coluna Link p/ Trello: com link gravado mostra o link (abre o card numa nova aba);
+// sem link mostra o botão "Enviar p/ Trello"
+function relsolCelulaTrello(s) {
+    var link = String(s.link_trello || '');
+
+    // Só aceita link do próprio Trello (evita abrir endereço estranho gravado por engano)
+    if (/^https:\/\/trello\.com\//i.test(link)) {
+        var texto = link.replace(/^https:\/\/trello\.com\//i, 'trello.com/');
+        if (texto.length > 38) {
+            texto = texto.substring(0, 38) + '…';
+        }
+        return '<a class="relsol-link-trello" href="' + relsolEscapar(link) + '" target="_blank" rel="noopener noreferrer">' +
+                   '<i class="fab fa-trello"></i> ' + relsolEscapar(texto) +
+               '</a>';
+    }
+
+    return '<button type="button" class="btn btn-primary btn-xs relsol-enviar-trello"' +
+               ' data-resumo="' + (+s.resumo_id) + '" data-item="' + (+s.item) + '">' +
+               '<i class="fab fa-trello"></i> Enviar p/ Trello' +
+           '</button>';
+}
+
 function relsolMontarTabela(lista) {
     if (!lista.length) {
         $('#relsol_dados').html('<div class="relsol-mensagem-vazia">Nenhuma solicitação no período</div>');
