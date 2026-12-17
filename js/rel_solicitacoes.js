@@ -222,9 +222,20 @@ function relsolAtualizar() {
     relsolCarregarDados();
 }
 
-// Área de dados: por enquanto só mostra a mensagem; a consulta das solicitações ainda será criada
+var relsolRequisicao = null; // consulta em andamento (cancelada se o filtro mudar)
+
+function relsolEscapar(texto) {
+    return $('<div>').text(texto == null ? '' : texto).html();
+}
+
+// Área de dados: a cada troca de filtro consulta os pedidos do resumo diário no período (ler_rel_solicitacoes.php)
 function relsolCarregarDados() {
     var fazenda = $('.relsol-fazenda-radio:checked').val();
+
+    if (relsolRequisicao) {
+        relsolRequisicao.abort();
+        relsolRequisicao = null;
+    }
 
     $('.tooltip').remove();
 
@@ -233,5 +244,85 @@ function relsolCarregarDados() {
         return;
     }
 
-    $('#relsol_dados').html('<div class="relsol-mensagem-vazia">Tela de Solicitações em construção</div>');
+    $('#relsol_dados').html('<p class="text-center" style="padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Consultando...</p>');
+
+    var intervalo = relsolIntervalo();
+
+    relsolRequisicao = $.post('ler_rel_solicitacoes.php', {
+        fazenda: fazenda,
+        inicio: relsolDataISO(intervalo.inicio),
+        fim: relsolDataISO(intervalo.fim)
+    }, function(retorno) {
+        relsolRequisicao = null;
+
+        if (!retorno || !retorno.ok) {
+            $('#relsol_dados').html('<div class="relsol-mensagem-vazia">' +
+                relsolEscapar(retorno && retorno.erro ? retorno.erro : 'Não foi possível consultar as solicitações.') + '</div>');
+            return;
+        }
+
+        relsolMontarTabela(retorno.solicitacoes || []);
+    }, 'json').fail(function(xhr, status) {
+        if (status === 'abort') {
+            return;
+        }
+        relsolRequisicao = null;
+        $('#relsol_dados').html('<div class="relsol-mensagem-vazia">Não foi possível consultar as solicitações.</div>');
+    });
+}
+
+// Bolinha da urgência, igual à planilha: vermelho = Até amanhã, amarelo = Semana que vem,
+// verde = Manutenção de estoque, branca = Outro
+var RELSOL_URGENCIAS = {
+    'Até amanhã':            'relsol-urg-vermelho',
+    'Semana que vem':        'relsol-urg-amarelo',
+    'Manutenção de estoque': 'relsol-urg-verde'
+};
+
+function relsolDataBR(iso) {
+    var p = String(iso || '').split('-');
+    return p.length == 3 ? p[2] + '/' + p[1] + '/' + p[0] : relsolEscapar(iso);
+}
+
+function relsolMontarTabela(lista) {
+    if (!lista.length) {
+        $('#relsol_dados').html('<div class="relsol-mensagem-vazia">Nenhuma solicitação no período</div>');
+        return;
+    }
+
+    var linhas = '';
+
+    $.each(lista, function(i, s) {
+        var urgencia = s.urgencia || '';
+        if (urgencia == 'Outro' && s.urgencia_descricao) {
+            urgencia = 'Outro (' + s.urgencia_descricao + ')';
+        }
+        var classeUrg = RELSOL_URGENCIAS[s.urgencia] || 'relsol-urg-outro';
+
+        linhas += '<tr>' +
+            '<td class="relsol-col-data">' + relsolDataBR(s.data) + '</td>' +
+            '<td>' + (s.descricao ? relsolEscapar(s.descricao) : '<span class="relsol-sem-texto">Sem descrição</span>') + '</td>' +
+            '<td>' + relsolEscapar(s.quantidade) + '</td>' +
+            '<td class="relsol-col-urgencia">' +
+                (urgencia ? '<span class="relsol-urg ' + classeUrg + '"></span>' + relsolEscapar(urgencia) : '') +
+            '</td>' +
+        '</tr>';
+    });
+
+    var qtde = lista.length + (lista.length == 1 ? ' solicitação' : ' solicitações');
+
+    $('#relsol_dados').html(
+        '<div class="relsol-total">' + qtde + '</div>' +
+        '<div class="relsol-tabela-area">' +
+            '<table class="table table-condensed relsol-tabela">' +
+                '<thead><tr>' +
+                    '<th class="relsol-col-data">Data</th>' +
+                    '<th>Descrição</th>' +
+                    '<th>Quantidade</th>' +
+                    '<th class="relsol-col-urgencia">Urgência</th>' +
+                '</tr></thead>' +
+                '<tbody>' + linhas + '</tbody>' +
+            '</table>' +
+        '</div>'
+    );
 }
