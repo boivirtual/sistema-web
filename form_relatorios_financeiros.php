@@ -104,39 +104,73 @@
 	        <div class="row">
 		        <div class="col-lg-12">
                     <div class="row col-md-12" id="consulta_contas">
-                        <form method="GET" action="#" enctype="multipart/form-data" >
-                            
-                            <div class="tab-panel">
-                                <div class="tab-pane active">
-                                    <div  class="form-group opcoes_topo">
-                                        <a href="form_rel_fluxo_caixa.php">
-                                            <input type="button" class="btn btn-primary " aria-label="Left Align" 
-                                              value="Fluxo de Caixa Diário"/>
-                                        </a>
 
-                                        <a href="form_rel_analise_pagamento.php?tipo=1">
-                                            <input type="button" class="btn btn-primary " aria-label="Left Align" 
-                                              value="Análise de Pagamentos"/>
-                                        </a>
+                        <div class="relp-busca">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="relp_busca" class="form-control" autocomplete="off"
+                                   placeholder="Buscar relatório (ex.: caixa, pagamento, venda)">
+                        </div>
 
-                                        <a href="form_rel_analise_recebimento.php?tipo=1">
-                                            <input type="button" class="btn btn-primary " aria-label="Left Align" 
-                                              value="Análise de Recebimentos"/>
-                                        </a>
+                        <!-- Caixa e Planejamento -->
+                        <div class="relp-secao relp-azul">
+                            <h4 class="relp-titulo"><i class="fas fa-wallet"></i> Caixa e Planejamento</h4>
+                            <div class="row">
+                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                    <a class="relp-card" href="form_rel_fluxo_caixa.php">
+                                        <i class="fas fa-cash-register relp-icone"></i>
+                                        <span class="relp-nome">Fluxo de Caixa Diário</span>
+                                        <span class="relp-desc">Entradas e saídas dia a dia</span>
+                                    </a>
+                                </div>
 
-                                        <a href="form_rel_analise_previsto_realizado.php">
-                                            <input type="button" class="btn btn-primary " aria-label="Left Align" 
-                                              value="Análise de Contas Previsto/Realizado"/>
-                                        </a>
-
-                                        <a href="form_rel_compra_venda.php?tipo=1">
-                                            <input type="button" class="btn btn-primary " aria-label="Left Align" 
-                                              value="Compras/Vendas"/>
-                                        </a>
-                                    </div> 
+                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                    <a class="relp-card" href="form_rel_analise_previsto_realizado.php">
+                                        <i class="fas fa-balance-scale relp-icone"></i>
+                                        <span class="relp-nome">Previsto x Realizado</span>
+                                        <span class="relp-desc">Contas planejadas comparadas ao realizado</span>
+                                    </a>
                                 </div>
                             </div>
-                        </form>
+                        </div>
+
+                        <!-- Contas a Pagar e Receber -->
+                        <div class="relp-secao relp-roxo">
+                            <h4 class="relp-titulo"><i class="fas fa-exchange-alt"></i> Contas a Pagar e Receber</h4>
+                            <div class="row">
+                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                    <a class="relp-card" href="form_rel_analise_pagamento.php?tipo=1">
+                                        <i class="fas fa-file-invoice-dollar relp-icone"></i>
+                                        <span class="relp-nome">Análise de Pagamentos</span>
+                                        <span class="relp-desc">Contas pagas e a pagar</span>
+                                    </a>
+                                </div>
+
+                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                    <a class="relp-card" href="form_rel_analise_recebimento.php?tipo=1">
+                                        <i class="fas fa-hand-holding-usd relp-icone"></i>
+                                        <span class="relp-nome">Análise de Recebimentos</span>
+                                        <span class="relp-desc">Contas recebidas e a receber</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comercial -->
+                        <div class="relp-secao relp-verde">
+                            <h4 class="relp-titulo"><i class="fas fa-handshake"></i> Comercial</h4>
+                            <div class="row">
+                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                    <a class="relp-card" href="form_rel_compra_venda.php?tipo=1">
+                                        <i class="fas fa-truck-moving relp-icone"></i>
+                                        <span class="relp-nome">Compras e Vendas</span>
+                                        <span class="relp-desc">Negociações de animais</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="relp-vazio" id="relp_vazio">Nenhum relatório encontrado.</p>
+
                     </div>
     	        </div>
 	        </div>
@@ -145,6 +179,8 @@
         </section>
     </section>
 </section>
+
+<script src="js/relatorios_produtivos.js?<?php echo Versao; ?>" charset="utf-8" type="text/javascript"></script>
 
 <?php 
   require 'rodape.php';
