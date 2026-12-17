@@ -20,6 +20,31 @@
 .relp-verde   .relp-titulo i { color: #13896f; }
 .relp-laranja .relp-titulo i { color: #c27a12; }
 
+/* Cor de fundo dos botões = cor do ícone do título do grupo (em teste, 2026-12-17)
+   background-image: none tira o degradê do bootstrap-theme */
+.relp-azul .relp-btn,
+.relp-azul .relp-btn:hover,
+.relp-azul .relp-btn:focus,
+.relp-azul .relp-btn.disabled    { background: #1a73c8; border-color: #1a73c8; background-image: none; }
+.relp-roxo .relp-btn,
+.relp-roxo .relp-btn:hover,
+.relp-roxo .relp-btn:focus,
+.relp-roxo .relp-btn.disabled    { background: #7b4fb8; border-color: #7b4fb8; background-image: none; }
+.relp-verde .relp-btn,
+.relp-verde .relp-btn:hover,
+.relp-verde .relp-btn:focus,
+.relp-verde .relp-btn.disabled   { background: #13896f; border-color: #13896f; background-image: none; }
+.relp-laranja .relp-btn,
+.relp-laranja .relp-btn:hover,
+.relp-laranja .relp-btn:focus,
+.relp-laranja .relp-btn.disabled { background: #c27a12; border-color: #c27a12; background-image: none; }
+
+/* Hover: escurece um pouco a cor do grupo */
+.relp-btn:not(.disabled):hover,
+.relp-btn:not(.disabled):focus {
+    filter: brightness(.9);
+}
+
 /* Botões */
 .relp-botoes .relp-btn {
     margin: 0 4px 6px 0;
