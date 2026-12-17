@@ -167,13 +167,15 @@
                                 </div>
                             </div>
                         </div>
+                        </div>
                         <?php endif; ?>
 
                         <!-- Nutrição e Clima -->
+                        <div class="col-md-6">
                         <div class="relp-secao relp-verde">
                             <h4 class="relp-titulo"><i class="fas fa-seedling"></i> Nutrição e Clima</h4>
                             <div class="row">
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                <div class="col-sm-6 relp-col">
                                     <a class="relp-card" href="form_rel_consumo_nutricao.php?tipo=1">
                                         <i class="fas fa-tractor relp-icone"></i>
                                         <span class="relp-nome">Consumo de Nutrição</span>
