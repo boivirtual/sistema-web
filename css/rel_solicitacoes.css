@@ -240,6 +240,26 @@
     white-space: nowrap;
 }
 
+/* Coluna Link p/ Trello */
+.relsol-col-trello {
+    width: 300px;
+    white-space: nowrap;
+}
+
+.relsol-link-trello {
+    color: #0c66e4;
+    text-decoration: underline;
+}
+
+.relsol-link-trello:hover {
+    color: #0055cc;
+}
+
+.relsol-enviar-trello i,
+.relsol-link-trello i {
+    margin-right: 3px;
+}
+
 /* Descrição com várias linhas (o app permite Enter): mantém as quebras, como na planilha */
 .relsol-col-descricao {
     white-space: pre-line;
