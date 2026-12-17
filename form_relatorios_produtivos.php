@@ -158,7 +158,7 @@
                                     </a>
                                 </div>
 
-                                <div class="col-lg-3 col-md-4 col-sm-6 relp-col">
+                                <div class="col-sm-6 relp-col">
                                     <a class="relp-card" href="form_rel_indices_reprodutivos.php">
                                         <i class="fas fa-chart-line relp-icone"></i>
                                         <span class="relp-nome">Índices Reprodutivos</span>
