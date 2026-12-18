@@ -3962,16 +3962,8 @@ $_SESSION['categoria_historico_animais']=$categoria_filtro;
     echo '</table>';
     echo '</div>'; // hist_rolagem
 
-    echo '
-        <div class="row">  
-            <div class="col-md-12">
-                <button type="button" class="btn btn-info pull-right" onclick="voltar_filtro()">Voltar
-                </button>
-
-                <button type="button" class="btn btn-success pull-right" style="margin-right: 6px;" onClick="lista_historico_animais_excel()">Excel
-                </button>
-            </div>
-        </div>';
+    // Os botões Excel/Voltar de baixo da tabela saíram (2026-12-18): só as linhas rolam, então os de cima
+    // ficam sempre à vista
 
     echo 
         '<script type="text/javascript">
