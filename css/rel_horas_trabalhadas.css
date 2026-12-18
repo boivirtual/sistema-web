@@ -342,6 +342,11 @@
     text-align: right;
 }
 
+/* Resumo Mensal: coluna Ano estreita */
+.relhor-col-ano {
+    width: 70px;
+}
+
 /* Observações Gerais: mantém as quebras de linha digitadas no app */
 .relhor-col-obs {
     white-space: pre-line;

@@ -2,7 +2,7 @@
     // Horas Trabalhadas (form_rel_horas_trabalhadas.php): lê a presença da equipe (tbl_resumo_diario_equipe) da
     // tbl_resumo_diario da fazenda no período, um funcionário por linha.
     // POST: fazenda (tbl_pessoa_id), inicio e fim (AAAA-MM-DD)
-    // Retorno JSON: { ok, horas: [ {data, dia_semana, dia_semana_num, funcionario, presenca, horas, observacoes} ] }
+    // Retorno JSON: { ok, horas: [ {data, dia_semana, dia_semana_num, funcionario_id, funcionario, presenca, horas, observacoes} ] }
     //   Horas: 8 para Integral, 4 para Meio Período, 0 para as outras (Falta, Folga Combinada).
     //   Observações Gerais são do dia (tbl_resumo_diario_obs_gerais): repetem em cada funcionário do dia.
     @ session_start();
@@ -91,6 +91,8 @@
                 'data'           => $data,
                 'dia_semana'     => $dias_semana[$dia_semana_num],
                 'dia_semana_num' => $dia_semana_num,
+                // id do funcionário: o Resumo Mensal agrupa por ele (dois funcionários com o mesmo primeiro nome não se misturam)
+                'funcionario_id' => (int) campo_texto($f, 'id'),
                 'funcionario'    => $nome[0],
                 'presenca'       => $presenca,
                 'horas'          => isset($horas_presenca[$presenca]) ? $horas_presenca[$presenca] : 0,

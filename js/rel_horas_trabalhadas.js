@@ -216,7 +216,7 @@ function relhorEscapar(texto) {
 
 // Colunas da tabela, na ordem da tela. tipo da ordenação: data (AAAA-MM-DD), numero ou texto (ordem natural).
 // campoOrdem: campo usado para ordenar quando não é o próprio texto (dia da semana: Domingo..Sábado, não alfabético)
-var RELHOR_COLUNAS = [
+var RELHOR_COLUNAS_DIA = [
     { campo: 'data',        titulo: 'Data',                tipo: 'data',   classe: 'relhor-col-data' },
     { campo: 'funcionario', titulo: 'Nome do Funcionário', tipo: 'texto' },
     { campo: 'dia_semana',  titulo: 'Dia da Semana',       tipo: 'numero', campoOrdem: 'dia_semana_num' },
@@ -225,8 +225,27 @@ var RELHOR_COLUNAS = [
     { campo: 'observacoes', titulo: 'Observações Gerais',  tipo: 'texto',  classe: 'relhor-col-obs' }
 ];
 
-var relhorLista = [];       // presenças do período (na ordem do servidor: data mais recente primeiro)
-var relhorOrdem = { coluna: 0, sobe: false };   // padrão: Data, da mais recente para a mais antiga
+// Resumo Mensal (botão marcado): uma linha por funcionário com os totais do mês.
+// Dias Esperados, Hora Extra e Obs do Mês ficam em branco por enquanto.
+var RELHOR_COLUNAS_RESUMO = [
+    { campo: 'ano',            titulo: 'Ano',                    tipo: 'numero', classe: 'relhor-col-ano' },
+    { campo: 'funcionario',    titulo: 'Nome do Funcionário',    tipo: 'texto' },
+    { campo: 'total_horas',    titulo: 'Total de Horas',         tipo: 'numero', classe: 'relhor-col-num' },
+    { campo: 'total_dias',     titulo: 'Total de Dias',          tipo: 'numero', classe: 'relhor-col-num' },
+    { campo: 'dias_esperados', titulo: 'Total de Dias Esperados', tipo: 'numero', classe: 'relhor-col-num' },
+    { campo: 'hora_extra',     titulo: 'Hora Extra',             tipo: 'numero', classe: 'relhor-col-num' },
+    { campo: 'obs_mes',        titulo: 'Obs do Mês',             tipo: 'texto',  classe: 'relhor-col-obs' }
+];
+
+var RELHOR_COLUNAS = RELHOR_COLUNAS_DIA;   // colunas da tabela que está na tela (dia a dia ou resumo)
+
+var relhorDados = [];       // presenças do período como vieram do servidor (data mais recente primeiro)
+var relhorLista = [];       // linhas da tabela na tela: as presenças ou o resumo por funcionário
+
+// ordem de cada tabela (a escolhida numa continua valendo ao voltar para ela)
+var relhorOrdemDia = { coluna: 0, sobe: false };      // padrão: Data, da mais recente para a mais antiga
+var relhorOrdemResumo = { coluna: 1, sobe: true };    // padrão: Nome do Funcionário, A → Z
+var relhorOrdem = relhorOrdemDia;
 var relhorBusca = '';
 
 var relhorComparaTexto = (window.Intl && Intl.Collator)
@@ -284,10 +303,58 @@ function relhorDataBR(iso) {
 
 // Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relhorDesenharLinhas
 function relhorMontarTabela(lista) {
-    relhorLista = lista;
+    relhorDados = lista;
+    relhorMontarVisao();
+}
+
+// Agrupa as presenças do mês por funcionário (Resumo Mensal).
+// Total de Dias: dias com presença Integral ou Meio Período (Falta e Folga Combinada não contam).
+function relhorResumir(dados) {
+    var ano = relhorIntervalo().inicio.getFullYear();
+    var porFuncionario = {};
+    var resumo = [];
+
+    $.each(dados, function(i, r) {
+        var chave = r.funcionario_id ? 'id' + r.funcionario_id : 'nome' + r.funcionario;
+        var item = porFuncionario[chave];
+
+        if (!item) {
+            item = porFuncionario[chave] = {
+                ano: ano,
+                funcionario: r.funcionario,
+                total_horas: 0,
+                total_dias: 0,
+                dias_esperados: '',
+                hora_extra: '',
+                obs_mes: ''
+            };
+            resumo.push(item);
+        }
+
+        item.total_horas += (+r.horas || 0);
+        if (+r.horas > 0) {
+            item.total_dias++;
+        }
+    });
+
+    return resumo;
+}
+
+// Desenha a tabela do modo atual: dia a dia ou Resumo Mensal (botão marcado)
+function relhorMontarVisao() {
+    var resumo = relhorResumoMensal;
+
+    RELHOR_COLUNAS = resumo ? RELHOR_COLUNAS_RESUMO : RELHOR_COLUNAS_DIA;
+    relhorOrdem = resumo ? relhorOrdemResumo : relhorOrdemDia;
+    relhorLista = resumo ? relhorResumir(relhorDados) : relhorDados;
     relhorVisiveis = [];
 
-    if (!lista.length) {
+    if (!$('.relhor-fazenda-radio:checked').val()) {
+        $('#relhor_dados').html('<div class="relhor-mensagem-vazia">Selecione uma Fazenda</div>');
+        return;
+    }
+
+    if (!relhorLista.length) {
         $('#relhor_dados').html('<div class="relhor-mensagem-vazia">Nenhuma presença registrada no período</div>');
         return;
     }
@@ -392,13 +459,15 @@ function relhorDesenharLinhas() {
     $('#relhor_linhas').html(linhas);
 
     var total = relhorLista.length;
-    var texto = total + (total == 1 ? ' registro' : ' registros');
+    var texto = relhorResumoMensal
+        ? total + (total == 1 ? ' funcionário' : ' funcionários')
+        : total + (total == 1 ? ' registro' : ' registros');
     if (termos.length) {
         texto = lista.length + ' de ' + texto;
     }
     // soma das horas das linhas mostradas (respeita a busca)
     var somaHoras = 0;
-    $.each(lista, function(i, item) { somaHoras += (+item.r.horas || 0); });
+    $.each(lista, function(i, item) { somaHoras += (+(relhorResumoMensal ? item.r.total_horas : item.r.horas) || 0); });
     texto += ' · ' + somaHoras + (somaHoras == 1 ? ' hora' : ' horas');
 
     $('#relhor_total').text(texto);
@@ -419,11 +488,12 @@ function relhorSemAcento(texto) {
 $(document).on('click', '.relhor-tabela th.relhor-ordenar', function() {
     var coluna = +$(this).data('coluna');
 
-    if (relhorOrdem && relhorOrdem.coluna === coluna) {
+    if (relhorOrdem.coluna === coluna) {
         relhorOrdem.sobe = !relhorOrdem.sobe;
     }
     else {
-        relhorOrdem = { coluna: coluna, sobe: RELHOR_COLUNAS[coluna].tipo !== 'data' };
+        relhorOrdem.coluna = coluna;
+        relhorOrdem.sobe = RELHOR_COLUNAS[coluna].tipo !== 'data';
     }
 
     relhorDesenharLinhas();
@@ -455,8 +525,8 @@ function relhorExcel() {
                  ($.trim(relhorBusca) ? ' -> Busca: ' + $.trim(relhorBusca) : '');
 
     relTabelaTelaExcel({
-        arquivo: 'horas_trabalhadas',
-        titulo: 'Horas Trabalhadas',
+        arquivo: relhorResumoMensal ? 'horas_trabalhadas_resumo_mensal' : 'horas_trabalhadas',
+        titulo: relhorResumoMensal ? 'Horas Trabalhadas - Resumo Mensal' : 'Horas Trabalhadas',
         filtro: filtro,
         colunas: $.map(RELHOR_COLUNAS, function(c) { return { titulo: c.titulo, tipo: c.campoOrdem ? 'texto' : c.tipo }; }),
         linhas: linhas
@@ -474,7 +544,7 @@ function relTabelaTelaExcel(dados) {
 
 // Resumo Mensal: botão de marcar/desmarcar ao lado do Diário/Semanal/Mensal (só nesta tela).
 // Marcado: o período fica fixo em Mensal (Diário e Semanal travados); desmarcado: libera Diário e Semanal.
-// O que o resumo vai mostrar na tabela ainda será definido.
+// A tabela troca na hora: marcado mostra o resumo por funcionário, desmarcado volta para o dia a dia.
 var relhorResumoMensal = false;
 
 $(document).on('click', '#relhor_resumo_mensal', function() {
@@ -484,10 +554,15 @@ $(document).on('click', '#relhor_resumo_mensal', function() {
         .attr('aria-pressed', relhorResumoMensal ? 'true' : 'false')
         .find('i').attr('class', relhorResumoMensal ? 'fas fa-check-square' : 'far fa-square');
 
-    // marcou estando no Diário ou Semanal: passa para o Mensal (mês da data que estava na tela)
+    $('.relhor-view-btn[data-periodo="D"], .relhor-view-btn[data-periodo="S"]').prop('disabled', relhorResumoMensal);
+
+    // marcou estando no Diário ou Semanal: passa para o Mensal (mês da data que estava na tela); a consulta
+    // do mês já monta o resumo. Já no Mensal: só troca a tabela com os dados que estão carregados.
     if (relhorResumoMensal && relhorPeriodo != 'M') {
         $('.relhor-view-btn[data-periodo="M"]').trigger('click');
     }
-
-    $('.relhor-view-btn[data-periodo="D"], .relhor-view-btn[data-periodo="S"]').prop('disabled', relhorResumoMensal);
+    else if (!relhorRequisicao) {
+        relhorMontarVisao();
+        $('.relhor-tabela-area').scrollTop(0);
+    }
 });
