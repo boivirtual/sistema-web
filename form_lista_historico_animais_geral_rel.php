@@ -3959,6 +3959,7 @@ $_SESSION['categoria_historico_animais']=$categoria_filtro;
 
     echo '</thead>';
     echo '</table>';
+    echo '</div>'; // hist_rolagem
 
     echo '
         <div class="row">  
