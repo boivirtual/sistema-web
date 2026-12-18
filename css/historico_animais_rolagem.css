@@ -47,3 +47,41 @@
 .hist-rolagem-ativa #tabela_itens_consulta > tbody > tr:first-child > td {
     border-top: 0;
 }
+
+/* Ordenação ao clicar no título da coluna (histOrdenar em js/relatorio_historico_animais.js).
+   Setinhas ↑↓ no canto direito, iguais às do DataTables (Consumo de Nutrição): apagadas, e a da ordem
+   atual destacada. */
+#tabela_itens_consulta th.hist-ordenar {
+    position: relative;
+    cursor: pointer;
+    padding-right: 18px;
+    user-select: none;
+}
+
+#tabela_itens_consulta th.hist-ordenar:hover {
+    color: #007aff;
+}
+
+#tabela_itens_consulta th.hist-ordenar::before,
+#tabela_itens_consulta th.hist-ordenar::after {
+    position: absolute;
+    bottom: 50%;
+    transform: translateY(50%);
+    font-size: 11px;
+    opacity: .3;
+}
+
+#tabela_itens_consulta th.hist-ordenar::before {
+    content: "\2191";
+    right: 9px;
+}
+
+#tabela_itens_consulta th.hist-ordenar::after {
+    content: "\2193";
+    right: 3px;
+}
+
+#tabela_itens_consulta th.hist-ordem-sobe::before,
+#tabela_itens_consulta th.hist-ordem-desce::after {
+    opacity: 1;
+}

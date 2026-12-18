@@ -2692,3 +2692,93 @@ $(document).ready(function() {
         setTimeout(histAjustarRolagem, 300);
     });
 });
+
+/* Histórico de Animais (form_lista_historico_animais_geral_rel.php): clicar no título de uma coluna
+   (th.hist-ordenar) ordena as linhas; clicar de novo inverte. Tipo da coluna no data-tipo do título:
+   texto (números em ordem natural: B-2 antes de B-10, "13 a 24 meses" antes de "25 a 36 meses"),
+   numero (1.234,56) ou data (dd/mm/aaaa). Vazios ficam sempre no fim. */
+var histOrdemColuna = null;   // índice da coluna ordenada
+var histOrdemSobe = true;     // true = crescente
+
+var histComparaTexto = (window.Intl && Intl.Collator)
+    ? new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' }).compare
+    : function(a, b) { return a < b ? -1 : (a > b ? 1 : 0); };
+
+// Valor da célula para comparar (null = vazio)
+function histChaveOrdem(texto, tipo) {
+    texto = $.trim(texto);
+    if (texto === '') {
+        return null;
+    }
+    if (tipo === 'numero') {
+        var n = parseFloat(texto.replace(/\./g, '').replace(',', '.'));
+        return isNaN(n) ? null : n;
+    }
+    if (tipo === 'data') {
+        var p = texto.split('/');
+        return p.length === 3 ? (+p[2]) * 10000 + (+p[1]) * 100 + (+p[0]) : null;
+    }
+    return texto;
+}
+
+function histOrdenar(coluna, tipo) {
+    var tbody = document.querySelector('#tabela_itens_consulta > tbody');
+    if (!tbody) {
+        return;
+    }
+
+    if (histOrdemColuna === coluna) {
+        histOrdemSobe = !histOrdemSobe;
+    }
+    else {
+        histOrdemColuna = coluna;
+        histOrdemSobe = true;
+    }
+
+    // Lê cada chave uma vez só (são milhares de linhas)
+    var linhas = [];
+    var trs = tbody.rows;
+    for (var i = 0; i < trs.length; i++) {
+        var celula = trs[i].cells[coluna];
+        linhas.push({
+            tr: trs[i],
+            chave: histChaveOrdem(celula ? celula.textContent : '', tipo),
+            pos: i
+        });
+    }
+
+    var sentido = histOrdemSobe ? 1 : -1;
+    linhas.sort(function(a, b) {
+        if (a.chave === null || b.chave === null) {
+            if (a.chave === b.chave) {
+                return a.pos - b.pos;
+            }
+            return a.chave === null ? 1 : -1;   // vazio sempre no fim
+        }
+        var r = (tipo === 'texto') ? histComparaTexto(a.chave, b.chave)
+                                   : (a.chave < b.chave ? -1 : (a.chave > b.chave ? 1 : 0));
+        return r !== 0 ? r * sentido : a.pos - b.pos;   // empate: mantém a ordem que estava
+    });
+
+    var fragmento = document.createDocumentFragment();
+    for (var j = 0; j < linhas.length; j++) {
+        fragmento.appendChild(linhas[j].tr);
+    }
+    tbody.appendChild(fragmento);
+
+    // Setinhas: a coluna ordenada mostra para cima/para baixo, as outras ficam com as duas setas apagadas
+    $('#tabela_itens_consulta th.hist-ordenar').removeClass('hist-ordem-sobe hist-ordem-desce');
+    $('#tabela_itens_consulta th.hist-ordenar').eq(coluna)
+        .addClass(histOrdemSobe ? 'hist-ordem-sobe' : 'hist-ordem-desce');
+
+    // volta para o começo da lista
+    var area = document.getElementById('hist_rolagem');
+    if (area) {
+        area.scrollTop = 0;
+    }
+}
+
+$(document).on('click', '#tabela_itens_consulta th.hist-ordenar', function() {
+    var coluna = $('#tabela_itens_consulta th.hist-ordenar').index(this);
+    histOrdenar(coluna, $(this).data('tipo'));
+});
