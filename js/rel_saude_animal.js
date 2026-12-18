@@ -1,7 +1,7 @@
 // Saúde Animal
 // Filtros iguais aos da tela Solicitações (js/rel_solicitacoes.js): Fazenda (lista de seleção única, com as
 // bolinhas da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
-// Por enquanto a tela tem só os filtros; a área de dados ainda será construída.
+// Dados: remédios aplicados do resumo diário (ler_rel_saude_animal.php), com busca e ordenação na própria tela.
 
 var relsauPeriodo = 'M';          // D = Diário, S = Semanal, M = Mensal (padrão desta tela: mês atual)
 var relsauDataBase = relsauHoje();
@@ -214,9 +214,36 @@ function relsauEscapar(texto) {
     return $('<div>').text(texto == null ? '' : texto).html();
 }
 
-// Área de dados: ainda não construída. Por enquanto só pede a Fazenda e mostra o período escolhido.
+// Colunas da tabela, na ordem da tela. tipo da ordenação: data (AAAA-MM-DD), numero ou texto
+// (texto com números em ordem natural: "Bezerros 0–7m" antes de "Novilhas 13–24m", brinco 2 antes de 10)
+var RELSAU_COLUNAS = [
+    { campo: 'data',      titulo: 'Data',         tipo: 'data',   classe: 'relsau-col-data' },
+    { campo: 'categoria', titulo: 'Categoria',    tipo: 'texto' },
+    { campo: 'qtde',      titulo: 'Qtde Animais', tipo: 'numero', classe: 'relsau-col-num' },
+    { campo: 'brinco',    titulo: 'Id do Brinco', tipo: 'texto' },
+    { campo: 'tipo',      titulo: 'Tipo',         tipo: 'texto' },
+    { campo: 'produto',   titulo: 'Nome do Produto', tipo: 'texto' },
+    { campo: 'sintoma',   titulo: 'Sintoma',      tipo: 'texto' },
+    { campo: 'dose',      titulo: 'Dose Aplicada', tipo: 'numero', classe: 'relsau-col-num' },
+    { campo: 'unidade',   titulo: 'Unidade',      tipo: 'texto' }
+];
+
+var relsauLista = [];       // remédios do período (na ordem do servidor: data mais recente primeiro)
+var relsauOrdem = { coluna: 0, sobe: false };   // padrão: Data, da mais recente para a mais antiga
+var relsauBusca = '';
+
+var relsauComparaTexto = (window.Intl && Intl.Collator)
+    ? new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' }).compare
+    : function(a, b) { return a < b ? -1 : (a > b ? 1 : 0); };
+
+// Área de dados: a cada troca de filtro consulta os remédios do resumo diário no período
 function relsauCarregarDados() {
     var fazenda = $('.relsau-fazenda-radio:checked').val();
+
+    if (relsauRequisicao) {
+        relsauRequisicao.abort();
+        relsauRequisicao = null;
+    }
 
     $('.tooltip').remove();
 
@@ -225,5 +252,178 @@ function relsauCarregarDados() {
         return;
     }
 
-    $('#relsau_dados').html('<div class="relsau-mensagem-vazia">Em construção</div>');
+    $('#relsau_dados').html('<p class="text-center" style="padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Consultando...</p>');
+
+    var intervalo = relsauIntervalo();
+
+    relsauRequisicao = $.post('ler_rel_saude_animal.php', {
+        fazenda: fazenda,
+        inicio: relsauDataISO(intervalo.inicio),
+        fim: relsauDataISO(intervalo.fim)
+    }, function(retorno) {
+        relsauRequisicao = null;
+
+        if (!retorno || !retorno.ok) {
+            $('#relsau_dados').html('<div class="relsau-mensagem-vazia">' +
+                relsauEscapar(retorno && retorno.erro ? retorno.erro : 'Não foi possível consultar.') + '</div>');
+            return;
+        }
+
+        relsauMontarTabela(retorno.remedios || []);
+    }, 'json').fail(function(xhr, status) {
+        if (status === 'abort') {
+            return;
+        }
+        relsauRequisicao = null;
+        $('#relsau_dados').html('<div class="relsau-mensagem-vazia">Não foi possível consultar. Tente de novo.</div>');
+    });
 }
+
+function relsauDataBR(iso) {
+    var p = String(iso || '').split('-');
+    return p.length == 3 ? p[2] + '/' + p[1] + '/' + p[0] : relsauEscapar(iso);
+}
+
+// Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relsauDesenharLinhas
+function relsauMontarTabela(lista) {
+    relsauLista = lista;
+
+    if (!lista.length) {
+        $('#relsau_dados').html('<div class="relsau-mensagem-vazia">Nenhum remédio aplicado no período</div>');
+        return;
+    }
+
+    var titulos = '';
+    $.each(RELSAU_COLUNAS, function(i, c) {
+        titulos += '<th class="relsau-ordenar ' + (c.classe || '') + '" data-coluna="' + i + '">' + c.titulo + '</th>';
+    });
+
+    $('#relsau_dados').html(
+        '<div class="relsau-topo-tabela">' +
+            '<div class="relsau-total" id="relsau_total"></div>' +
+            '<div class="relsau-busca">' +
+                '<i class="fas fa-search"></i>' +
+                '<input type="text" class="form-control input-sm" id="relsau_busca" autocomplete="off" placeholder="Buscar na tabela">' +
+            '</div>' +
+        '</div>' +
+        '<div class="relsau-tabela-area">' +
+            '<table class="table table-condensed relsau-tabela">' +
+                '<thead><tr>' + titulos + '</tr></thead>' +
+                '<tbody id="relsau_linhas"></tbody>' +
+            '</table>' +
+        '</div>'
+    );
+
+    // a busca digitada continua valendo ao trocar o período ou a fazenda
+    $('#relsau_busca').val(relsauBusca);
+    relsauDesenharLinhas();
+}
+
+// Valor da célula para ordenar (null = vazio, fica sempre no fim)
+function relsauChave(r, coluna) {
+    var c = RELSAU_COLUNAS[coluna];
+    var v = $.trim(String(r[c.campo] == null ? '' : r[c.campo]));
+    if (v === '') {
+        return null;
+    }
+    if (c.tipo === 'numero') {
+        var n = parseFloat(v.replace(/\./g, '').replace(',', '.'));
+        return isNaN(n) ? null : n;
+    }
+    return v;   // data AAAA-MM-DD já ordena como texto
+}
+
+// Desenha as linhas aplicando a busca e a ordem escolhidas
+function relsauDesenharLinhas() {
+    var termos = relsauSemAcento(relsauBusca).split(/\s+/).filter(function(t) { return t !== ''; });
+
+    // busca: todas as palavras digitadas precisam aparecer em alguma coluna da linha (sem diferenciar acento)
+    var lista = [];
+    $.each(relsauLista, function(i, r) {
+        if (termos.length) {
+            var texto = relsauSemAcento($.map(RELSAU_COLUNAS, function(c) {
+                return c.campo === 'data' ? relsauDataBR(r.data) : r[c.campo];
+            }).join(' '));
+            for (var t = 0; t < termos.length; t++) {
+                if (texto.indexOf(termos[t]) < 0) {
+                    return;
+                }
+            }
+        }
+        lista.push({ r: r, pos: i });
+    });
+
+    if (relsauOrdem) {
+        var col = relsauOrdem.coluna;
+        var sentido = relsauOrdem.sobe ? 1 : -1;
+        var tipo = RELSAU_COLUNAS[col].tipo;
+
+        lista.sort(function(a, b) {
+            var ka = relsauChave(a.r, col);
+            var kb = relsauChave(b.r, col);
+            if (ka === null || kb === null) {
+                if (ka === kb) {
+                    return a.pos - b.pos;
+                }
+                return ka === null ? 1 : -1;
+            }
+            var res = (tipo === 'texto') ? relsauComparaTexto(ka, kb) : (ka < kb ? -1 : (ka > kb ? 1 : 0));
+            return res !== 0 ? res * sentido : a.pos - b.pos;   // empate: mantém a ordem de data
+        });
+    }
+
+    var linhas = '';
+    $.each(lista, function(i, item) {
+        var r = item.r;
+        linhas += '<tr>';
+        $.each(RELSAU_COLUNAS, function(j, c) {
+            var valor = (c.campo === 'data') ? relsauDataBR(r.data) : relsauEscapar(r[c.campo]);
+            linhas += '<td class="' + (c.classe || '') + '">' + valor + '</td>';
+        });
+        linhas += '</tr>';
+    });
+
+    if (!lista.length) {
+        linhas = '<tr><td colspan="' + RELSAU_COLUNAS.length + '" class="relsau-sem-resultado">Nenhum registro encontrado para a busca</td></tr>';
+    }
+
+    $('#relsau_linhas').html(linhas);
+
+    var total = relsauLista.length;
+    var texto = total + (total == 1 ? ' registro' : ' registros');
+    if (termos.length) {
+        texto = lista.length + ' de ' + texto;
+    }
+    $('#relsau_total').text(texto);
+
+    // setinhas da coluna ordenada
+    $('.relsau-tabela th.relsau-ordenar').removeClass('relsau-ordem-sobe relsau-ordem-desce');
+    if (relsauOrdem) {
+        $('.relsau-tabela th.relsau-ordenar').eq(relsauOrdem.coluna)
+            .addClass(relsauOrdem.sobe ? 'relsau-ordem-sobe' : 'relsau-ordem-desce');
+    }
+}
+
+function relsauSemAcento(texto) {
+    return String(texto == null ? '' : texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// Clicar no título ordena; clicar de novo inverte. Data começa da mais recente; as outras, crescente.
+$(document).on('click', '.relsau-tabela th.relsau-ordenar', function() {
+    var coluna = +$(this).data('coluna');
+
+    if (relsauOrdem && relsauOrdem.coluna === coluna) {
+        relsauOrdem.sobe = !relsauOrdem.sobe;
+    }
+    else {
+        relsauOrdem = { coluna: coluna, sobe: RELSAU_COLUNAS[coluna].tipo !== 'data' };
+    }
+
+    relsauDesenharLinhas();
+    $('.relsau-tabela-area').scrollTop(0);
+});
+
+$(document).on('input', '#relsau_busca', function() {
+    relsauBusca = this.value;
+    relsauDesenharLinhas();
+});
