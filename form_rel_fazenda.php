@@ -729,17 +729,19 @@
     .relsem-outros-nome { padding-left: 24px !important; color: #444441; }
     #relfaz_imprimir { display: none; }
 
-    /* Barra de filtros em 3 partes: Fazenda/período à esquerda, Diário/Semanal/Mensal no centro,
-       Voltar (e PDF no Semanal) todo à direita; no celular cada parte vai para uma linha, centralizada */
+    /* Barra de filtros: Fazenda/período à esquerda; Diário/Semanal/Mensal e Voltar (+ PDF no Semanal) à direita.
+       O Diário/Semanal/Mensal fica numa posição fixa: preso ao lado dos botões, que têm largura fixa
+       (o espaço do PDF fica reservado mesmo quando ele some), então não anda quando o texto da data muda.
+       No celular cada parte vai para uma linha, centralizada. */
     @media (min-width: 768px) {
         .relfaz-toolbar {
             display: grid;
-            grid-template-columns: max-content 1fr max-content;   /* esquerda e direita do tamanho do conteúdo (não quebram);
-                                                           Diário/Semanal/Mensal centralizado no espaço que sobra */
+            grid-template-columns: 1fr auto auto;
+            column-gap: 40px;
         }
 
-        .relfaz-view-switch {
-            justify-self: center;
+        .relfaz-acoes {
+            width: 140px;   /* Voltar + PDF */
         }
     }
 
