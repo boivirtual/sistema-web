@@ -297,6 +297,12 @@
     text-align: right;
 }
 
+/* Observações Gerais: mantém as quebras de linha digitadas no app */
+.relhor-col-obs {
+    white-space: pre-line;
+    min-width: 220px;
+}
+
 .relhor-sem-resultado {
     text-align: center;
     color: #939ba2;

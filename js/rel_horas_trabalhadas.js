@@ -1,7 +1,7 @@
 // Horas Trabalhadas
 // Filtros iguais aos das telas Solicitações e Saúde Animal: Fazenda (lista de seleção única, com as bolinhas
 // da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda, Voltar e Excel.
-// Por enquanto a tela tem só os filtros; a área de dados ainda será construída.
+// Dados: presença da equipe do resumo diário (ler_rel_horas_trabalhadas.php), com busca, ordenação e Excel.
 
 var relhorPeriodo = 'M';          // D = Diário, S = Semanal, M = Mensal (padrão desta tela: mês atual)
 var relhorDataBase = relhorHoje();
@@ -214,9 +214,34 @@ function relhorEscapar(texto) {
     return $('<div>').text(texto == null ? '' : texto).html();
 }
 
-// Área de dados: ainda não construída. Por enquanto só pede a Fazenda.
+// Colunas da tabela, na ordem da tela. tipo da ordenação: data (AAAA-MM-DD), numero ou texto (ordem natural).
+// campoOrdem: campo usado para ordenar quando não é o próprio texto (dia da semana: Domingo..Sábado, não alfabético)
+var RELHOR_COLUNAS = [
+    { campo: 'data',        titulo: 'Data',                tipo: 'data',   classe: 'relhor-col-data' },
+    { campo: 'funcionario', titulo: 'Nome do Funcionário', tipo: 'texto' },
+    { campo: 'dia_semana',  titulo: 'Dia da Semana',       tipo: 'numero', campoOrdem: 'dia_semana_num' },
+    { campo: 'presenca',    titulo: 'Presença',            tipo: 'texto' },
+    { campo: 'horas',       titulo: 'Horas',               tipo: 'numero', classe: 'relhor-col-num' },
+    { campo: 'observacoes', titulo: 'Observações Gerais',  tipo: 'texto',  classe: 'relhor-col-obs' }
+];
+
+var relhorLista = [];       // presenças do período (na ordem do servidor: data mais recente primeiro)
+var relhorOrdem = { coluna: 0, sobe: false };   // padrão: Data, da mais recente para a mais antiga
+var relhorBusca = '';
+
+var relhorComparaTexto = (window.Intl && Intl.Collator)
+    ? new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' }).compare
+    : function(a, b) { return a < b ? -1 : (a > b ? 1 : 0); };
+
+// Área de dados: a cada troca de filtro consulta a presença da equipe no resumo diário do período
 function relhorCarregarDados() {
+    relhorVisiveis = [];
     var fazenda = $('.relhor-fazenda-radio:checked').val();
+
+    if (relhorRequisicao) {
+        relhorRequisicao.abort();
+        relhorRequisicao = null;
+    }
 
     $('.tooltip').remove();
 
@@ -225,10 +250,224 @@ function relhorCarregarDados() {
         return;
     }
 
-    $('#relhor_dados').html('<div class="relhor-mensagem-vazia">Em construção</div>');
+    $('#relhor_dados').html('<p class="text-center" style="padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Consultando...</p>');
+
+    var intervalo = relhorIntervalo();
+
+    relhorRequisicao = $.post('ler_rel_horas_trabalhadas.php', {
+        fazenda: fazenda,
+        inicio: relhorDataISO(intervalo.inicio),
+        fim: relhorDataISO(intervalo.fim)
+    }, function(retorno) {
+        relhorRequisicao = null;
+
+        if (!retorno || !retorno.ok) {
+            $('#relhor_dados').html('<div class="relhor-mensagem-vazia">' +
+                relhorEscapar(retorno && retorno.erro ? retorno.erro : 'Não foi possível consultar.') + '</div>');
+            return;
+        }
+
+        relhorMontarTabela(retorno.horas || []);
+    }, 'json').fail(function(xhr, status) {
+        if (status === 'abort') {
+            return;
+        }
+        relhorRequisicao = null;
+        $('#relhor_dados').html('<div class="relhor-mensagem-vazia">Não foi possível consultar. Tente de novo.</div>');
+    });
 }
 
-// Excel: quando a tabela existir, exporta como está na tela por rel_tabela_tela_excel.php (igual a Saúde Animal)
-$(document).on('click', '#relhor_excel', function() {
-    alert('Não há registros na tela para gerar o Excel.');
+function relhorDataBR(iso) {
+    var p = String(iso || '').split('-');
+    return p.length == 3 ? p[2] + '/' + p[1] + '/' + p[0] : relhorEscapar(iso);
+}
+
+// Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relhorDesenharLinhas
+function relhorMontarTabela(lista) {
+    relhorLista = lista;
+    relhorVisiveis = [];
+
+    if (!lista.length) {
+        $('#relhor_dados').html('<div class="relhor-mensagem-vazia">Nenhuma presença registrada no período</div>');
+        return;
+    }
+
+    var titulos = '';
+    $.each(RELHOR_COLUNAS, function(i, c) {
+        titulos += '<th class="relhor-ordenar ' + (c.classe || '') + '" data-coluna="' + i + '">' + c.titulo + '</th>';
+    });
+
+    $('#relhor_dados').html(
+        '<div class="relhor-topo-tabela">' +
+            '<div class="relhor-total" id="relhor_total"></div>' +
+            '<div class="relhor-busca">' +
+                '<i class="fas fa-search"></i>' +
+                '<input type="text" class="form-control input-sm" id="relhor_busca" autocomplete="off" placeholder="Buscar na tabela">' +
+            '</div>' +
+        '</div>' +
+        '<div class="relhor-tabela-area">' +
+            '<table class="table table-condensed relhor-tabela">' +
+                '<thead><tr>' + titulos + '</tr></thead>' +
+                '<tbody id="relhor_linhas"></tbody>' +
+            '</table>' +
+        '</div>'
+    );
+
+    // a busca digitada continua valendo ao trocar o período ou a fazenda
+    $('#relhor_busca').val(relhorBusca);
+    relhorDesenharLinhas();
+}
+
+// Valor da célula para ordenar (null = vazio, fica sempre no fim)
+function relhorChave(r, coluna) {
+    var c = RELHOR_COLUNAS[coluna];
+    var campo = c.campoOrdem || c.campo;
+    var v = $.trim(String(r[campo] == null ? '' : r[campo]));
+    if (v === '') {
+        return null;
+    }
+    if (c.tipo === 'numero') {
+        var n = parseFloat(v.replace(/\./g, '').replace(',', '.'));
+        return isNaN(n) ? null : n;
+    }
+    return v;   // data AAAA-MM-DD já ordena como texto
+}
+
+// Desenha as linhas aplicando a busca e a ordem escolhidas
+function relhorDesenharLinhas() {
+    var termos = relhorSemAcento(relhorBusca).split(/\s+/).filter(function(t) { return t !== ''; });
+
+    // busca: todas as palavras digitadas precisam aparecer em alguma coluna da linha (sem diferenciar acento)
+    var lista = [];
+    $.each(relhorLista, function(i, r) {
+        if (termos.length) {
+            var texto = relhorSemAcento($.map(RELHOR_COLUNAS, function(c) {
+                return c.campo === 'data' ? relhorDataBR(r.data) : r[c.campo];
+            }).join(' '));
+            for (var t = 0; t < termos.length; t++) {
+                if (texto.indexOf(termos[t]) < 0) {
+                    return;
+                }
+            }
+        }
+        lista.push({ r: r, pos: i });
+    });
+
+    if (relhorOrdem) {
+        var col = relhorOrdem.coluna;
+        var sentido = relhorOrdem.sobe ? 1 : -1;
+        var tipo = RELHOR_COLUNAS[col].tipo;
+
+        lista.sort(function(a, b) {
+            var ka = relhorChave(a.r, col);
+            var kb = relhorChave(b.r, col);
+            if (ka === null || kb === null) {
+                if (ka === kb) {
+                    return a.pos - b.pos;
+                }
+                return ka === null ? 1 : -1;
+            }
+            var res = (tipo === 'texto') ? relhorComparaTexto(ka, kb) : (ka < kb ? -1 : (ka > kb ? 1 : 0));
+            return res !== 0 ? res * sentido : a.pos - b.pos;   // empate: mantém a ordem de data
+        });
+    }
+
+    relhorVisiveis = $.map(lista, function(item) { return item.r; });
+
+    var linhas = '';
+    $.each(lista, function(i, item) {
+        var r = item.r;
+        linhas += '<tr>';
+        $.each(RELHOR_COLUNAS, function(j, c) {
+            var valor = (c.campo === 'data') ? relhorDataBR(r.data) : relhorEscapar(r[c.campo]);
+            linhas += '<td class="' + (c.classe || '') + '">' + valor + '</td>';
+        });
+        linhas += '</tr>';
+    });
+
+    if (!lista.length) {
+        linhas = '<tr><td colspan="' + RELHOR_COLUNAS.length + '" class="relhor-sem-resultado">Nenhum registro encontrado para a busca</td></tr>';
+    }
+
+    $('#relhor_linhas').html(linhas);
+
+    var total = relhorLista.length;
+    var texto = total + (total == 1 ? ' registro' : ' registros');
+    if (termos.length) {
+        texto = lista.length + ' de ' + texto;
+    }
+    // soma das horas das linhas mostradas (respeita a busca)
+    var somaHoras = 0;
+    $.each(lista, function(i, item) { somaHoras += (+item.r.horas || 0); });
+    texto += ' · ' + somaHoras + (somaHoras == 1 ? ' hora' : ' horas');
+
+    $('#relhor_total').text(texto);
+
+    // setinhas da coluna ordenada
+    $('.relhor-tabela th.relhor-ordenar').removeClass('relhor-ordem-sobe relhor-ordem-desce');
+    if (relhorOrdem) {
+        $('.relhor-tabela th.relhor-ordenar').eq(relhorOrdem.coluna)
+            .addClass(relhorOrdem.sobe ? 'relhor-ordem-sobe' : 'relhor-ordem-desce');
+    }
+}
+
+function relhorSemAcento(texto) {
+    return String(texto == null ? '' : texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// Clicar no título ordena; clicar de novo inverte. Data começa da mais recente; as outras, crescente.
+$(document).on('click', '.relhor-tabela th.relhor-ordenar', function() {
+    var coluna = +$(this).data('coluna');
+
+    if (relhorOrdem && relhorOrdem.coluna === coluna) {
+        relhorOrdem.sobe = !relhorOrdem.sobe;
+    }
+    else {
+        relhorOrdem = { coluna: coluna, sobe: RELHOR_COLUNAS[coluna].tipo !== 'data' };
+    }
+
+    relhorDesenharLinhas();
+    $('.relhor-tabela-area').scrollTop(0);
 });
+
+$(document).on('input', '#relhor_busca', function() {
+    relhorBusca = this.value;
+    relhorDesenharLinhas();
+});
+
+// Excel: exporta a tabela como está na tela (busca e ordem aplicadas) por rel_tabela_tela_excel.php
+var relhorVisiveis = [];   // presenças na ordem mostrada (preenchido em relhorDesenharLinhas)
+
+function relhorExcel() {
+    if (!$('.relhor-fazenda-radio:checked').val() || !relhorVisiveis.length) {
+        alert('Não há registros na tela para gerar o Excel.');
+        return;
+    }
+
+    var linhas = $.map(relhorVisiveis, function(r) {
+        return [$.map(RELHOR_COLUNAS, function(c) {
+            return [c.campo === 'data' ? relhorDataBR(r.data) : (r[c.campo] == null ? '' : String(r[c.campo]))];
+        })];
+    });
+
+    var filtro = 'Fazenda: ' + $.trim($('#relhor_fazenda_botao .relhor-fazenda-nome').text()) +
+                 ' -> Período: ' + $('#relhor_periodo_titulo').text() +
+                 ($.trim(relhorBusca) ? ' -> Busca: ' + $.trim(relhorBusca) : '');
+
+    relTabelaTelaExcel({
+        arquivo: 'horas_trabalhadas',
+        titulo: 'Horas Trabalhadas',
+        filtro: filtro,
+        colunas: $.map(RELHOR_COLUNAS, function(c) { return { titulo: c.titulo, tipo: c.campoOrdem ? 'texto' : c.tipo }; }),
+        linhas: linhas
+    });
+}
+
+$(document).on('click', '#relhor_excel', relhorExcel);
+
+// Envia os dados da tabela para rel_tabela_tela_excel.php num form escondido (o navegador baixa o .xlsx)
+function relTabelaTelaExcel(dados) {
+    var $form = $('<form method="post" action="rel_tabela_tela_excel.php" style="display: none;"></form>');
+    $('<input type="hidden" name="dados">').val(JSON.stringify(dados)).appendTo($form);
+    $form.appendTo('body').trigger('submit').remove();
+}
