@@ -97,8 +97,8 @@
             }
 
             if ($c['tipo'] === 'numero' && preg_match('/^-?[\d.]*,?\d+$/', $valor)) {
+                // formato "Geral": o Excel mostra 12 e 2,5 (com vírgula no Excel em português)
                 $planilha->setCellValueExplicit($celula, (float) str_replace(',', '.', str_replace('.', '', $valor)), DataType::TYPE_NUMERIC);
-                $planilha->getStyle($celula)->getNumberFormat()->setFormatCode('#,##0.##');
             }
             elseif ($c['tipo'] === 'data' && preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $valor, $m) && checkdate((int) $m[2], (int) $m[1], (int) $m[3])) {
                 $planilha->setCellValue($celula, ExcelData::formattedPHPToExcel((int) $m[3], (int) $m[2], (int) $m[1]));
