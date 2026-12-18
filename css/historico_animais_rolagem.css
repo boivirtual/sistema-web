@@ -35,7 +35,15 @@
     background-clip: padding-box;
 }
 
-/* linha de baixo do cabeçalho, para separar das linhas que passam por baixo */
-.hist-rolagem-ativa #tabela_itens_consulta > thead > tr:last-child > th {
-    box-shadow: inset 0 -2px 0 #d5dade;
+/* Todas as linhas do cabeçalho finas (1px): o Bootstrap põe 2px embaixo dos títulos e, com as bordas
+   "separate", a borda de baixo de uma linha somava com a de cima da seguinte (linha grossa) */
+.hist-rolagem-ativa #tabela_itens_consulta > thead > tr > th,
+.hist-rolagem-ativa #tabela_itens_consulta > thead > tr > td {
+    border-top: 0;
+    border-bottom: 1px solid #dddddd;
+}
+
+/* a primeira linha de dados não tem borda em cima: a linha de baixo do cabeçalho já separa */
+.hist-rolagem-ativa #tabela_itens_consulta > tbody > tr:first-child > td {
+    border-top: 0;
 }
