@@ -140,6 +140,11 @@
                                 <button type="button" class="relsau-view-btn" data-periodo="S">Semanal</button>
                                 <button type="button" class="relsau-view-btn active" data-periodo="M">Mensal</button>
                             </div>
+                            <!-- Voltar e Excel: todo à direita, na linha dos filtros -->
+                            <div class="relsau-acoes">
+                                <button type="button" class="btn btn-info" onclick="window.location.href='form_relatorios_produtivos.php'">Voltar</button>
+                                <button type="button" class="btn btn-success" id="relsau_excel">Excel</button>
+                            </div>
                         </div>
 
                         <div class="relsau-dados-area" id="relsau_dados">

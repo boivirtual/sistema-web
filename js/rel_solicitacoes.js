@@ -373,21 +373,136 @@ function relsolCelulaTrello(s, idx) {
            '</button>';
 }
 
+// Colunas da tabela, na ordem da tela, para a busca, a ordenação e o Excel.
+// tipo da ordenação: data (AAAA-MM-DD), numero, urgencia (pela gravidade) ou texto (números em ordem natural)
+var RELSOL_COLUNAS = [
+    { campo: 'data',       titulo: 'Data',           tipo: 'data',     classe: 'relsol-col-data' },
+    { campo: 'descricao',  titulo: 'Descrição',      tipo: 'texto',    classe: 'relsol-col-descricao' },
+    { campo: 'quantidade', titulo: 'Quantidade',     tipo: 'texto' },
+    { campo: 'urgencia',   titulo: 'Urgência',       tipo: 'urgencia', classe: 'relsol-col-urgencia' },
+    { campo: 'trello',     titulo: 'Link p/ Trello', tipo: 'texto',    classe: 'relsol-col-trello' }
+];
+
+// Ordem da urgência ao ordenar (da mais urgente para a menos); "Outro" e desconhecidas depois
+var RELSOL_URGENCIA_ORDEM = { 'Até amanhã': 1, 'Semana que vem': 2, 'Manutenção de estoque': 3 };
+
+var relsolOrdem = { coluna: 0, sobe: false };   // padrão: Data, da mais recente para a mais antiga
+var relsolBusca = '';
+var relsolVisiveis = [];                        // índices de relsolLista na ordem mostrada (usado no Excel)
+
+var relsolComparaTexto = (window.Intl && Intl.Collator)
+    ? new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' }).compare
+    : function(a, b) { return a < b ? -1 : (a > b ? 1 : 0); };
+
+// Texto de cada coluna como aparece na tela (busca e Excel)
+function relsolTextoColuna(s, campo) {
+    if (campo === 'data') {
+        return relsolDataBR(s.data);
+    }
+    if (campo === 'urgencia') {
+        var u = s.urgencia || '';
+        return (u == 'Outro' && s.urgencia_descricao) ? 'Outro (' + s.urgencia_descricao + ')' : u;
+    }
+    if (campo === 'trello') {
+        return /^https:\/\/trello\.com\//i.test(String(s.link_trello || '')) ? s.link_trello : '';
+    }
+    return s[campo] == null ? '' : String(s[campo]);
+}
+
+// Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relsolDesenharLinhas
 function relsolMontarTabela(lista) {
     relsolLista = lista;
+    relsolVisiveis = [];
 
     if (!lista.length) {
         $('#relsol_dados').html('<div class="relsol-mensagem-vazia">Nenhuma solicitação no período</div>');
         return;
     }
 
-    var linhas = '';
+    var titulos = '';
+    $.each(RELSOL_COLUNAS, function(i, c) {
+        titulos += '<th class="relsol-ordenar ' + (c.classe || '') + '" data-coluna="' + i + '">' + c.titulo + '</th>';
+    });
 
-    $.each(lista, function(i, s) {
-        var urgencia = s.urgencia || '';
-        if (urgencia == 'Outro' && s.urgencia_descricao) {
-            urgencia = 'Outro (' + s.urgencia_descricao + ')';
+    $('#relsol_dados').html(
+        '<div class="relsol-topo-tabela">' +
+            '<div class="relsol-total" id="relsol_total"></div>' +
+            '<div class="relsol-busca">' +
+                '<i class="fas fa-search"></i>' +
+                '<input type="text" class="form-control input-sm" id="relsol_busca" autocomplete="off" placeholder="Buscar na tabela">' +
+            '</div>' +
+        '</div>' +
+        '<div class="relsol-tabela-area">' +
+            '<table class="table table-condensed relsol-tabela">' +
+                '<thead><tr>' + titulos + '</tr></thead>' +
+                '<tbody id="relsol_linhas"></tbody>' +
+            '</table>' +
+        '</div>'
+    );
+
+    // a busca digitada continua valendo ao trocar o período, a fazenda ou gravar um link
+    $('#relsol_busca').val(relsolBusca);
+    relsolDesenharLinhas();
+}
+
+// Valor da coluna para ordenar (null = vazio, fica sempre no fim)
+function relsolChave(s, coluna) {
+    var c = RELSOL_COLUNAS[coluna];
+    if (c.tipo === 'urgencia') {
+        if (!s.urgencia) {
+            return null;
         }
+        return RELSOL_URGENCIA_ORDEM[s.urgencia] || 9;
+    }
+    var v = $.trim(c.campo === 'data' ? String(s.data || '') : relsolTextoColuna(s, c.campo));
+    return v === '' ? null : v;   // data AAAA-MM-DD já ordena como texto
+}
+
+// Desenha as linhas aplicando a busca e a ordem escolhidas
+function relsolDesenharLinhas() {
+    $('.tooltip').remove();
+
+    var termos = relsolSemAcento(relsolBusca).split(/\s+/).filter(function(t) { return t !== ''; });
+
+    // busca: todas as palavras digitadas precisam aparecer em alguma coluna da linha (sem diferenciar acento)
+    var lista = [];
+    $.each(relsolLista, function(i, s) {
+        if (termos.length) {
+            var texto = relsolSemAcento($.map(RELSOL_COLUNAS, function(c) {
+                return relsolTextoColuna(s, c.campo);
+            }).join(' '));
+            for (var t = 0; t < termos.length; t++) {
+                if (texto.indexOf(termos[t]) < 0) {
+                    return;
+                }
+            }
+        }
+        lista.push(i);
+    });
+
+    var col = relsolOrdem.coluna;
+    var sentido = relsolOrdem.sobe ? 1 : -1;
+    var tipo = RELSOL_COLUNAS[col].tipo;
+
+    lista.sort(function(a, b) {
+        var ka = relsolChave(relsolLista[a], col);
+        var kb = relsolChave(relsolLista[b], col);
+        if (ka === null || kb === null) {
+            if (ka === kb) {
+                return a - b;
+            }
+            return ka === null ? 1 : -1;
+        }
+        var res = (tipo === 'texto') ? relsolComparaTexto(ka, kb) : (ka < kb ? -1 : (ka > kb ? 1 : 0));
+        return res !== 0 ? res * sentido : a - b;   // empate: mantém a ordem de data
+    });
+
+    relsolVisiveis = lista;
+
+    var linhas = '';
+    $.each(lista, function(n, i) {
+        var s = relsolLista[i];
+        var urgencia = relsolTextoColuna(s, 'urgencia');
         var classeUrg = RELSOL_URGENCIAS[s.urgencia] || 'relsol-urg-outro';
 
         linhas += '<tr>' +
@@ -401,24 +516,47 @@ function relsolMontarTabela(lista) {
         '</tr>';
     });
 
-    var qtde = lista.length + (lista.length == 1 ? ' solicitação' : ' solicitações');
+    if (!lista.length) {
+        linhas = '<tr><td colspan="' + RELSOL_COLUNAS.length + '" class="relsol-sem-resultado">Nenhum registro encontrado para a busca</td></tr>';
+    }
 
-    $('#relsol_dados').html(
-        '<div class="relsol-total">' + qtde + '</div>' +
-        '<div class="relsol-tabela-area">' +
-            '<table class="table table-condensed relsol-tabela">' +
-                '<thead><tr>' +
-                    '<th class="relsol-col-data">Data</th>' +
-                    '<th>Descrição</th>' +
-                    '<th>Quantidade</th>' +
-                    '<th class="relsol-col-urgencia">Urgência</th>' +
-                    '<th class="relsol-col-trello">Link p/ Trello</th>' +
-                '</tr></thead>' +
-                '<tbody>' + linhas + '</tbody>' +
-            '</table>' +
-        '</div>'
-    );
+    $('#relsol_linhas').html(linhas);
+
+    var total = relsolLista.length;
+    var texto = total + (total == 1 ? ' solicitação' : ' solicitações');
+    if (termos.length) {
+        texto = lista.length + ' de ' + texto;
+    }
+    $('#relsol_total').text(texto);
+
+    // setinhas da coluna ordenada
+    $('.relsol-tabela th.relsol-ordenar').removeClass('relsol-ordem-sobe relsol-ordem-desce')
+        .eq(relsolOrdem.coluna).addClass(relsolOrdem.sobe ? 'relsol-ordem-sobe' : 'relsol-ordem-desce');
 
     // tooltip do lápis "Trocar o link" (padrão Bootstrap)
     $('#relsol_dados [data-toggle="tooltip"]').tooltip();
 }
+
+function relsolSemAcento(texto) {
+    return String(texto == null ? '' : texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// Clicar no título ordena; clicar de novo inverte. Data começa da mais recente; as outras, crescente.
+$(document).on('click', '.relsol-tabela th.relsol-ordenar', function() {
+    var coluna = +$(this).data('coluna');
+
+    if (relsolOrdem.coluna === coluna) {
+        relsolOrdem.sobe = !relsolOrdem.sobe;
+    }
+    else {
+        relsolOrdem = { coluna: coluna, sobe: RELSOL_COLUNAS[coluna].tipo !== 'data' };
+    }
+
+    relsolDesenharLinhas();
+    $('.relsol-tabela-area').scrollTop(0);
+});
+
+$(document).on('input', '#relsol_busca', function() {
+    relsolBusca = this.value;
+    relsolDesenharLinhas();
+});

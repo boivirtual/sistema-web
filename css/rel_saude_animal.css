@@ -339,6 +339,25 @@
     opacity: 1;
 }
 
+/* Barra de filtros em 3 partes: Fazenda/período à esquerda, Diário/Semanal/Mensal no centro,
+   Voltar e Excel todo à direita (no celular cada parte vai para uma linha, centralizada) */
+@media (min-width: 768px) {
+    .relsau-toolbar {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    .relsau-view-switch {
+        justify-self: center;
+    }
+}
+
+.relsau-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
 @media (max-width: 767.98px) {
     .relsau-topo-tabela {
         flex-wrap: wrap;
