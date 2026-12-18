@@ -20,6 +20,9 @@
         exit;
     }
 
+    // A PhpSpreadsheet instalada é antiga: no PHP 8 solta avisos "Deprecated" que iriam para dentro do .xlsx
+    error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
     require 'vendor/autoload.php';
 
     use PhpOffice\PhpSpreadsheet\Spreadsheet;

@@ -235,6 +235,7 @@ function relsolEscapar(texto) {
 
 // Área de dados: a cada troca de filtro consulta os pedidos do resumo diário no período (ler_rel_solicitacoes.php)
 function relsolCarregarDados() {
+    relsolVisiveis = [];
     var fazenda = $('.relsol-fazenda-radio:checked').val();
 
     if (relsolRequisicao) {
@@ -560,3 +561,39 @@ $(document).on('input', '#relsol_busca', function() {
     relsolBusca = this.value;
     relsolDesenharLinhas();
 });
+
+// Excel: exporta a tabela como está na tela (busca e ordem aplicadas) por rel_tabela_tela_excel.php
+function relsolExcel() {
+    if (!$('.relsol-fazenda-radio:checked').val() || !relsolVisiveis.length) {
+        alert('Não há solicitações na tela para gerar o Excel.');
+        return;
+    }
+
+    var linhas = $.map(relsolVisiveis, function(i) {
+        var s = relsolLista[i];
+        return [$.map(RELSOL_COLUNAS, function(c) { return [relsolTextoColuna(s, c.campo)]; })];
+    });
+
+    var filtro = 'Fazenda: ' + $.trim($('#relsol_fazenda_botao .relsol-fazenda-nome').text()) +
+                 ' -> Período: ' + $('#relsol_periodo_titulo').text() +
+                 ($.trim(relsolBusca) ? ' -> Busca: ' + $.trim(relsolBusca) : '');
+
+    relTabelaTelaExcel({
+        arquivo: 'solicitacoes',
+        titulo: 'Solicitações',
+        filtro: filtro,
+        colunas: $.map(RELSOL_COLUNAS, function(c) {
+            return { titulo: c.titulo, tipo: c.tipo === 'data' ? 'data' : (c.campo === 'trello' ? 'link' : 'texto') };
+        }),
+        linhas: linhas
+    });
+}
+
+$(document).on('click', '#relsol_excel', relsolExcel);
+
+// Envia os dados da tabela para rel_tabela_tela_excel.php num form escondido (o navegador baixa o .xlsx)
+function relTabelaTelaExcel(dados) {
+    var $form = $('<form method="post" action="rel_tabela_tela_excel.php" style="display: none;"></form>');
+    $('<input type="hidden" name="dados">').val(JSON.stringify(dados)).appendTo($form);
+    $form.appendTo('body').trigger('submit').remove();
+}

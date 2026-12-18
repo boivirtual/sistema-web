@@ -238,6 +238,7 @@ var relsauComparaTexto = (window.Intl && Intl.Collator)
 
 // Área de dados: a cada troca de filtro consulta os remédios do resumo diário no período
 function relsauCarregarDados() {
+    relsauVisiveis = [];
     var fazenda = $('.relsau-fazenda-radio:checked').val();
 
     if (relsauRequisicao) {
@@ -287,6 +288,7 @@ function relsauDataBR(iso) {
 // Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relsauDesenharLinhas
 function relsauMontarTabela(lista) {
     relsauLista = lista;
+    relsauVisiveis = [];
 
     if (!lista.length) {
         $('#relsau_dados').html('<div class="relsau-mensagem-vazia">Nenhum remédio aplicado no período</div>');
@@ -372,6 +374,8 @@ function relsauDesenharLinhas() {
         });
     }
 
+    relsauVisiveis = $.map(lista, function(item) { return item.r; });
+
     var linhas = '';
     $.each(lista, function(i, item) {
         var r = item.r;
@@ -427,3 +431,40 @@ $(document).on('input', '#relsau_busca', function() {
     relsauBusca = this.value;
     relsauDesenharLinhas();
 });
+
+// Excel: exporta a tabela como está na tela (busca e ordem aplicadas) por rel_tabela_tela_excel.php
+var relsauVisiveis = [];   // remédios na ordem mostrada (preenchido em relsauDesenharLinhas)
+
+function relsauExcel() {
+    if (!$('.relsau-fazenda-radio:checked').val() || !relsauVisiveis.length) {
+        alert('Não há registros na tela para gerar o Excel.');
+        return;
+    }
+
+    var linhas = $.map(relsauVisiveis, function(r) {
+        return [$.map(RELSAU_COLUNAS, function(c) {
+            return [c.campo === 'data' ? relsauDataBR(r.data) : (r[c.campo] == null ? '' : String(r[c.campo]))];
+        })];
+    });
+
+    var filtro = 'Fazenda: ' + $.trim($('#relsau_fazenda_botao .relsau-fazenda-nome').text()) +
+                 ' -> Período: ' + $('#relsau_periodo_titulo').text() +
+                 ($.trim(relsauBusca) ? ' -> Busca: ' + $.trim(relsauBusca) : '');
+
+    relTabelaTelaExcel({
+        arquivo: 'saude_animal',
+        titulo: 'Saúde Animal',
+        filtro: filtro,
+        colunas: $.map(RELSAU_COLUNAS, function(c) { return { titulo: c.titulo, tipo: c.tipo }; }),
+        linhas: linhas
+    });
+}
+
+$(document).on('click', '#relsau_excel', relsauExcel);
+
+// Envia os dados da tabela para rel_tabela_tela_excel.php num form escondido (o navegador baixa o .xlsx)
+function relTabelaTelaExcel(dados) {
+    var $form = $('<form method="post" action="rel_tabela_tela_excel.php" style="display: none;"></form>');
+    $('<input type="hidden" name="dados">').val(JSON.stringify(dados)).appendTo($form);
+    $form.appendTo('body').trigger('submit').remove();
+}
