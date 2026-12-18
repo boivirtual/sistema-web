@@ -8,22 +8,31 @@
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     border-bottom: 1px solid #e3e6e8;
+    background: #fff;
 }
 
+/* separate + spacing 0: com "collapse" (padrão do Bootstrap) as bordas do cabeçalho fixo rolam junto com as
+   linhas e abrem frestas por onde as linhas aparecem */
 .hist-rolagem-ativa #tabela_itens_consulta {
     margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
 .hist-rolagem-ativa #tabela_itens_consulta > thead {
     position: sticky;
     top: 0;
     z-index: 2;
+    background: #fff;
 }
 
-/* fundo branco no cabeçalho, senão as linhas aparecem por trás ao rolar */
+/* fundo branco em tudo do cabeçalho (inclusive as células mescladas da legenda), senão as linhas aparecem
+   por trás ao rolar */
+.hist-rolagem-ativa #tabela_itens_consulta > thead > tr,
 .hist-rolagem-ativa #tabela_itens_consulta > thead > tr > th,
 .hist-rolagem-ativa #tabela_itens_consulta > thead > tr > td {
     background: #fff;
+    background-clip: padding-box;
 }
 
 /* linha de baixo do cabeçalho, para separar das linhas que passam por baixo */
