@@ -939,6 +939,9 @@ $_SESSION['categoria_historico_animais']=$categoria_filtro;
                                                     </div>
                                                 </div>
 
+            <!-- Só as linhas da tabela rolam: altura calculada em histAjustarRolagem (js/relatorio_historico_animais.js),
+                 o cabeçalho (thead) fica parado no topo da área -->
+            <div class="hist-rolagem" id="hist_rolagem">
             <table class="table table-striped table-advance table-hover" id="tabela_itens_consulta" width="100%" style="font-size: 10px;">
 
             <tbody>
