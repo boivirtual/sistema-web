@@ -466,3 +466,15 @@ function relTabelaTelaExcel(dados) {
     $('<input type="hidden" name="dados">').val(JSON.stringify(dados)).appendTo($form);
     $form.appendTo('body').trigger('submit').remove();
 }
+
+// Resumo Mensal: botão de marcar/desmarcar ao lado do Diário/Semanal/Mensal (só nesta tela).
+// Por enquanto só guarda o estado em relhorResumoMensal; o que ele vai mostrar ainda será definido.
+var relhorResumoMensal = false;
+
+$(document).on('click', '#relhor_resumo_mensal', function() {
+    relhorResumoMensal = !relhorResumoMensal;
+
+    $(this).toggleClass('active', relhorResumoMensal)
+        .attr('aria-pressed', relhorResumoMensal ? 'true' : 'false')
+        .find('i').attr('class', relhorResumoMensal ? 'fas fa-check-square' : 'far fa-square');
+});

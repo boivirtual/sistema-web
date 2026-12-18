@@ -159,6 +159,45 @@
     color: #222;
 }
 
+/* Diário/Semanal/Mensal + botão Resumo Mensal lado a lado */
+.relhor-periodo-grupo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Resumo Mensal: botão de marcar/desmarcar, no mesmo visual do Diário/Semanal/Mensal */
+.relhor-resumo-btn {
+    border: none;
+    background: #eef0f2;
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #5c6670;
+    white-space: nowrap;
+}
+
+.relhor-resumo-btn i {
+    margin-right: 4px;
+}
+
+.relhor-resumo-btn:hover {
+    color: #222;
+}
+
+/* marcado: branco com o ícone de check em azul, como a opção ativa do Diário/Semanal/Mensal */
+.relhor-resumo-btn.active {
+    background: #fff;
+    box-shadow: 0 0 0 2px #eef0f2, 0 1px 3px rgba(0,0,0,.18);
+    font-weight: 600;
+    color: #222;
+}
+
+.relhor-resumo-btn.active i {
+    color: #007aff;
+}
+
 .relhor-dados-area {
     padding: 14px 16px;
 }
