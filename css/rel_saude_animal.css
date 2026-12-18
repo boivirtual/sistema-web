@@ -339,17 +339,20 @@
     opacity: 1;
 }
 
-/* Barra de filtros em 3 partes: Fazenda/período à esquerda, Diário/Semanal/Mensal no centro,
-   Voltar e Excel todo à direita (no celular cada parte vai para uma linha, centralizada) */
+/* Barra de filtros: Fazenda/período à esquerda; Diário/Semanal/Mensal e Voltar + Excel à direita (igual a
+   Relatórios da Fazenda). O Diário/Semanal/Mensal fica numa posição fixa, preso ao lado dos botões, e não anda
+   quando o texto da data muda. No celular cada parte vai para uma linha, centralizada. */
 @media (min-width: 768px) {
     .relsau-toolbar {
         display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        grid-template-columns: 1fr auto auto;
+        column-gap: 40px;
     }
+}
 
-    .relsau-view-switch {
-        justify-self: center;
-    }
+/* data do período sempre numa linha só */
+#relsau_periodo_titulo {
+    white-space: nowrap;
 }
 
 .relsau-acoes {
