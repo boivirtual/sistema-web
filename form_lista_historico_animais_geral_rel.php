@@ -727,6 +727,7 @@ $_SESSION['categoria_historico_animais']=$categoria_filtro;
 
   <link rel="stylesheet" href="css/select-1.13.14.css"> 
   <link href="css/style-busca.css?<?php echo Versao; ?>" rel="stylesheet">
+  <link href="css/historico_animais_rolagem.css?<?php echo Versao; ?>" rel="stylesheet">
 
 </head>
 
