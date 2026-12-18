@@ -1,0 +1,32 @@
+/* Histórico de Animais (form_lista_historico_animais_geral_rel.php): só as linhas da tabela rolam.
+   A altura da área é calculada em histAjustarRolagem (js/relatorio_historico_animais.js); o cabeçalho
+   (totais + nomes das colunas) fica parado no topo da área. Sem espaço suficiente (celular deitado),
+   a página volta a rolar inteira (a classe hist-rolagem-ativa sai). */
+
+.hist-rolagem-ativa {
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border-bottom: 1px solid #e3e6e8;
+}
+
+.hist-rolagem-ativa #tabela_itens_consulta {
+    margin-bottom: 0;
+}
+
+.hist-rolagem-ativa #tabela_itens_consulta > thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* fundo branco no cabeçalho, senão as linhas aparecem por trás ao rolar */
+.hist-rolagem-ativa #tabela_itens_consulta > thead > tr > th,
+.hist-rolagem-ativa #tabela_itens_consulta > thead > tr > td {
+    background: #fff;
+}
+
+/* linha de baixo do cabeçalho, para separar das linhas que passam por baixo */
+.hist-rolagem-ativa #tabela_itens_consulta > thead > tr:last-child > th {
+    box-shadow: inset 0 -2px 0 #d5dade;
+}
