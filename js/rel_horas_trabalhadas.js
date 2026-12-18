@@ -61,6 +61,11 @@ $(document).ready(function() {
     });
 
     $(document).on('click', '.relhor-view-btn', function() {
+        // Resumo Mensal marcado: Diário e Semanal ficam travados (só Mensal)
+        if ($(this).prop('disabled')) {
+            return;
+        }
+
         $('.relhor-view-btn').removeClass('active');
         $(this).addClass('active');
 
@@ -468,7 +473,8 @@ function relTabelaTelaExcel(dados) {
 }
 
 // Resumo Mensal: botão de marcar/desmarcar ao lado do Diário/Semanal/Mensal (só nesta tela).
-// Por enquanto só guarda o estado em relhorResumoMensal; o que ele vai mostrar ainda será definido.
+// Marcado: o período fica fixo em Mensal (Diário e Semanal travados); desmarcado: libera Diário e Semanal.
+// O que o resumo vai mostrar na tabela ainda será definido.
 var relhorResumoMensal = false;
 
 $(document).on('click', '#relhor_resumo_mensal', function() {
@@ -477,4 +483,11 @@ $(document).on('click', '#relhor_resumo_mensal', function() {
     $(this).toggleClass('active', relhorResumoMensal)
         .attr('aria-pressed', relhorResumoMensal ? 'true' : 'false')
         .find('i').attr('class', relhorResumoMensal ? 'fas fa-check-square' : 'far fa-square');
+
+    // marcou estando no Diário ou Semanal: passa para o Mensal (mês da data que estava na tela)
+    if (relhorResumoMensal && relhorPeriodo != 'M') {
+        $('.relhor-view-btn[data-periodo="M"]').trigger('click');
+    }
+
+    $('.relhor-view-btn[data-periodo="D"], .relhor-view-btn[data-periodo="S"]').prop('disabled', relhorResumoMensal);
 });
