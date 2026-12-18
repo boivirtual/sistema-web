@@ -1,0 +1,214 @@
+/* Saúde Animal (form_rel_saude_animal.php): filtros iguais aos da tela Solicitações (form_rel_solicitacoes.php) */
+
+.relsau-body {
+    background: #fff;
+    border: 1px solid #e3e6e8;
+    border-radius: 4px;
+}
+
+/* Fazenda: botão no topo que abre a lista (mesmas bolinhas coloridas da Agenda) */
+.relsau-fazenda-seletor {
+    position: relative;
+}
+
+.relsau-fazenda-botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 280px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #333;
+    background: #f7f8f9;
+    border: 1px solid #d5dade;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.relsau-fazenda-botao:hover,
+.relsau-fazenda-aberta .relsau-fazenda-botao {
+    border-color: #378ADD;
+}
+
+.relsau-fazenda-nome {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.relsau-toolbar-nav .relsau-fazenda-botao i {
+    font-size: 10px;
+}
+
+.relsau-fazenda-lista {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    min-width: 240px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 4px;
+    padding: 6px 12px;
+    text-align: left;
+    background: #fff;
+    border: 1px solid #d5dade;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+
+.relsau-fazenda-aberta .relsau-fazenda-lista {
+    display: block;
+}
+
+.relsau-fazenda-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: normal;
+    padding: 7px 2px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.relsau-fazenda-item input {
+    margin: 0;
+}
+
+.relsau-fazenda-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.relsau-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e3e6e8;
+}
+
+.relsau-toolbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.relsau-toolbar-nav i {
+    font-size: 14px;
+    color: #5c6670;
+    cursor: pointer;
+}
+
+/* Diário: ícone de calendário no lugar das setas; o input date fica escondido embaixo do ícone
+   e é aberto pelo clique no ícone */
+.relsau-calendario {
+    position: relative;
+    display: none;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+}
+
+.relsau-calendario input {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    border: 0;
+    padding: 0;
+    pointer-events: none;
+}
+
+#relsau_periodo_titulo {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+}
+
+.relsau-view-switch {
+    display: inline-flex;
+    background: #eef0f2;
+    border-radius: 6px;
+    padding: 2px;
+}
+
+.relsau-view-btn {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: #5c6670;
+}
+
+.relsau-view-btn.active {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.12);
+    font-weight: 600;
+    color: #222;
+}
+
+.relsau-dados-area {
+    padding: 14px 16px;
+}
+
+.relsau-mensagem-vazia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    font-size: 16px;
+    color: #939ba2;
+    text-align: center;
+}
+
+/* Tela cheia: a área de dados ocupa até o fim da tela (altura calculada em relsauAjustarAltura);
+   topo e filtros ficam parados e só a área de dados rola */
+.relsau-fixo .relsau-dados-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.relsau-fixo .relsau-mensagem-vazia {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.relsau-fixo .wrapper {
+    padding-bottom: 4px;
+    vertical-align: top;
+}
+
+@media (max-width: 767.98px) {
+    .relsau-toolbar-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .relsau-toolbar {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .relsau-toolbar-nav i {
+        font-size: 18px;
+    }
+
+    #relsau_periodo_titulo {
+        font-size: 16px;
+    }
+}
