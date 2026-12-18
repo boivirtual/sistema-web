@@ -726,6 +726,25 @@
     .relsem-outros-item td { border-top: 1px dashed #efede6; }
     .relsem-outros-nome { padding-left: 24px !important; color: #444441; }
     #relfaz_imprimir { display: none; }
+
+    /* Barra de filtros em 3 partes: Fazenda/período à esquerda, Diário/Semanal/Mensal no centro,
+       Voltar (e PDF no Semanal) todo à direita; no celular cada parte vai para uma linha, centralizada */
+    @media (min-width: 768px) {
+        .relfaz-toolbar {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+        }
+
+        .relfaz-view-switch {
+            justify-self: center;
+        }
+    }
+
+    .relfaz-acoes {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+    }
     @media print {
         .relsem-card, .relsem-kpi, .relsem-dia { break-inside: avoid; }
         #relfaz_imprimir, .relfaz-view-switch, #relfaz_hoje, #relfaz_anterior, #relfaz_proximo { display: none !important; }
@@ -902,8 +921,11 @@
                                     <button type="button" class="relfaz-view-btn" data-periodo="S">Semanal</button>
                                     <button type="button" class="relfaz-view-btn" data-periodo="M">Mensal</button>
                                 </div>
-                                <!-- Semanal: gera o PDF só com o resumo (js/rel_fazenda.js: relsemGerarPdf) -->
-                                <button type="button" class="btn btn-default btn-sm" id="relfaz_imprimir"><i class="fas fa-file-pdf"></i> Gerar PDF</button>
+                                <!-- Voltar todo à direita; PDF logo depois dele, só no Semanal (js/rel_fazenda.js: relsemGerarPdf) -->
+                                <div class="relfaz-acoes">
+                                    <button type="button" class="btn btn-info" onclick="window.location.href='form_relatorios_produtivos.php'">Voltar</button>
+                                    <button type="button" class="btn btn-default" id="relfaz_imprimir">PDF</button>
+                                </div>
                             </div>
 
                             <div class="relfaz-dados-area" id="relfaz_dados">
