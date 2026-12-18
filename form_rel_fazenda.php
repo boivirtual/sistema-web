@@ -155,12 +155,14 @@
         font-size: 15px;
         font-weight: 600;
         color: #333;
+        white-space: nowrap;
     }
 
     #relfaz_dias_registro {
         font-size: 13px;
         color: #A0A7AE;
         margin-left: 6px;
+        white-space: nowrap;
     }
 
     .relfaz-view-switch {
@@ -732,7 +734,8 @@
     @media (min-width: 768px) {
         .relfaz-toolbar {
             display: grid;
-            grid-template-columns: 1fr auto 1fr;
+            grid-template-columns: max-content 1fr max-content;   /* esquerda e direita do tamanho do conteúdo (não quebram);
+                                                           Diário/Semanal/Mensal centralizado no espaço que sobra */
         }
 
         .relfaz-view-switch {
