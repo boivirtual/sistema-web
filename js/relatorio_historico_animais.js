@@ -2626,3 +2626,69 @@ function verifica_virgula(vlr){
 }
 
 
+
+/* Histórico de Animais (form_lista_historico_animais_geral_rel.php): só as linhas da tabela rolam.
+   Dá à área da tabela (#hist_rolagem) o espaço que sobra até o fim da tela; o cabeçalho da tabela fica
+   parado (css/historico_animais_rolagem.css). Mesma ideia de relsolAjustarAltura (js/rel_solicitacoes.js).
+   Sem espaço suficiente (celular deitado), a página volta a rolar inteira. */
+function histAjustarRolagem() {
+    var area = document.getElementById('hist_rolagem');
+    if (!area) {
+        return;
+    }
+
+    var principal = document.getElementById('main-content');
+    var raiz = document.documentElement;
+
+    // começa sem altura fixa para medir a página como ela é
+    area.classList.remove('hist-rolagem-ativa');
+    area.style.height = '';
+    if (principal) {
+        principal.scrollTop = 0;
+    }
+    window.scrollTo(0, 0);
+
+    var fimTela = window.innerHeight;
+    if (principal) {
+        fimTela = Math.min(principal.getBoundingClientRect().bottom, fimTela);
+    }
+    var altura = Math.floor(fimTela - area.getBoundingClientRect().top - 6);
+
+    if (altura < 220) {
+        return;
+    }
+
+    area.classList.add('hist-rolagem-ativa');
+    area.style.height = altura + 'px';
+
+    // O que vem depois da tabela (botão Voltar de baixo, espaços): desconta o que ainda passar do fim da tela
+    var sobra = 0;
+    if (principal) {
+        sobra = Math.max(sobra, principal.scrollHeight - principal.clientHeight);
+    }
+    sobra = Math.max(sobra, raiz.scrollHeight - raiz.clientHeight);
+
+    if (sobra > 0) {
+        if (altura - sobra >= 220) {
+            area.style.height = (altura - sobra) + 'px';
+        }
+        else {
+            area.classList.remove('hist-rolagem-ativa');
+            area.style.height = '';
+        }
+    }
+}
+
+$(document).ready(function() {
+    if (!document.getElementById('hist_rolagem')) {
+        return;
+    }
+    histAjustarRolagem();
+    $(window).on('load resize orientationchange', function() {
+        setTimeout(histAjustarRolagem, 0);
+    });
+    // abrir/fechar o menu lateral (3 barrinhas) muda a largura e a quebra das linhas do topo
+    $(document).on('click', '.toggle-nav', function() {
+        setTimeout(histAjustarRolagem, 300);
+    });
+});
