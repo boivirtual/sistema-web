@@ -52,11 +52,6 @@ $(document).ready(function() {
         relhorAtualizar();
     });
 
-    $(document).on('click', '#relhor_hoje', function() {
-        relhorDataBase = relhorHoje();
-        relhorAtualizar();
-    });
-
     $(document).on('click', '#relhor_anterior', function() {
         relhorNavegar(-1);
     });

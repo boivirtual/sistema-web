@@ -52,11 +52,6 @@ $(document).ready(function() {
         relsauAtualizar();
     });
 
-    $(document).on('click', '#relsau_hoje', function() {
-        relsauDataBase = relsauHoje();
-        relsauAtualizar();
-    });
-
     $(document).on('click', '#relsau_anterior', function() {
         relsauNavegar(-1);
     });

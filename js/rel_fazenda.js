@@ -49,12 +49,6 @@ $(document).ready(function() {
         }
     });
 
-    $(document).on('click', '#relfaz_hoje', function() {
-        relfazDataAutomatica = false;
-        relfazDataBase = relfazHoje();
-        relfazAtualizar();
-    });
-
     $(document).on('click', '#relfaz_anterior', function() {
         relfazNavegar(-1);
     });

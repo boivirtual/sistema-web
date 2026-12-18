@@ -125,7 +125,6 @@
                                     ?>
                                     </div>
                                 </div>
-                                <button type="button" class="btn btn-default btn-sm" id="relhor_hoje">Hoje</button>
                                 <i class="fas fa-chevron-left" id="relhor_anterior" data-toggle="tooltip" data-placement="bottom" title="Período anterior"></i>
                                 <i class="fas fa-chevron-right" id="relhor_proximo" data-toggle="tooltip" data-placement="bottom" title="Próximo período"></i>
                                 <span id="relhor_periodo_titulo"></span>

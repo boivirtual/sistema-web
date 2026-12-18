@@ -52,11 +52,6 @@ $(document).ready(function() {
         relsolAtualizar();
     });
 
-    $(document).on('click', '#relsol_hoje', function() {
-        relsolDataBase = relsolHoje();
-        relsolAtualizar();
-    });
-
     $(document).on('click', '#relsol_anterior', function() {
         relsolNavegar(-1);
     });

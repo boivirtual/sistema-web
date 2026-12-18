@@ -752,7 +752,7 @@
     }
     @media print {
         .relsem-card, .relsem-kpi, .relsem-dia { break-inside: avoid; }
-        #relfaz_imprimir, .relfaz-view-switch, #relfaz_hoje, #relfaz_anterior, #relfaz_proximo { display: none !important; }
+        #relfaz_imprimir, .relfaz-view-switch, #relfaz_anterior, #relfaz_proximo { display: none !important; }
     }
 
     .relfaz-mensagem-vazia {
@@ -911,7 +911,6 @@
                                         ?>
                                         </div>
                                     </div>
-                                    <button type="button" class="btn btn-default btn-sm" id="relfaz_hoje">Hoje</button>
                                     <i class="fas fa-chevron-left" id="relfaz_anterior" data-toggle="tooltip" data-placement="bottom" title="Período anterior"></i>
                                     <i class="fas fa-chevron-right" id="relfaz_proximo" data-toggle="tooltip" data-placement="bottom" title="Próximo período"></i>
                                     <span id="relfaz_periodo_titulo"></span>
