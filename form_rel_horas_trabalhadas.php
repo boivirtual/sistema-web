@@ -133,11 +133,16 @@
                                     <input type="date" id="relhor_data_dia">
                                 </span>
                             </div>
-                            <!-- Padrão desta tela: Mensal (mês atual) -->
-                            <div class="relhor-view-switch">
-                                <button type="button" class="relhor-view-btn" data-periodo="D">Diário</button>
-                                <button type="button" class="relhor-view-btn" data-periodo="S">Semanal</button>
-                                <button type="button" class="relhor-view-btn active" data-periodo="M">Mensal</button>
+                            <!-- Padrão desta tela: Mensal (mês atual). Logo depois, o botão Resumo Mensal (marcar/desmarcar) -->
+                            <div class="relhor-periodo-grupo">
+                                <div class="relhor-view-switch">
+                                    <button type="button" class="relhor-view-btn" data-periodo="D">Diário</button>
+                                    <button type="button" class="relhor-view-btn" data-periodo="S">Semanal</button>
+                                    <button type="button" class="relhor-view-btn active" data-periodo="M">Mensal</button>
+                                </div>
+                                <button type="button" class="relhor-resumo-btn" id="relhor_resumo_mensal" aria-pressed="false">
+                                    <i class="far fa-square"></i> Resumo Mensal
+                                </button>
                             </div>
                             <!-- Voltar e Excel: todo à direita, na linha dos filtros -->
                             <div class="relhor-acoes">
