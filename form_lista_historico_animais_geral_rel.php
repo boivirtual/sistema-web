@@ -3939,23 +3939,25 @@ $_SESSION['categoria_historico_animais']=$categoria_filtro;
         <td style="text-align: right;">'.$total_peso_ultimo_edi.'</td>
     </tr>';
 
-    echo '<tr>
-        <th style="vertical-align: middle;text-align:center;">Id Animal</th>
-        <th style="vertical-align: middle;text-align:center;">Fazenda</th>
-        <th style="vertical-align: middle;text-align:center;">Sexo</th>
-        <th style="vertical-align: middle;text-align:center;">Nascimento</th>
-        <th style="vertical-align: middle;text-align:center;">Idade (meses)</th>
-        <th style="vertical-align: middle;text-align:center;">Categoria</th>
-        <th style="vertical-align: middle;text-align:center;">Raça</th>
-        <th style="vertical-align: middle;text-align:center;">Pelagem</th>
-        <th style="vertical-align: middle;text-align:center;">Mãe Id</th>
-        <th style="vertical-align: middle;text-align:center;">Pai Id</th>
-        <th style="vertical-align: middle;text-align:center;">Observação</th>
-        <th style="vertical-align: middle;text-align:center;">Peso Nasc Kg</th>
-        <th style="vertical-align: middle;text-align:center;">Peso Desmama Kg</th>
-        <th style="vertical-align: middle;text-align:center;">Peso Atual Kg</th>
-        <th style="vertical-align: middle;text-align:center;">Última Pesagem</th>
-        <th style="vertical-align: middle;text-align:center;">Descarte</th>
+    // Títulos das colunas: clicar ordena a tabela (histOrdenar em js/relatorio_historico_animais.js).
+    // data-tipo: texto (com números em ordem natural: B-2 antes de B-10), numero (1.234,56) ou data (dd/mm/aaaa)
+    echo '<tr class="hist-titulos">
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Id Animal</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Fazenda</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Sexo</th>
+        <th class="hist-ordenar" data-tipo="data" style="vertical-align: middle;text-align:center;">Nascimento</th>
+        <th class="hist-ordenar" data-tipo="numero" style="vertical-align: middle;text-align:center;">Idade (meses)</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Categoria</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Raça</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Pelagem</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Mãe Id</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Pai Id</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Observação</th>
+        <th class="hist-ordenar" data-tipo="numero" style="vertical-align: middle;text-align:center;">Peso Nasc Kg</th>
+        <th class="hist-ordenar" data-tipo="numero" style="vertical-align: middle;text-align:center;">Peso Desmama Kg</th>
+        <th class="hist-ordenar" data-tipo="numero" style="vertical-align: middle;text-align:center;">Peso Atual Kg</th>
+        <th class="hist-ordenar" data-tipo="data" style="vertical-align: middle;text-align:center;">Última Pesagem</th>
+        <th class="hist-ordenar" data-tipo="texto" style="vertical-align: middle;text-align:center;">Descarte</th>
     </tr>';
 
     echo '</thead>';
