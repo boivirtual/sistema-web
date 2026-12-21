@@ -228,7 +228,6 @@ var RELHOR_COLUNAS_DIA = [
 // Resumo Mensal (botão marcado): uma linha por funcionário com os totais do mês.
 // Dias Esperados, Hora Extra e Obs do Mês ficam em branco por enquanto.
 var RELHOR_COLUNAS_RESUMO = [
-    { campo: 'ano',            titulo: 'Ano',                    tipo: 'numero', classe: 'relhor-col-ano' },
     { campo: 'funcionario',    titulo: 'Nome do Funcionário',    tipo: 'texto' },
     { campo: 'total_horas',    titulo: 'Total de Horas',         tipo: 'numero', classe: 'relhor-col-num' },
     { campo: 'total_dias',     titulo: 'Total de Dias',          tipo: 'numero', classe: 'relhor-col-num' },
@@ -244,7 +243,7 @@ var relhorLista = [];       // linhas da tabela na tela: as presenças ou o resu
 
 // ordem de cada tabela (a escolhida numa continua valendo ao voltar para ela)
 var relhorOrdemDia = { coluna: 0, sobe: false };      // padrão: Data, da mais recente para a mais antiga
-var relhorOrdemResumo = { coluna: 1, sobe: true };    // padrão: Nome do Funcionário, A → Z
+var relhorOrdemResumo = { coluna: 0, sobe: true };    // padrão: Nome do Funcionário, A → Z
 var relhorOrdem = relhorOrdemDia;
 var relhorBusca = '';
 
@@ -310,7 +309,6 @@ function relhorMontarTabela(lista) {
 // Agrupa as presenças do mês por funcionário (Resumo Mensal).
 // Total de Dias: dias com presença Integral ou Meio Período (Falta e Folga Combinada não contam).
 function relhorResumir(dados) {
-    var ano = relhorIntervalo().inicio.getFullYear();
     var porFuncionario = {};
     var resumo = [];
 
@@ -320,7 +318,6 @@ function relhorResumir(dados) {
 
         if (!item) {
             item = porFuncionario[chave] = {
-                ano: ano,
                 funcionario: r.funcionario,
                 total_horas: 0,
                 total_dias: 0,
