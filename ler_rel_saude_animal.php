@@ -77,7 +77,7 @@
                 continue;
             }
 
-            // Sintomas: lista escolhida no app; "Outro" vira "Outro (o que foi digitado)"
+            // Sintomas: lista escolhida no app; "Outro" vira só o que foi digitado (sem a palavra "Outro")
             $sintomas = array();
             if (isset($r['sintomas']) && is_array($r['sintomas'])) {
                 foreach ($r['sintomas'] as $s) {
@@ -87,7 +87,7 @@
                     $s = trim((string) $s);
                     $outro = campo_texto($r, 'sintoma_outro');
                     if ($s === 'Outro' && $outro !== '') {
-                        $s = 'Outro (' . $outro . ')';
+                        $s = $outro;
                     }
                     $sintomas[] = $s;
                 }
