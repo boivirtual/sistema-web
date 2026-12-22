@@ -383,3 +383,9 @@
     margin-bottom: 4px;
     padding-bottom: 8px;
 }
+
+/* Coluna Fazenda (com mais de uma fazenda marcada) e Categoria: numa linha só */
+.relsau-tabela .relsau-col-fazenda,
+.relsau-tabela .relsau-col-categoria {
+    white-space: nowrap;
+}

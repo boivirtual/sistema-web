@@ -459,3 +459,8 @@
     margin-bottom: 4px;
     padding-bottom: 8px;
 }
+
+/* Coluna Fazenda (com mais de uma fazenda marcada): nome numa linha só */
+.relsol-tabela .relsol-col-fazenda {
+    white-space: nowrap;
+}

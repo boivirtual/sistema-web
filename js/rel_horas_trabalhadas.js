@@ -243,7 +243,7 @@ var RELHOR_COLUNAS_RESUMO = [
     { campo: 'obs_mes',        titulo: 'Obs do Mês',             tipo: 'texto',  classe: 'relhor-col-obs' }
 ];
 
-var RELHOR_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto' };
+var RELHOR_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto', classe: 'relhor-col-fazenda' };
 var RELHOR_COLUNAS = RELHOR_COLUNAS_DIA;   // colunas da tabela que está na tela (dia a dia ou resumo)
 
 var relhorDados = [];       // presenças do período como vieram do servidor (data mais recente primeiro)

@@ -390,7 +390,7 @@ var RELSOL_COLUNAS_BASE = [
 var RELSOL_URGENCIA_ORDEM = { 'Até amanhã': 1, 'Semana que vem': 2, 'Manutenção de estoque': 3 };
 
 // Colunas da tabela na tela: as de cima e, com mais de uma fazenda marcada, a coluna Fazenda depois da Data
-var RELSOL_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto' };
+var RELSOL_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto', classe: 'relsol-col-fazenda' };
 var RELSOL_COLUNAS = RELSOL_COLUNAS_BASE;
 
 var relsolOrdem = { coluna: 0, sobe: false };   // padrão: Data, da mais recente para a mais antiga
@@ -523,7 +523,7 @@ function relsolDesenharLinhas() {
 
         linhas += '<tr>' +
             '<td class="relsol-col-data">' + relsolDataBR(s.data) + '</td>' +
-            (RELSOL_COLUNAS.length > RELSOL_COLUNAS_BASE.length ? '<td>' + relsolEscapar(s.fazenda_nome) + '</td>' : '') +
+            (RELSOL_COLUNAS.length > RELSOL_COLUNAS_BASE.length ? '<td class="relsol-col-fazenda">' + relsolEscapar(s.fazenda_nome) + '</td>' : '') +
             '<td class="relsol-col-descricao">' + (s.descricao ? relsolEscapar(s.descricao) : '<span class="relsol-sem-texto">Sem descrição</span>') + '</td>' +
             '<td>' + relsolEscapar(s.quantidade) + '</td>' +
             '<td class="relsol-col-urgencia">' +

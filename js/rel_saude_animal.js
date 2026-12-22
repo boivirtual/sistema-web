@@ -220,7 +220,7 @@ function relsauEscapar(texto) {
 // (texto com números em ordem natural: "Bezerros 0–7m" antes de "Novilhas 13–24m", brinco 2 antes de 10)
 var RELSAU_COLUNAS_BASE = [
     { campo: 'data',      titulo: 'Data',         tipo: 'data',   classe: 'relsau-col-data' },
-    { campo: 'categoria', titulo: 'Categoria',    tipo: 'texto' },
+    { campo: 'categoria', titulo: 'Categoria',    tipo: 'texto',  classe: 'relsau-col-categoria' },
     { campo: 'qtde',      titulo: 'Qtde Animais', tipo: 'numero', classe: 'relsau-col-num' },
     { campo: 'brinco',    titulo: 'Id do Brinco', tipo: 'texto' },
     { campo: 'tipo',      titulo: 'Tipo',         tipo: 'texto' },
@@ -231,7 +231,7 @@ var RELSAU_COLUNAS_BASE = [
 ];
 
 // Colunas da tabela na tela: as de cima e, com mais de uma fazenda marcada, a coluna Fazenda depois da Data
-var RELSAU_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto' };
+var RELSAU_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto', classe: 'relsau-col-fazenda' };
 var RELSAU_COLUNAS = RELSAU_COLUNAS_BASE;
 
 var relsauLista = [];       // remédios do período (na ordem do servidor: data mais recente primeiro)
