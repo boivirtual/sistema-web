@@ -216,18 +216,18 @@ function relsauEscapar(texto) {
     return $('<div>').text(texto == null ? '' : texto).html();
 }
 
-// Colunas da tabela, na ordem da tela. tipo da ordenação: data (AAAA-MM-DD), numero ou texto
+// Colunas da tabela, na ordem da tela (a coluna Fazenda entra depois da Data quando houver mais de uma). tipo da ordenação: data (AAAA-MM-DD), numero ou texto
 // (texto com números em ordem natural: "Bezerros 0–7m" antes de "Novilhas 13–24m", brinco 2 antes de 10)
 var RELSAU_COLUNAS_BASE = [
-    { campo: 'data',      titulo: 'Data',         tipo: 'data',   classe: 'relsau-col-data' },
-    { campo: 'categoria', titulo: 'Categoria',    tipo: 'texto',  classe: 'relsau-col-categoria' },
-    { campo: 'qtde',      titulo: 'Qtde Animais', tipo: 'numero', classe: 'relsau-col-num' },
-    { campo: 'brinco',    titulo: 'Id do Brinco', tipo: 'texto' },
-    { campo: 'tipo',      titulo: 'Tipo',         tipo: 'texto' },
+    { campo: 'data',      titulo: 'Data',            tipo: 'data',   classe: 'relsau-col-data' },
+    { campo: 'tipo',      titulo: 'Tipo',            tipo: 'texto' },
     { campo: 'produto',   titulo: 'Nome do Produto', tipo: 'texto' },
-    { campo: 'sintoma',   titulo: 'Sintoma',      tipo: 'texto' },
-    { campo: 'dose',      titulo: 'Dose Aplicada', tipo: 'numero', classe: 'relsau-col-num' },
-    { campo: 'unidade',   titulo: 'Unidade',      tipo: 'texto' }
+    { campo: 'dose',      titulo: 'Dose Aplicada',   tipo: 'numero', classe: 'relsau-col-num' },
+    { campo: 'unidade',   titulo: 'Unidade',         tipo: 'texto' },
+    { campo: 'categoria', titulo: 'Categoria',       tipo: 'texto',  classe: 'relsau-col-categoria' },
+    { campo: 'qtde',      titulo: 'Qtde Animais',    tipo: 'numero', classe: 'relsau-col-num' },
+    { campo: 'brinco',    titulo: 'Id do Brinco',    tipo: 'texto' },
+    { campo: 'sintoma',   titulo: 'Sintoma',         tipo: 'texto' }
 ];
 
 // Colunas da tabela na tela: as de cima e, com mais de uma fazenda marcada, a coluna Fazenda depois da Data
