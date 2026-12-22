@@ -104,8 +104,13 @@
                                         <i class="fas fa-chevron-down"></i>
                                     </button>
                                     <div class="relhor-fazenda-lista">
+                                        <!-- Várias fazendas: "Todas as fazendas" marca/desmarca todas de uma vez -->
+                                        <label class="relhor-fazenda-item relhor-fazenda-todas">
+                                            <input type="checkbox" id="relhor_fazenda_todas" autocomplete="off">
+                                            Todas as fazendas
+                                        </label>
                                     <?php
-                                        // Mesmo layout e mesma paleta de cores da Agenda / Relatórios da Fazenda (seleção única: radio)
+                                        // Mesmo layout e mesma paleta de cores da Agenda / Relatórios da Fazenda (várias fazendas: checkbox)
                                         $paleta_cores_fazenda = array('#378ADD', '#1D9E75', '#D85A30', '#993556', '#BA7517', '#7F77DD', '#639922', '#4A90A4');
                                         $indice_cor_fazenda = 0;
 
@@ -115,7 +120,7 @@
                                                 $indice_cor_fazenda++;
                                     ?>
                                                 <label class="relhor-fazenda-item">
-                                                    <input type="radio" name="relhor_fazenda" class="relhor-fazenda-radio" autocomplete="off" value="<?php echo (int) $reg_local->tbl_pessoa_id; ?>">
+                                                    <input type="checkbox" class="relhor-fazenda-check" autocomplete="off" value="<?php echo (int) $reg_local->tbl_pessoa_id; ?>">
                                                     <span class="relhor-fazenda-dot" style="background: <?php echo $cor_fazenda; ?>;"></span>
                                                     <?php echo htmlspecialchars($reg_local->tbl_pessoa_nome); ?>
                                                 </label>

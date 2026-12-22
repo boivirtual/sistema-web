@@ -15,6 +15,12 @@ $(document).ready(function() {
 
     relsauAtualizarTitulo();
 
+    // fazendas já marcadas ao abrir (nesta tela: nenhuma)
+    relsauAtualizarBotaoFazenda();
+    if (relsauFazendas().length) {
+        relsauCarregarDados();
+    }
+
     // A área de dados ocupa o espaço que sobra até o fim da tela (inclusive girar o celular e abrir o menu)
     relsauAjustarAltura();
     $(window).on('load resize orientationchange', function() {
@@ -41,14 +47,15 @@ $(document).ready(function() {
         }
     });
 
-    $(document).on('change', '.relsau-fazenda-radio', function() {
-        var $item = $(this).closest('.relsau-fazenda-item');
-        var $botao = $('#relsau_fazenda_botao');
+    // Fazendas (várias): a lista fica aberta para marcar mais de uma; cada troca refaz a consulta
+    $(document).on('change', '.relsau-fazenda-check', function() {
+        relsauAtualizarBotaoFazenda();
+        relsauAtualizar();
+    });
 
-        $botao.find('.relsau-fazenda-nome').text($.trim($item.text()));
-        $botao.find('.relsau-fazenda-dot').css('background', $item.find('.relsau-fazenda-dot').css('background-color')).show();
-        $('#relsau_fazenda_seletor').removeClass('relsau-fazenda-aberta');
-
+    $(document).on('change', '#relsau_fazenda_todas', function() {
+        $('.relsau-fazenda-check').prop('checked', this.checked);
+        relsauAtualizarBotaoFazenda();
         relsauAtualizar();
     });
 
@@ -211,7 +218,7 @@ function relsauEscapar(texto) {
 
 // Colunas da tabela, na ordem da tela. tipo da ordenação: data (AAAA-MM-DD), numero ou texto
 // (texto com números em ordem natural: "Bezerros 0–7m" antes de "Novilhas 13–24m", brinco 2 antes de 10)
-var RELSAU_COLUNAS = [
+var RELSAU_COLUNAS_BASE = [
     { campo: 'data',      titulo: 'Data',         tipo: 'data',   classe: 'relsau-col-data' },
     { campo: 'categoria', titulo: 'Categoria',    tipo: 'texto' },
     { campo: 'qtde',      titulo: 'Qtde Animais', tipo: 'numero', classe: 'relsau-col-num' },
@@ -222,6 +229,10 @@ var RELSAU_COLUNAS = [
     { campo: 'dose',      titulo: 'Dose Aplicada', tipo: 'numero', classe: 'relsau-col-num' },
     { campo: 'unidade',   titulo: 'Unidade',      tipo: 'texto' }
 ];
+
+// Colunas da tabela na tela: as de cima e, com mais de uma fazenda marcada, a coluna Fazenda depois da Data
+var RELSAU_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto' };
+var RELSAU_COLUNAS = RELSAU_COLUNAS_BASE;
 
 var relsauLista = [];       // remédios do período (na ordem do servidor: data mais recente primeiro)
 var relsauOrdem = { coluna: 0, sobe: false };   // padrão: Data, da mais recente para a mais antiga
@@ -234,7 +245,7 @@ var relsauComparaTexto = (window.Intl && Intl.Collator)
 // Área de dados: a cada troca de filtro consulta os remédios do resumo diário no período
 function relsauCarregarDados() {
     relsauVisiveis = [];
-    var fazenda = $('.relsau-fazenda-radio:checked').val();
+    var fazendas = relsauFazendas();
 
     if (relsauRequisicao) {
         relsauRequisicao.abort();
@@ -243,7 +254,7 @@ function relsauCarregarDados() {
 
     $('.tooltip').remove();
 
-    if (!fazenda) {
+    if (!fazendas.length) {
         $('#relsau_dados').html('<div class="relsau-mensagem-vazia">Selecione uma Fazenda</div>');
         return;
     }
@@ -253,7 +264,7 @@ function relsauCarregarDados() {
     var intervalo = relsauIntervalo();
 
     relsauRequisicao = $.post('ler_rel_saude_animal.php', {
-        fazenda: fazenda,
+        fazendas: fazendas.join(','),
         inicio: relsauDataISO(intervalo.inicio),
         fim: relsauDataISO(intervalo.fim)
     }, function(retorno) {
@@ -282,7 +293,16 @@ function relsauDataBR(iso) {
 
 // Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relsauDesenharLinhas
 function relsauMontarTabela(lista) {
-    relsauLista = lista;
+    relsauLista = relsauCompletarFazenda(lista);
+
+    // coluna Fazenda só com mais de uma fazenda marcada; se as colunas mudarem, a ordem volta para a Data
+    var colunas = relsauVariasFazendas()
+        ? [RELSAU_COLUNAS_BASE[0], RELSAU_COLUNA_FAZENDA].concat(RELSAU_COLUNAS_BASE.slice(1))
+        : RELSAU_COLUNAS_BASE;
+    if (colunas.length != RELSAU_COLUNAS.length) {
+        relsauOrdem = { coluna: 0, sobe: false };
+    }
+    RELSAU_COLUNAS = colunas;
     relsauVisiveis = [];
 
     if (!lista.length) {
@@ -431,7 +451,7 @@ $(document).on('input', '#relsau_busca', function() {
 var relsauVisiveis = [];   // remédios na ordem mostrada (preenchido em relsauDesenharLinhas)
 
 function relsauExcel() {
-    if (!$('.relsau-fazenda-radio:checked').val() || !relsauVisiveis.length) {
+    if (!relsauFazendas().length || !relsauVisiveis.length) {
         alert('Não há registros na tela para gerar o Excel.');
         return;
     }
@@ -442,7 +462,7 @@ function relsauExcel() {
         })];
     });
 
-    var filtro = 'Fazenda: ' + $.trim($('#relsau_fazenda_botao .relsau-fazenda-nome').text()) +
+    var filtro = 'Fazenda: ' + $.map(relsauFazendas(), relsauNomeFazenda).join(', ') +
                  ' -> Período: ' + $('#relsau_periodo_titulo').text() +
                  ($.trim(relsauBusca) ? ' -> Busca: ' + $.trim(relsauBusca) : '');
 
@@ -462,4 +482,60 @@ function relTabelaTelaExcel(dados) {
     var $form = $('<form method="post" action="rel_tabela_tela_excel.php" style="display: none;"></form>');
     $('<input type="hidden" name="dados">').val(JSON.stringify(dados)).appendTo($form);
     $form.appendTo('body').trigger('submit').remove();
+}
+
+// Fazendas marcadas (tbl_pessoa_id)
+function relsauFazendas() {
+    return $('.relsau-fazenda-check:checked').map(function() { return this.value; }).get();
+}
+
+// Nome da fazenda pelo código (texto da lista de fazendas)
+function relsauNomeFazenda(id) {
+    var $item = $('.relsau-fazenda-check').filter(function() { return +this.value === +id; }).closest('.relsau-fazenda-item');
+    return $.trim($item.text());
+}
+
+// Mais de uma fazenda marcada: a tabela ganha a coluna Fazenda
+function relsauVariasFazendas() {
+    return relsauFazendas().length > 1;
+}
+
+// Põe o nome da fazenda em cada linha (coluna Fazenda, busca e Excel)
+function relsauCompletarFazenda(lista) {
+    var nomes = {};
+    $.each(lista, function(i, r) {
+        if (!(r.fazenda in nomes)) {
+            nomes[r.fazenda] = relsauNomeFazenda(r.fazenda);
+        }
+        r.fazenda_nome = nomes[r.fazenda];
+    });
+    return lista;
+}
+
+// Texto do botão: nenhuma, uma (com a bolinha da cor), todas ou "N fazendas"; e o "Todas as fazendas" da lista
+function relsauAtualizarBotaoFazenda() {
+    var $marcadas = $('.relsau-fazenda-check:checked');
+    var total = $('.relsau-fazenda-check').length;
+    var $botao = $('#relsau_fazenda_botao');
+    var $dot = $botao.find('.relsau-fazenda-dot');
+
+    $('#relsau_fazenda_todas').prop('checked', total > 0 && $marcadas.length == total);
+
+    if ($marcadas.length == 1) {
+        var $item = $marcadas.closest('.relsau-fazenda-item');
+        $botao.find('.relsau-fazenda-nome').text($.trim($item.text()));
+        $dot.css('background', $item.find('.relsau-fazenda-dot').css('background-color')).show();
+        return;
+    }
+
+    $dot.hide();
+    if ($marcadas.length == 0) {
+        $botao.find('.relsau-fazenda-nome').text('Selecione a Fazenda');
+    }
+    else if ($marcadas.length == total) {
+        $botao.find('.relsau-fazenda-nome').text('Todas as fazendas');
+    }
+    else {
+        $botao.find('.relsau-fazenda-nome').text($marcadas.length + ' fazendas');
+    }
 }

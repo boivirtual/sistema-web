@@ -15,6 +15,12 @@ $(document).ready(function() {
 
     relsolAtualizarTitulo();
 
+    // fazendas já marcadas ao abrir (nesta tela: todas)
+    relsolAtualizarBotaoFazenda();
+    if (relsolFazendas().length) {
+        relsolCarregarDados();
+    }
+
     // A área de dados ocupa o espaço que sobra até o fim da tela (inclusive girar o celular e abrir o menu)
     relsolAjustarAltura();
     $(window).on('load resize orientationchange', function() {
@@ -41,14 +47,15 @@ $(document).ready(function() {
         }
     });
 
-    $(document).on('change', '.relsol-fazenda-radio', function() {
-        var $item = $(this).closest('.relsol-fazenda-item');
-        var $botao = $('#relsol_fazenda_botao');
+    // Fazendas (várias): a lista fica aberta para marcar mais de uma; cada troca refaz a consulta
+    $(document).on('change', '.relsol-fazenda-check', function() {
+        relsolAtualizarBotaoFazenda();
+        relsolAtualizar();
+    });
 
-        $botao.find('.relsol-fazenda-nome').text($.trim($item.text()));
-        $botao.find('.relsol-fazenda-dot').css('background', $item.find('.relsol-fazenda-dot').css('background-color')).show();
-        $('#relsol_fazenda_seletor').removeClass('relsol-fazenda-aberta');
-
+    $(document).on('change', '#relsol_fazenda_todas', function() {
+        $('.relsol-fazenda-check').prop('checked', this.checked);
+        relsolAtualizarBotaoFazenda();
         relsolAtualizar();
     });
 
@@ -231,7 +238,7 @@ function relsolEscapar(texto) {
 // Área de dados: a cada troca de filtro consulta os pedidos do resumo diário no período (ler_rel_solicitacoes.php)
 function relsolCarregarDados() {
     relsolVisiveis = [];
-    var fazenda = $('.relsol-fazenda-radio:checked').val();
+    var fazendas = relsolFazendas();
 
     if (relsolRequisicao) {
         relsolRequisicao.abort();
@@ -240,7 +247,7 @@ function relsolCarregarDados() {
 
     $('.tooltip').remove();
 
-    if (!fazenda) {
+    if (!fazendas.length) {
         $('#relsol_dados').html('<div class="relsol-mensagem-vazia">Selecione uma Fazenda</div>');
         return;
     }
@@ -250,7 +257,7 @@ function relsolCarregarDados() {
     var intervalo = relsolIntervalo();
 
     relsolRequisicao = $.post('ler_rel_solicitacoes.php', {
-        fazenda: fazenda,
+        fazendas: fazendas.join(','),
         inicio: relsolDataISO(intervalo.inicio),
         fim: relsolDataISO(intervalo.fim)
     }, function(retorno) {
@@ -325,7 +332,7 @@ function relsolGravarLinkTrello() {
     $botao.prop('disabled', true);
 
     $.post('gravar_link_trello.php', {
-        fazenda: $('.relsol-fazenda-radio:checked').val(),
+        fazenda: s.fazenda,   // fazenda da própria linha (podem estar várias marcadas)
         resumo_id: s.resumo_id,
         item: s.item,
         descricao: s.descricao,
@@ -371,7 +378,7 @@ function relsolCelulaTrello(s, idx) {
 
 // Colunas da tabela, na ordem da tela, para a busca, a ordenação e o Excel.
 // tipo da ordenação: data (AAAA-MM-DD), numero, urgencia (pela gravidade) ou texto (números em ordem natural)
-var RELSOL_COLUNAS = [
+var RELSOL_COLUNAS_BASE = [
     { campo: 'data',       titulo: 'Data',           tipo: 'data',     classe: 'relsol-col-data' },
     { campo: 'descricao',  titulo: 'Descrição',      tipo: 'texto',    classe: 'relsol-col-descricao' },
     { campo: 'quantidade', titulo: 'Quantidade',     tipo: 'texto' },
@@ -381,6 +388,10 @@ var RELSOL_COLUNAS = [
 
 // Ordem da urgência ao ordenar (da mais urgente para a menos); "Outro" e desconhecidas depois
 var RELSOL_URGENCIA_ORDEM = { 'Até amanhã': 1, 'Semana que vem': 2, 'Manutenção de estoque': 3 };
+
+// Colunas da tabela na tela: as de cima e, com mais de uma fazenda marcada, a coluna Fazenda depois da Data
+var RELSOL_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto' };
+var RELSOL_COLUNAS = RELSOL_COLUNAS_BASE;
 
 var relsolOrdem = { coluna: 0, sobe: false };   // padrão: Data, da mais recente para a mais antiga
 var relsolBusca = '';
@@ -407,7 +418,16 @@ function relsolTextoColuna(s, campo) {
 
 // Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relsolDesenharLinhas
 function relsolMontarTabela(lista) {
-    relsolLista = lista;
+    relsolLista = relsolCompletarFazenda(lista);
+
+    // coluna Fazenda só com mais de uma fazenda marcada; se as colunas mudarem, a ordem volta para a Data
+    var colunas = relsolVariasFazendas()
+        ? [RELSOL_COLUNAS_BASE[0], RELSOL_COLUNA_FAZENDA].concat(RELSOL_COLUNAS_BASE.slice(1))
+        : RELSOL_COLUNAS_BASE;
+    if (colunas.length != RELSOL_COLUNAS.length) {
+        relsolOrdem = { coluna: 0, sobe: false };
+    }
+    RELSOL_COLUNAS = colunas;
     relsolVisiveis = [];
 
     if (!lista.length) {
@@ -503,6 +523,7 @@ function relsolDesenharLinhas() {
 
         linhas += '<tr>' +
             '<td class="relsol-col-data">' + relsolDataBR(s.data) + '</td>' +
+            (RELSOL_COLUNAS.length > RELSOL_COLUNAS_BASE.length ? '<td>' + relsolEscapar(s.fazenda_nome) + '</td>' : '') +
             '<td class="relsol-col-descricao">' + (s.descricao ? relsolEscapar(s.descricao) : '<span class="relsol-sem-texto">Sem descrição</span>') + '</td>' +
             '<td>' + relsolEscapar(s.quantidade) + '</td>' +
             '<td class="relsol-col-urgencia">' +
@@ -559,7 +580,7 @@ $(document).on('input', '#relsol_busca', function() {
 
 // Excel: exporta a tabela como está na tela (busca e ordem aplicadas) por rel_tabela_tela_excel.php
 function relsolExcel() {
-    if (!$('.relsol-fazenda-radio:checked').val() || !relsolVisiveis.length) {
+    if (!relsolFazendas().length || !relsolVisiveis.length) {
         alert('Não há solicitações na tela para gerar o Excel.');
         return;
     }
@@ -569,7 +590,7 @@ function relsolExcel() {
         return [$.map(RELSOL_COLUNAS, function(c) { return [relsolTextoColuna(s, c.campo)]; })];
     });
 
-    var filtro = 'Fazenda: ' + $.trim($('#relsol_fazenda_botao .relsol-fazenda-nome').text()) +
+    var filtro = 'Fazenda: ' + $.map(relsolFazendas(), relsolNomeFazenda).join(', ') +
                  ' -> Período: ' + $('#relsol_periodo_titulo').text() +
                  ($.trim(relsolBusca) ? ' -> Busca: ' + $.trim(relsolBusca) : '');
 
@@ -591,4 +612,60 @@ function relTabelaTelaExcel(dados) {
     var $form = $('<form method="post" action="rel_tabela_tela_excel.php" style="display: none;"></form>');
     $('<input type="hidden" name="dados">').val(JSON.stringify(dados)).appendTo($form);
     $form.appendTo('body').trigger('submit').remove();
+}
+
+// Fazendas marcadas (tbl_pessoa_id)
+function relsolFazendas() {
+    return $('.relsol-fazenda-check:checked').map(function() { return this.value; }).get();
+}
+
+// Nome da fazenda pelo código (texto da lista de fazendas)
+function relsolNomeFazenda(id) {
+    var $item = $('.relsol-fazenda-check').filter(function() { return +this.value === +id; }).closest('.relsol-fazenda-item');
+    return $.trim($item.text());
+}
+
+// Mais de uma fazenda marcada: a tabela ganha a coluna Fazenda
+function relsolVariasFazendas() {
+    return relsolFazendas().length > 1;
+}
+
+// Põe o nome da fazenda em cada linha (coluna Fazenda, busca e Excel)
+function relsolCompletarFazenda(lista) {
+    var nomes = {};
+    $.each(lista, function(i, r) {
+        if (!(r.fazenda in nomes)) {
+            nomes[r.fazenda] = relsolNomeFazenda(r.fazenda);
+        }
+        r.fazenda_nome = nomes[r.fazenda];
+    });
+    return lista;
+}
+
+// Texto do botão: nenhuma, uma (com a bolinha da cor), todas ou "N fazendas"; e o "Todas as fazendas" da lista
+function relsolAtualizarBotaoFazenda() {
+    var $marcadas = $('.relsol-fazenda-check:checked');
+    var total = $('.relsol-fazenda-check').length;
+    var $botao = $('#relsol_fazenda_botao');
+    var $dot = $botao.find('.relsol-fazenda-dot');
+
+    $('#relsol_fazenda_todas').prop('checked', total > 0 && $marcadas.length == total);
+
+    if ($marcadas.length == 1) {
+        var $item = $marcadas.closest('.relsol-fazenda-item');
+        $botao.find('.relsol-fazenda-nome').text($.trim($item.text()));
+        $dot.css('background', $item.find('.relsol-fazenda-dot').css('background-color')).show();
+        return;
+    }
+
+    $dot.hide();
+    if ($marcadas.length == 0) {
+        $botao.find('.relsol-fazenda-nome').text('Selecione a Fazenda');
+    }
+    else if ($marcadas.length == total) {
+        $botao.find('.relsol-fazenda-nome').text('Todas as fazendas');
+    }
+    else {
+        $botao.find('.relsol-fazenda-nome').text($marcadas.length + ' fazendas');
+    }
 }

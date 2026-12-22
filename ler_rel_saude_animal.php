@@ -1,7 +1,8 @@
 <?php
     // Saúde Animal (form_rel_saude_animal.php): lê os remédios aplicados (tbl_resumo_diario_remedios) da
     // tbl_resumo_diario da fazenda no período, um item por linha.
-    // POST: fazenda (tbl_pessoa_id), inicio e fim (AAAA-MM-DD)
+    // POST: fazendas (tbl_pessoa_id, uma ou várias separadas por vírgula), inicio e fim (AAAA-MM-DD)
+    // Cada linha traz "fazenda" (tbl_pessoa_id) para a tela mostrar o nome quando houver mais de uma fazenda.
     // Retorno JSON: { ok, remedios: [ {data, categoria, qtde, brinco, tipo, produto, sintoma, dose, unidade} ] }
     @ session_start();
     include "conecta_mysql.inc";
@@ -17,46 +18,53 @@
         responder(array('ok' => false, 'erro' => 'Sessão expirada.'));
     }
 
-    $fazenda = isset($_POST['fazenda']) ? (int) $_POST['fazenda'] : 0;
+    // fazendas: uma ou várias, separadas por vírgula (tbl_pessoa_id)
+    $fazendas = array();
+    foreach (explode(',', isset($_POST['fazendas']) ? (string) $_POST['fazendas'] : '') as $value) {
+        $value = (int) trim($value);
+        if ($value > 0 && !in_array($value, $fazendas)) {
+            $fazendas[] = $value;
+        }
+    }
     $inicio  = isset($_POST['inicio']) ? (string) $_POST['inicio'] : '';
     $fim     = isset($_POST['fim']) ? (string) $_POST['fim'] : '';
 
     $data_valida = '/^\d{4}-\d{2}-\d{2}$/';
-    if ($fazenda <= 0 || !preg_match($data_valida, $inicio) || !preg_match($data_valida, $fim)) {
+    if (count($fazendas) == 0 || count($fazendas) > 200 || !preg_match($data_valida, $inicio) || !preg_match($data_valida, $fim)) {
         responder(array('ok' => false, 'erro' => 'Filtro inválido.'));
     }
 
-    // Só deixa consultar fazenda liberada para o usuário logado (mesma regra de ler_rel_fazenda.php)
+    // Só deixa consultar fazendas liberadas para o usuário logado (mesma regra de ler_rel_fazenda.php):
+    // se alguma das escolhidas não for liberada, a consulta toda é recusada
     $codigo_usuario = (int) $_SESSION['id_usuario'];
-    $liberada = false;
+    $liberadas = array();
 
     $query_usuario = mysqli_query($conector_acesso, "SELECT local_usuario FROM usuario
                                                      WHERE id_usuario = $codigo_usuario AND lixeira_usuario = 0");
     if ($query_usuario && ($reg_usuario = mysqli_fetch_assoc($query_usuario))) {
         foreach (explode(',', $reg_usuario['local_usuario']) as $value) {
-            if ((int) trim($value) === $fazenda) {
-                $liberada = true;
-                break;
-            }
+            $liberadas[] = (int) trim($value);
         }
     }
 
-    if (!$liberada) {
+    if (count(array_diff($fazendas, $liberadas)) > 0) {
         responder(array('ok' => false, 'erro' => 'Fazenda não liberada para o usuário.'));
     }
 
-    $st = mysqli_prepare($conector, "SELECT tbl_resumo_diario_data, tbl_resumo_diario_remedios
+    $marcadores = implode(',', array_fill(0, count($fazendas), '?'));
+
+    $st = mysqli_prepare($conector, "SELECT tbl_resumo_diario_fazenda, tbl_resumo_diario_data, tbl_resumo_diario_remedios
                                        FROM tbl_resumo_diario
-                                      WHERE tbl_resumo_diario_fazenda = ?
+                                      WHERE tbl_resumo_diario_fazenda IN ($marcadores)
                                         AND tbl_resumo_diario_data BETWEEN ? AND ?
                                         AND tbl_resumo_diario_lixeira = 0
-                                      ORDER BY tbl_resumo_diario_data DESC, tbl_resumo_diario_id DESC");
+                                      ORDER BY tbl_resumo_diario_data DESC, tbl_resumo_diario_fazenda, tbl_resumo_diario_id DESC");
     if (!$st) {
         responder(array('ok' => false, 'erro' => 'Falha ao consultar o resumo diário.'));
     }
-    mysqli_stmt_bind_param($st, 'iss', $fazenda, $inicio, $fim);
+    mysqli_stmt_bind_param($st, str_repeat('i', count($fazendas)) . 'ss', ...array_merge($fazendas, array($inicio, $fim)));
     mysqli_stmt_execute($st);
-    mysqli_stmt_bind_result($st, $data, $remedios_json);
+    mysqli_stmt_bind_result($st, $fazenda_linha, $data, $remedios_json);
 
     // Campo do remédio como texto (o app grava em JSON
     // [{categoria, qtde, brinco, tipo, produto, sintomas: [...], sintoma_outro, dose, unidade}, ...])
@@ -94,6 +102,7 @@
             }
 
             $remedios[] = array(
+                'fazenda'   => (int) $fazenda_linha,
                 'data'      => $data,
                 'categoria' => campo_texto($r, 'categoria'),
                 'qtde'      => campo_texto($r, 'qtde'),

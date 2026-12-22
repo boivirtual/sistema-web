@@ -15,6 +15,12 @@ $(document).ready(function() {
 
     relhorAtualizarTitulo();
 
+    // fazendas já marcadas ao abrir (nesta tela: nenhuma)
+    relhorAtualizarBotaoFazenda();
+    if (relhorFazendas().length) {
+        relhorCarregarDados();
+    }
+
     // A área de dados ocupa o espaço que sobra até o fim da tela (inclusive girar o celular e abrir o menu)
     relhorAjustarAltura();
     $(window).on('load resize orientationchange', function() {
@@ -41,14 +47,15 @@ $(document).ready(function() {
         }
     });
 
-    $(document).on('change', '.relhor-fazenda-radio', function() {
-        var $item = $(this).closest('.relhor-fazenda-item');
-        var $botao = $('#relhor_fazenda_botao');
+    // Fazendas (várias): a lista fica aberta para marcar mais de uma; cada troca refaz a consulta
+    $(document).on('change', '.relhor-fazenda-check', function() {
+        relhorAtualizarBotaoFazenda();
+        relhorAtualizar();
+    });
 
-        $botao.find('.relhor-fazenda-nome').text($.trim($item.text()));
-        $botao.find('.relhor-fazenda-dot').css('background', $item.find('.relhor-fazenda-dot').css('background-color')).show();
-        $('#relhor_fazenda_seletor').removeClass('relhor-fazenda-aberta');
-
+    $(document).on('change', '#relhor_fazenda_todas', function() {
+        $('.relhor-fazenda-check').prop('checked', this.checked);
+        relhorAtualizarBotaoFazenda();
         relhorAtualizar();
     });
 
@@ -236,14 +243,15 @@ var RELHOR_COLUNAS_RESUMO = [
     { campo: 'obs_mes',        titulo: 'Obs do Mês',             tipo: 'texto',  classe: 'relhor-col-obs' }
 ];
 
+var RELHOR_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto' };
 var RELHOR_COLUNAS = RELHOR_COLUNAS_DIA;   // colunas da tabela que está na tela (dia a dia ou resumo)
 
 var relhorDados = [];       // presenças do período como vieram do servidor (data mais recente primeiro)
 var relhorLista = [];       // linhas da tabela na tela: as presenças ou o resumo por funcionário
 
 // ordem de cada tabela (a escolhida numa continua valendo ao voltar para ela)
-var relhorOrdemDia = { coluna: 0, sobe: false };      // padrão: Data, da mais recente para a mais antiga
-var relhorOrdemResumo = { coluna: 0, sobe: true };    // padrão: Nome do Funcionário, A → Z
+var relhorOrdemDia = { coluna: 0, sobe: false, comFazenda: false };      // padrão: Data, da mais recente para a mais antiga
+var relhorOrdemResumo = { coluna: 0, sobe: true, comFazenda: false };    // padrão: Nome do Funcionário, A → Z
 var relhorOrdem = relhorOrdemDia;
 var relhorBusca = '';
 
@@ -254,7 +262,7 @@ var relhorComparaTexto = (window.Intl && Intl.Collator)
 // Área de dados: a cada troca de filtro consulta a presença da equipe no resumo diário do período
 function relhorCarregarDados() {
     relhorVisiveis = [];
-    var fazenda = $('.relhor-fazenda-radio:checked').val();
+    var fazendas = relhorFazendas();
 
     if (relhorRequisicao) {
         relhorRequisicao.abort();
@@ -263,7 +271,7 @@ function relhorCarregarDados() {
 
     $('.tooltip').remove();
 
-    if (!fazenda) {
+    if (!fazendas.length) {
         $('#relhor_dados').html('<div class="relhor-mensagem-vazia">Selecione uma Fazenda</div>');
         return;
     }
@@ -273,7 +281,7 @@ function relhorCarregarDados() {
     var intervalo = relhorIntervalo();
 
     relhorRequisicao = $.post('ler_rel_horas_trabalhadas.php', {
-        fazenda: fazenda,
+        fazendas: fazendas.join(','),
         inicio: relhorDataISO(intervalo.inicio),
         fim: relhorDataISO(intervalo.fim)
     }, function(retorno) {
@@ -302,7 +310,7 @@ function relhorDataBR(iso) {
 
 // Monta a estrutura (total, busca e cabeçalho); as linhas vêm de relhorDesenharLinhas
 function relhorMontarTabela(lista) {
-    relhorDados = lista;
+    relhorDados = relhorCompletarFazenda(lista);
     relhorMontarVisao();
 }
 
@@ -313,11 +321,12 @@ function relhorResumir(dados) {
     var resumo = [];
 
     $.each(dados, function(i, r) {
-        var chave = r.funcionario_id ? 'id' + r.funcionario_id : 'nome' + r.funcionario;
+        var chave = 'f' + r.fazenda + (r.funcionario_id ? 'id' + r.funcionario_id : 'nome' + r.funcionario);
         var item = porFuncionario[chave];
 
         if (!item) {
             item = porFuncionario[chave] = {
+                fazenda_nome: r.fazenda_nome,
                 funcionario: r.funcionario,
                 total_horas: 0,
                 total_dias: 0,
@@ -341,12 +350,27 @@ function relhorResumir(dados) {
 function relhorMontarVisao() {
     var resumo = relhorResumoMensal;
 
-    RELHOR_COLUNAS = resumo ? RELHOR_COLUNAS_RESUMO : RELHOR_COLUNAS_DIA;
-    relhorOrdem = resumo ? relhorOrdemResumo : relhorOrdemDia;
+    var colunas = resumo ? RELHOR_COLUNAS_RESUMO : RELHOR_COLUNAS_DIA;
+    var ordem = resumo ? relhorOrdemResumo : relhorOrdemDia;
+
+    // coluna Fazenda só com mais de uma fazenda marcada (no dia a dia depois da Data; no resumo, primeira coluna).
+    // Ao entrar ou sair a coluna, a ordem da tabela volta ao padrão dela.
+    var varias = relhorVariasFazendas();
+    if (varias) {
+        colunas = resumo ? [RELHOR_COLUNA_FAZENDA].concat(colunas) : [colunas[0], RELHOR_COLUNA_FAZENDA].concat(colunas.slice(1));
+    }
+    if (ordem.comFazenda !== varias) {
+        ordem.coluna = resumo ? (varias ? 1 : 0) : 0;
+        ordem.sobe = resumo;
+        ordem.comFazenda = varias;
+    }
+
+    RELHOR_COLUNAS = colunas;
+    relhorOrdem = ordem;
     relhorLista = resumo ? relhorResumir(relhorDados) : relhorDados;
     relhorVisiveis = [];
 
-    if (!$('.relhor-fazenda-radio:checked').val()) {
+    if (!relhorFazendas().length) {
         $('#relhor_dados').html('<div class="relhor-mensagem-vazia">Selecione uma Fazenda</div>');
         return;
     }
@@ -506,7 +530,7 @@ $(document).on('input', '#relhor_busca', function() {
 var relhorVisiveis = [];   // presenças na ordem mostrada (preenchido em relhorDesenharLinhas)
 
 function relhorExcel() {
-    if (!$('.relhor-fazenda-radio:checked').val() || !relhorVisiveis.length) {
+    if (!relhorFazendas().length || !relhorVisiveis.length) {
         alert('Não há registros na tela para gerar o Excel.');
         return;
     }
@@ -517,7 +541,7 @@ function relhorExcel() {
         })];
     });
 
-    var filtro = 'Fazenda: ' + $.trim($('#relhor_fazenda_botao .relhor-fazenda-nome').text()) +
+    var filtro = 'Fazenda: ' + $.map(relhorFazendas(), relhorNomeFazenda).join(', ') +
                  ' -> Período: ' + $('#relhor_periodo_titulo').text() +
                  ($.trim(relhorBusca) ? ' -> Busca: ' + $.trim(relhorBusca) : '');
 
@@ -563,3 +587,59 @@ $(document).on('click', '#relhor_resumo_mensal', function() {
         $('.relhor-tabela-area').scrollTop(0);
     }
 });
+
+// Fazendas marcadas (tbl_pessoa_id)
+function relhorFazendas() {
+    return $('.relhor-fazenda-check:checked').map(function() { return this.value; }).get();
+}
+
+// Nome da fazenda pelo código (texto da lista de fazendas)
+function relhorNomeFazenda(id) {
+    var $item = $('.relhor-fazenda-check').filter(function() { return +this.value === +id; }).closest('.relhor-fazenda-item');
+    return $.trim($item.text());
+}
+
+// Mais de uma fazenda marcada: a tabela ganha a coluna Fazenda
+function relhorVariasFazendas() {
+    return relhorFazendas().length > 1;
+}
+
+// Põe o nome da fazenda em cada linha (coluna Fazenda, busca e Excel)
+function relhorCompletarFazenda(lista) {
+    var nomes = {};
+    $.each(lista, function(i, r) {
+        if (!(r.fazenda in nomes)) {
+            nomes[r.fazenda] = relhorNomeFazenda(r.fazenda);
+        }
+        r.fazenda_nome = nomes[r.fazenda];
+    });
+    return lista;
+}
+
+// Texto do botão: nenhuma, uma (com a bolinha da cor), todas ou "N fazendas"; e o "Todas as fazendas" da lista
+function relhorAtualizarBotaoFazenda() {
+    var $marcadas = $('.relhor-fazenda-check:checked');
+    var total = $('.relhor-fazenda-check').length;
+    var $botao = $('#relhor_fazenda_botao');
+    var $dot = $botao.find('.relhor-fazenda-dot');
+
+    $('#relhor_fazenda_todas').prop('checked', total > 0 && $marcadas.length == total);
+
+    if ($marcadas.length == 1) {
+        var $item = $marcadas.closest('.relhor-fazenda-item');
+        $botao.find('.relhor-fazenda-nome').text($.trim($item.text()));
+        $dot.css('background', $item.find('.relhor-fazenda-dot').css('background-color')).show();
+        return;
+    }
+
+    $dot.hide();
+    if ($marcadas.length == 0) {
+        $botao.find('.relhor-fazenda-nome').text('Selecione a Fazenda');
+    }
+    else if ($marcadas.length == total) {
+        $botao.find('.relhor-fazenda-nome').text('Todas as fazendas');
+    }
+    else {
+        $botao.find('.relhor-fazenda-nome').text($marcadas.length + ' fazendas');
+    }
+}
