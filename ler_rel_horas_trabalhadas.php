@@ -73,6 +73,17 @@
         return isset($item[$campo]) && is_scalar($item[$campo]) ? trim((string) $item[$campo]) : '';
     }
 
+    // Primeiro e segundo nome; com "da", "de", "do", "das", "dos" ou "e" no meio, vai até o nome seguinte
+    // ("JOSÉ DA SILVA") — mesma regra da Seção 9 do app (_doisNomes) e de relfazDoisNomes (js/rel_fazenda.js)
+    function dois_nomes($nome) {
+        $partes = preg_split('/\s+/u', trim($nome), -1, PREG_SPLIT_NO_EMPTY);
+        if (count($partes) <= 2) {
+            return implode(' ', $partes);
+        }
+        $ligacao = in_array(mb_strtolower($partes[1], 'UTF-8'), array('da', 'de', 'do', 'das', 'dos', 'e'));
+        return implode(' ', array_slice($partes, 0, $ligacao ? 3 : 2));
+    }
+
     $dias_semana = array('Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado');
     $horas_presenca = array('Integral' => 8, 'Meio Período' => 4);
 
@@ -91,8 +102,8 @@
                 continue;
             }
 
-            // Só o primeiro nome do funcionário
-            $nome = preg_split('/\s+/u', campo_texto($f, 'nome'));
+            // Primeiro e segundo nome do funcionário (mesma regra da Seção 9 do app)
+            $nome = dois_nomes(campo_texto($f, 'nome'));
             $presenca = campo_texto($f, 'presenca');
 
             $horas[] = array(
@@ -102,7 +113,7 @@
                 'dia_semana_num' => $dia_semana_num,
                 // id do funcionário: o Resumo Mensal agrupa por ele (dois funcionários com o mesmo primeiro nome não se misturam)
                 'funcionario_id' => (int) campo_texto($f, 'id'),
-                'funcionario'    => $nome[0],
+                'funcionario'    => $nome,
                 'presenca'       => $presenca,
                 'horas'          => isset($horas_presenca[$presenca]) ? $horas_presenca[$presenca] : 0,
                 'observacoes'    => trim((string) $obs_gerais)

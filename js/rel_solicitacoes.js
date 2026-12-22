@@ -3,7 +3,7 @@
 // bolinhas da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
 // Por enquanto a tela tem só os filtros; a área de dados ainda será construída.
 
-var relsolPeriodo = 'M';          // D = Diário, S = Semanal, M = Mensal (padrão desta tela: mês atual)
+var relsolPeriodo = 'S';          // D = Diário, S = Semanal, M = Mensal (padrão desta tela: semana atual)
 var relsolDataBase = relsolHoje();
 
 var RELSOL_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -75,7 +75,7 @@ $(document).ready(function() {
         relsolAtualizar();
     });
 
-    // Enviar p/ Trello (ou o lápis ao lado do link): abre o modal para colar o link do card
+    // Ir para o Trello (ou o lápis ao lado do link): abre o modal para colar o link do card
     $(document).on('click', '.relsol-enviar-trello, .relsol-editar-trello', function() {
         relsolAbrirModalTrello(+$(this).data('idx'));
     });
@@ -354,7 +354,7 @@ function relsolGravarLinkTrello() {
 }
 
 // Coluna Link p/ Trello: com link gravado mostra o link (abre o card numa nova aba) e o lápis para trocar;
-// sem link mostra o botão "Enviar p/ Trello"
+// sem link mostra o botão "Ir para o Trello"
 function relsolCelulaTrello(s, idx) {
     var link = String(s.link_trello || '');
 
@@ -372,7 +372,7 @@ function relsolCelulaTrello(s, idx) {
     }
 
     return '<button type="button" class="btn btn-primary btn-xs relsol-enviar-trello" data-idx="' + idx + '">' +
-               '<i class="fab fa-trello"></i> Enviar p/ Trello' +
+               '<i class="fab fa-trello"></i> Ir para o Trello' +
            '</button>';
 }
 

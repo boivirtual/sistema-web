@@ -138,11 +138,11 @@
                                     <input type="date" id="relsol_data_dia">
                                 </span>
                             </div>
-                            <!-- Padrão desta tela: Mensal (mês atual) -->
+                            <!-- Padrão desta tela: Semanal (semana atual) -->
                             <div class="relsol-view-switch">
                                 <button type="button" class="relsol-view-btn" data-periodo="D">Diário</button>
-                                <button type="button" class="relsol-view-btn" data-periodo="S">Semanal</button>
-                                <button type="button" class="relsol-view-btn active" data-periodo="M">Mensal</button>
+                                <button type="button" class="relsol-view-btn active" data-periodo="S">Semanal</button>
+                                <button type="button" class="relsol-view-btn" data-periodo="M">Mensal</button>
                             </div>
                             <!-- Voltar e Excel: todo à direita, na linha dos filtros -->
                             <div class="relsol-acoes">
