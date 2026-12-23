@@ -433,6 +433,13 @@ $(window).on("load", function () {
         $("#opc824").hide();
         $("#opc824d").show();
     }
+    if (array_parametros[25] == 1) {
+        $("#opc825").show();
+        $("#opc825d").hide();
+    } else {
+        $("#opc825").hide();
+        $("#opc825d").show();
+    }
 
     if (array_relatorios[0] == 1) {
         $("#opc901").show();

@@ -558,6 +558,12 @@
                                             <input type="checkbox" id="opc824" name="opc824" value=""> Dias Esperados de Trabalho
                                             </label>
                                         </div>
+
+                                        <div class="form-group col-md-12">
+                                            <label class="checkbox-inline">
+                                            <input type="checkbox" id="opc825" name="opc825" value=""> Trello por Fazenda
+                                            </label>
+                                        </div>
                                     </div>
                                 </section>
 
@@ -993,6 +999,12 @@
                                         <div class="form-group col-md-12">
                                             <label class="checkbox-inline">
                                             <input type="checkbox" id="opc824" name="opc824" value="" onclick=" destrava_alteracao()"> Dias Esperados de Trabalho
+                                            </label>
+                                        </div>
+
+                                        <div class="form-group col-md-12">
+                                            <label class="checkbox-inline">
+                                            <input type="checkbox" id="opc825" name="opc825" value="" onclick=" destrava_alteracao()"> Trello por Fazenda
                                             </label>
                                         </div>
                                     </div>

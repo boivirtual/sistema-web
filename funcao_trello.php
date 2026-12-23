@@ -279,3 +279,108 @@ function trello_fazendas_liberadas($conector_acesso, $codigo_usuario) {
     }
     return $liberadas;
 }
+
+// ===== Solicitação (pedido do Resumo Diário) =====
+
+// Mesma regra da tela: o texto digitado; sem ele, o produto escolhido ("Outro" não conta como nome)
+function trello_descricao_do_pedido($p) {
+    $descricao = isset($p['descricao']) && is_scalar($p['descricao']) ? trim((string) $p['descricao']) : '';
+    if ($descricao === '') {
+        $produto = isset($p['produto']) && is_scalar($p['produto']) ? trim((string) $p['produto']) : '';
+        $descricao = ($produto !== '' && $produto !== 'Outro') ? $produto : '';
+    }
+    return $descricao;
+}
+
+function trello_campo_pedido($p, $campo) {
+    return isset($p[$campo]) && is_scalar($p[$campo]) ? trim((string) $p[$campo]) : '';
+}
+
+function trello_novo_uuid() {
+    $b = random_bytes(16);
+    $b[6] = chr((ord($b[6]) & 0x0f) | 0x40);
+    $b[8] = chr((ord($b[8]) & 0x3f) | 0x80);
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($b), 4));
+}
+
+// Confere que a linha da tela ainda é o mesmo pedido e garante o uuid dele (pedido antigo recebe um, gravado
+// dentro do JSON do resumo). Mesma regra de gravar_link_trello.php.
+// Retorno: array('ok' => true, 'uuid', 'pedido' => array, 'data' => AAAA-MM-DD) ou array('ok' => false, 'erro')
+function trello_garantir_uuid_pedido($conector, $fazenda, $resumo_id, $item, $descricao) {
+    $falha = array('ok' => false, 'erro' => 'Não foi possível ler a solicitação.');
+    mysqli_begin_transaction($conector);
+
+    // Trava a linha do resumo até o fim, para o app não regravar no meio
+    $st = mysqli_prepare($conector, "SELECT tbl_resumo_diario_pedidos, tbl_resumo_diario_data FROM tbl_resumo_diario
+                                      WHERE tbl_resumo_diario_id = ? AND tbl_resumo_diario_fazenda = ?
+                                        AND tbl_resumo_diario_lixeira = 0
+                                      FOR UPDATE");
+    if (!$st) {
+        mysqli_rollback($conector);
+        return $falha;
+    }
+    mysqli_stmt_bind_param($st, 'ii', $resumo_id, $fazenda);
+    mysqli_stmt_execute($st);
+    mysqli_stmt_bind_result($st, $pedidos_json, $data_resumo);
+    $achou = mysqli_stmt_fetch($st);
+    mysqli_stmt_close($st);
+
+    $pedidos = $achou ? json_decode((string) $pedidos_json, true) : null;
+    if (!is_array($pedidos) || !isset($pedidos[$item]) || !is_array($pedidos[$item])) {
+        mysqli_rollback($conector);
+        return array('ok' => false, 'erro' => 'Este pedido não foi encontrado. Atualize a tela e tente de novo.');
+    }
+
+    // A linha da tela ainda é o mesmo pedido? (o app pode ter alterado o resumo depois que a tela abriu)
+    if (trello_descricao_do_pedido($pedidos[$item]) !== $descricao) {
+        mysqli_rollback($conector);
+        return array('ok' => false, 'erro' => 'Este pedido foi alterado no app. Atualize a tela e tente de novo.');
+    }
+
+    $uuid = isset($pedidos[$item]['uuid']) && is_string($pedidos[$item]['uuid']) ? strtolower(trim($pedidos[$item]['uuid'])) : '';
+    if (!preg_match('/^[0-9a-f-]{36}$/', $uuid)) {
+        $uuid = trello_novo_uuid();
+        $pedidos[$item]['uuid'] = $uuid;
+
+        $novo_json = json_encode($pedidos, JSON_UNESCAPED_UNICODE);
+        $st = mysqli_prepare($conector, "UPDATE tbl_resumo_diario SET tbl_resumo_diario_pedidos = ?
+                                          WHERE tbl_resumo_diario_id = ?");
+        if (!$st) {
+            mysqli_rollback($conector);
+            return $falha;
+        }
+        mysqli_stmt_bind_param($st, 'si', $novo_json, $resumo_id);
+        $gravou = mysqli_stmt_execute($st);
+        mysqli_stmt_close($st);
+        if (!$gravou) {
+            mysqli_rollback($conector);
+            return $falha;
+        }
+    }
+
+    mysqli_commit($conector);
+    return array('ok' => true, 'uuid' => $uuid, 'pedido' => $pedidos[$item], 'data' => (string) $data_resumo);
+}
+
+// Registro (tbl_solicitacao_trello) ativo do pedido, ou null
+function trello_registro_do_pedido($conector, $uuid) {
+    $st = mysqli_prepare($conector, "SELECT tbl_solicitacao_trello_id, tbl_solicitacao_trello_link
+                                       FROM tbl_solicitacao_trello
+                                      WHERE tbl_solicitacao_trello_uuid = ? AND tbl_solicitacao_trello_lixeira = 0");
+    if (!$st) {
+        return null;
+    }
+    mysqli_stmt_bind_param($st, 's', $uuid);
+    mysqli_stmt_execute($st);
+    mysqli_stmt_bind_result($st, $id, $link);
+    $r = mysqli_stmt_fetch($st) ? array('id' => (int) $id, 'link' => (string) $link) : null;
+    mysqli_stmt_close($st);
+    return $r;
+}
+
+// Título do cartão no padrão da equipe: "CB 619 - DESCRIÇÃO - Resumo 22/12/2026" (modo teste: "TESTE - " na frente)
+function trello_titulo_cartao($sigla, $numero, $descricao, $data_resumo, $teste) {
+    $data = preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string) $data_resumo, $m) ? $m[3] . '/' . $m[2] . '/' . $m[1] : '';
+    $titulo = $sigla . ' ' . $numero . ' - ' . mb_strtoupper(trim($descricao), 'UTF-8') . ($data !== '' ? ' - Resumo ' . $data : '');
+    return ($teste ? 'TESTE - ' : '') . $titulo;
+}
