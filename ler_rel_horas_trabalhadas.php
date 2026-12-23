@@ -3,7 +3,8 @@
     // tbl_resumo_diario da fazenda no período, um funcionário por linha.
     // POST: fazendas (tbl_pessoa_id, uma ou várias separadas por vírgula), inicio e fim (AAAA-MM-DD)
     // Cada linha traz "fazenda" (tbl_pessoa_id) para a tela mostrar o nome quando houver mais de uma fazenda.
-    // Retorno JSON: { ok, horas: [ {data, dia_semana, dia_semana_num, funcionario_id, funcionario, presenca, horas, observacoes} ] }
+    // Retorno JSON: { ok, horas: [ {data, dia_semana, dia_semana_num, funcionario_id, funcionario, presenca, horas, observacoes} ],
+    //                 dias_esperados, obs_mes: [ {fazenda, funcionario_id, funcionario, texto, gravado_em, gravado_por} ] }
     //   Horas: 8 para Integral, 4 para Meio Período, 0 para as outras (Falta, Folga Combinada).
     //   Observações Gerais são do dia (tbl_resumo_diario_obs_gerais): repetem em cada funcionário do dia.
     @ session_start();
@@ -147,4 +148,37 @@
         }
     }
 
-    responder(array('ok' => true, 'horas' => $horas, 'dias_esperados' => $dias_esperados));
+    // Obs do Mês do Resumo Mensal (tbl_horas_obs_mes), digitadas na própria tela: só quando o período é um mês só
+    $obs_mes = array();
+    if (substr($inicio, 0, 7) === substr($fim, 0, 7)) {
+        $st = mysqli_prepare($conector, "SELECT tbl_horas_obs_mes_fazenda, tbl_horas_obs_mes_funcionario, tbl_horas_obs_mes_funcionario_nome,
+                                                tbl_horas_obs_mes_texto,
+                                                COALESCE(tbl_horas_obs_mes_alterado_em, tbl_horas_obs_mes_incluido_em),
+                                                COALESCE(tbl_horas_obs_mes_alterado_por, tbl_horas_obs_mes_incluido_por)
+                                           FROM tbl_horas_obs_mes
+                                          WHERE tbl_horas_obs_mes_fazenda IN ($marcadores)
+                                            AND tbl_horas_obs_mes_ano = ?
+                                            AND tbl_horas_obs_mes_mes = ?
+                                            AND tbl_horas_obs_mes_lixeira = 0");
+        if ($st) {
+            $ano_obs = (int) substr($inicio, 0, 4);
+            $mes_obs = (int) substr($inicio, 5, 2);
+            mysqli_stmt_bind_param($st, str_repeat('i', count($fazendas)) . 'ii', ...array_merge($fazendas, array($ano_obs, $mes_obs)));
+            if (mysqli_stmt_execute($st)) {
+                mysqli_stmt_bind_result($st, $obs_fazenda, $obs_funcionario, $obs_nome, $obs_texto, $obs_quando, $obs_quem);
+                while (mysqli_stmt_fetch($st)) {
+                    $obs_mes[] = array(
+                        'fazenda'        => (int) $obs_fazenda,
+                        'funcionario_id' => (int) $obs_funcionario,
+                        'funcionario'    => (string) $obs_nome,
+                        'texto'          => (string) $obs_texto,
+                        'gravado_em'     => $obs_quando ? date('d/m/Y H:i', strtotime($obs_quando)) : '',
+                        'gravado_por'    => (string) $obs_quem
+                    );
+                }
+            }
+            mysqli_stmt_close($st);
+        }
+    }
+
+    responder(array('ok' => true, 'horas' => $horas, 'dias_esperados' => $dias_esperados, 'obs_mes' => $obs_mes));
