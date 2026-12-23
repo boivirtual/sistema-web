@@ -426,6 +426,13 @@ $(window).on("load", function () {
         $("#opc823").hide();
         $("#opc823d").show();
     }
+    if (array_parametros[24] == 1) {
+        $("#opc824").show();
+        $("#opc824d").hide();
+    } else {
+        $("#opc824").hide();
+        $("#opc824d").show();
+    }
 
     if (array_relatorios[0] == 1) {
         $("#opc901").show();

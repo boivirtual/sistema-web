@@ -552,6 +552,12 @@
                                             <input type="checkbox" id="opc823" name="opc823" value=""> Modalidade dos Produtos
                                             </label>
                                         </div>
+
+                                        <div class="form-group col-md-12">
+                                            <label class="checkbox-inline">
+                                            <input type="checkbox" id="opc824" name="opc824" value=""> Dias Esperados de Trabalho
+                                            </label>
+                                        </div>
                                     </div>
                                 </section>
 
@@ -981,6 +987,12 @@
                                         <div class="form-group col-md-12">
                                             <label class="checkbox-inline">
                                             <input type="checkbox" id="opc823" name="opc823" value="" onclick=" destrava_alteracao()"> Modalidade dos Produtos
+                                            </label>
+                                        </div>
+
+                                        <div class="form-group col-md-12">
+                                            <label class="checkbox-inline">
+                                            <input type="checkbox" id="opc824" name="opc824" value="" onclick=" destrava_alteracao()"> Dias Esperados de Trabalho
                                             </label>
                                         </div>
                                     </div>
