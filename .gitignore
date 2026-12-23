@@ -25,6 +25,8 @@ Thumbs.db
 # Backups/dumps e arquivos de editor que não fazem parte do código do sistema
 sistema.zip
 *.sql
+# ...menos os scripts de criação/alteração de tabelas da pasta sql/ (sem dados nem senhas), que vão para o GitHub
+!sql/*.sql
 sftp-config.json
 objects_salary.txt
 pai.csv
