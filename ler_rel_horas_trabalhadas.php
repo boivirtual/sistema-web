@@ -122,4 +122,29 @@
     }
     mysqli_stmt_close($st);
 
-    responder(array('ok' => true, 'horas' => $horas));
+    // Dias de trabalho esperados no mês (Parâmetros > Dias Esperados de Trabalho), para o Resumo Mensal.
+    // Só quando o período é um mês só; null se o mês/ano não estiver cadastrado.
+    $dias_esperados = null;
+    if (substr($inicio, 0, 7) === substr($fim, 0, 7)) {
+        $ano_esperado = (int) substr($inicio, 0, 4);
+        $mes_esperado = (int) substr($inicio, 5, 2);
+        $st = mysqli_prepare($conector, "SELECT tbl_dias_esperados_dias
+                                           FROM tbl_dias_esperados
+                                          WHERE tbl_dias_esperados_ano = ?
+                                            AND tbl_dias_esperados_mes = ?
+                                            AND tbl_dias_esperados_lixeira = 0
+                                          ORDER BY tbl_dias_esperados_id DESC
+                                          LIMIT 1");
+        if ($st) {
+            mysqli_stmt_bind_param($st, 'ii', $ano_esperado, $mes_esperado);
+            if (mysqli_stmt_execute($st)) {
+                mysqli_stmt_bind_result($st, $dias_lidos);
+                if (mysqli_stmt_fetch($st)) {
+                    $dias_esperados = (int) $dias_lidos;
+                }
+            }
+            mysqli_stmt_close($st);
+        }
+    }
+
+    responder(array('ok' => true, 'horas' => $horas, 'dias_esperados' => $dias_esperados));

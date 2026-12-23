@@ -233,19 +233,20 @@ var RELHOR_COLUNAS_DIA = [
 ];
 
 // Resumo Mensal (botão marcado): uma linha por funcionário com os totais do mês.
-// Dias Esperados, Hora Extra e Obs do Mês ficam em branco por enquanto.
+// Total de Dias Esperados vem de Parâmetros > Dias Esperados de Trabalho (em branco se o mês não estiver cadastrado).
+// Obs do Mês fica em branco por enquanto.
 var RELHOR_COLUNAS_RESUMO = [
     { campo: 'funcionario',    titulo: 'Nome do Funcionário',    tipo: 'texto' },
     { campo: 'total_horas',    titulo: 'Total de Horas',         tipo: 'numero', classe: 'relhor-col-num' },
     { campo: 'total_dias',     titulo: 'Total de Dias',          tipo: 'numero', classe: 'relhor-col-num' },
     { campo: 'dias_esperados', titulo: 'Total de Dias Esperados', tipo: 'numero', classe: 'relhor-col-num' },
-    { campo: 'hora_extra',     titulo: 'Hora Extra',             tipo: 'numero', classe: 'relhor-col-num' },
     { campo: 'obs_mes',        titulo: 'Obs do Mês',             tipo: 'texto',  classe: 'relhor-col-obs' }
 ];
 
 var RELHOR_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto', classe: 'relhor-col-fazenda' };
 var RELHOR_COLUNAS = RELHOR_COLUNAS_DIA;   // colunas da tabela que está na tela (dia a dia ou resumo)
 
+var relhorDiasEsperados = null;   // dias esperados do mês consultado (null = não cadastrado)
 var relhorDados = [];       // presenças do período como vieram do servidor (data mais recente primeiro)
 var relhorLista = [];       // linhas da tabela na tela: as presenças ou o resumo por funcionário
 
@@ -293,6 +294,7 @@ function relhorCarregarDados() {
             return;
         }
 
+        relhorDiasEsperados = (retorno.dias_esperados === null || retorno.dias_esperados === undefined) ? null : +retorno.dias_esperados;
         relhorMontarTabela(retorno.horas || []);
     }, 'json').fail(function(xhr, status) {
         if (status === 'abort') {
@@ -330,8 +332,7 @@ function relhorResumir(dados) {
                 funcionario: r.funcionario,
                 total_horas: 0,
                 total_dias: 0,
-                dias_esperados: '',
-                hora_extra: '',
+                dias_esperados: relhorDiasEsperados === null ? '' : relhorDiasEsperados,
                 obs_mes: ''
             };
             resumo.push(item);
