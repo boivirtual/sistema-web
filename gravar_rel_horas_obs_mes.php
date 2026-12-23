@@ -31,6 +31,8 @@
     $ano            = isset($_POST['ano']) ? (int) $_POST['ano'] : 0;
     $mes            = isset($_POST['mes']) ? (int) $_POST['mes'] : 0;
     $texto          = isset($_POST['texto']) ? trim(preg_replace('/\s+/u', ' ', (string) $_POST['texto'])) : '';
+    // A conexão com o banco é utf8 de 3 bytes: emoji e outros símbolos de 4 bytes não passam e derrubariam a gravação
+    $texto = trim(preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $texto));
 
     if ($fazenda <= 0 || $ano < 2000 || $ano > 2100 || $mes < 1 || $mes > 12 || ($funcionario_id == 0 && $funcionario === '')) {
         responder(array('ok' => false, 'erro' => 'Dados inválidos.'));

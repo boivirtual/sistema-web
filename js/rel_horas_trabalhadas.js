@@ -41,6 +41,33 @@ $(document).ready(function() {
         }
     });
 
+    // Obs do Mês (Resumo Mensal): Enter grava (sai da célula), Esc desfaz o que foi digitado
+    $(document).on('focus', '.relhor-obs-mes', function() {
+        // "original" = o texto gravado no banco; depois de um erro continua o antigo, então sair da célula tenta de novo
+        if ($(this).data('original') === undefined) {
+            $(this).data('original', relhorObsLimpa(this.value));
+        }
+        $(this).siblings('.relhor-obs-estado').not('.relhor-obs-gravando').tooltip('destroy')
+            .removeClass('relhor-obs-erro relhor-obs-salvo').empty();
+    });
+    $(document).on('input', '.relhor-obs-mes', function() {
+        relhorAjustarObs(this);
+    });
+    $(document).on('keydown', '.relhor-obs-mes', function(e) {
+        if (e.which == 13) {
+            e.preventDefault();
+            this.blur();
+        } else if (e.which == 27) {
+            e.stopPropagation();
+            this.value = $(this).data('original') || '';
+            relhorAjustarObs(this);
+            this.blur();
+        }
+    });
+    $(document).on('blur', '.relhor-obs-mes', function() {
+        relhorGravarObs(this);
+    });
+
     $(document).on('keydown', function(e) {
         if (e.which == 27) {
             $('#relhor_fazenda_seletor').removeClass('relhor-fazenda-aberta');
@@ -234,7 +261,7 @@ var RELHOR_COLUNAS_DIA = [
 
 // Resumo Mensal (botão marcado): uma linha por funcionário com os totais do mês.
 // Total de Dias Esperados vem de Parâmetros > Dias Esperados de Trabalho (em branco se o mês não estiver cadastrado).
-// Obs do Mês fica em branco por enquanto.
+// Obs do Mês é digitada direto na célula e gravada ao sair dela (tbl_horas_obs_mes, gravar_rel_horas_obs_mes.php).
 var RELHOR_COLUNAS_RESUMO = [
     { campo: 'funcionario',    titulo: 'Nome do Funcionário',    tipo: 'texto' },
     { campo: 'total_horas',    titulo: 'Total de Horas',         tipo: 'numero', classe: 'relhor-col-num' },
@@ -246,6 +273,9 @@ var RELHOR_COLUNAS_RESUMO = [
 var RELHOR_COLUNA_FAZENDA = { campo: 'fazenda_nome', titulo: 'Fazenda', tipo: 'texto', classe: 'relhor-col-fazenda' };
 var RELHOR_COLUNAS = RELHOR_COLUNAS_DIA;   // colunas da tabela que está na tela (dia a dia ou resumo)
 
+var relhorObsMes = {};           // Obs do Mês gravadas do mês consultado, por chave de funcionário (relhorChaveFuncionario)
+var relhorObsGravadas = {};      // gravadas nesta tela: 'AAAA-M|chave' -> texto (vale mesmo se a consulta chegar antes da gravação)
+var relhorPeriodoObs = null;     // { ano, mes } do mês consultado (null = período de mais de um mês)
 var relhorDiasEsperados = null;   // dias esperados do mês consultado (null = não cadastrado)
 var relhorDados = [];       // presenças do período como vieram do servidor (data mais recente primeiro)
 var relhorLista = [];       // linhas da tabela na tela: as presenças ou o resumo por funcionário
@@ -281,6 +311,10 @@ function relhorCarregarDados() {
 
     var intervalo = relhorIntervalo();
 
+    var periodoPedido = (intervalo.inicio.getFullYear() == intervalo.fim.getFullYear() && intervalo.inicio.getMonth() == intervalo.fim.getMonth())
+        ? { ano: intervalo.inicio.getFullYear(), mes: intervalo.inicio.getMonth() + 1 }
+        : null;
+
     relhorRequisicao = $.post('ler_rel_horas_trabalhadas.php', {
         fazendas: fazendas.join(','),
         inicio: relhorDataISO(intervalo.inicio),
@@ -295,6 +329,21 @@ function relhorCarregarDados() {
         }
 
         relhorDiasEsperados = (retorno.dias_esperados === null || retorno.dias_esperados === undefined) ? null : +retorno.dias_esperados;
+
+        relhorPeriodoObs = periodoPedido;
+        relhorObsMes = {};
+        $.each(retorno.obs_mes || [], function(i, o) {
+            relhorObsMes[relhorChaveFuncionario(o)] = o.texto;
+        });
+        if (periodoPedido) {
+            // o que foi gravado nesta tela vale mais do que a consulta (ela pode ter saído antes da gravação terminar)
+            var prefixo = periodoPedido.ano + '-' + periodoPedido.mes + '|';
+            $.each(relhorObsGravadas, function(k, texto) {
+                if (k.indexOf(prefixo) === 0) {
+                    relhorObsMes[k.substr(prefixo.length)] = texto;
+                }
+            });
+        }
         relhorMontarTabela(retorno.horas || []);
     }, 'json').fail(function(xhr, status) {
         if (status === 'abort') {
@@ -316,6 +365,11 @@ function relhorMontarTabela(lista) {
     relhorMontarVisao();
 }
 
+// Chave do funcionário numa fazenda: pelo id do JSON da equipe; sem id, pelo nome
+function relhorChaveFuncionario(r) {
+    return 'f' + (+r.fazenda) + (+r.funcionario_id ? 'id' + (+r.funcionario_id) : 'nome' + r.funcionario);
+}
+
 // Agrupa as presenças do mês por funcionário (Resumo Mensal).
 // Total de Dias: dias com presença Integral ou Meio Período (Falta e Folga Combinada não contam).
 function relhorResumir(dados) {
@@ -323,7 +377,7 @@ function relhorResumir(dados) {
     var resumo = [];
 
     $.each(dados, function(i, r) {
-        var chave = 'f' + r.fazenda + (r.funcionario_id ? 'id' + r.funcionario_id : 'nome' + r.funcionario);
+        var chave = relhorChaveFuncionario(r);
         var item = porFuncionario[chave];
 
         if (!item) {
@@ -333,7 +387,11 @@ function relhorResumir(dados) {
                 total_horas: 0,
                 total_dias: 0,
                 dias_esperados: relhorDiasEsperados === null ? '' : relhorDiasEsperados,
-                obs_mes: ''
+                obs_mes: relhorObsMes[chave] || '',
+                // para gravar a Obs do Mês digitada na célula
+                fazenda: r.fazenda,
+                funcionario_id: r.funcionario_id,
+                chave: chave
             };
             resumo.push(item);
         }
@@ -468,6 +526,16 @@ function relhorDesenharLinhas() {
         var r = item.r;
         linhas += '<tr>';
         $.each(RELHOR_COLUNAS, function(j, c) {
+            if (c.campo === 'obs_mes' && relhorPeriodoObs) {
+                // Obs do Mês: digitada direto na célula, grava ao sair dela (relhorGravarObs)
+                linhas += '<td class="relhor-col-obs relhor-obs-celula">'
+                        +   '<textarea class="relhor-obs-mes" rows="1" maxlength="500" data-pos="' + i + '"'
+                        +   ' placeholder="Digite aqui" aria-label="Obs do Mês de ' + relhorEscapar(r.funcionario) + '">'
+                        +   relhorEscapar(r.obs_mes) + '</textarea>'
+                        +   '<span class="relhor-obs-estado"></span>'
+                        + '</td>';
+                return;
+            }
             var valor = (c.campo === 'data') ? relhorDataBR(r.data) : relhorEscapar(r[c.campo]);
             linhas += '<td class="' + (c.classe || '') + '">' + valor + '</td>';
         });
@@ -479,6 +547,7 @@ function relhorDesenharLinhas() {
     }
 
     $('#relhor_linhas').html(linhas);
+    $('#relhor_linhas .relhor-obs-mes').each(function() { relhorAjustarObs(this); });
 
     var total = relhorLista.length;
     var texto = relhorResumoMensal
@@ -643,4 +712,79 @@ function relhorAtualizarBotaoFazenda() {
     else {
         $botao.find('.relhor-fazenda-nome').text($marcadas.length + ' fazendas');
     }
+}
+
+// ===== Obs do Mês (Resumo Mensal): digitada na célula, gravada ao sair dela =====
+
+// Texto como é gravado: sem espaços sobrando e numa linha só
+function relhorObsLimpa(texto) {
+    return $.trim(String(texto || '').replace(/\s+/g, ' '));
+}
+
+// Altura da caixa acompanha o texto (sem barra de rolagem)
+function relhorAjustarObs(campo) {
+    campo.style.height = 'auto';
+    campo.style.height = campo.scrollHeight + 'px';
+}
+
+function relhorGravarObs(campo) {
+    var $campo = $(campo);
+    var texto = relhorObsLimpa(campo.value);
+    var original = $campo.data('original');
+    var item = relhorVisiveis[+$campo.data('pos')];
+    var periodo = relhorPeriodoObs;
+
+    if (!item || !periodo || original === undefined || texto === original) {
+        return;
+    }
+
+    var $estado = $campo.siblings('.relhor-obs-estado');
+    $estado.tooltip('destroy').removeClass('relhor-obs-erro relhor-obs-salvo')
+        .addClass('relhor-obs-gravando').html('<i class="fas fa-spinner fa-spin"></i>');
+
+    $.post('gravar_rel_horas_obs_mes.php', {
+        fazenda: item.fazenda,
+        funcionario_id: item.funcionario_id || 0,
+        funcionario: item.funcionario,
+        ano: periodo.ano,
+        mes: periodo.mes,
+        texto: texto
+    }, function(retorno) {
+        $estado.removeClass('relhor-obs-gravando');
+
+        if (!retorno || !retorno.ok) {
+            relhorObsErro($estado, retorno && retorno.erro ? retorno.erro : 'Não foi possível gravar.');
+            return;
+        }
+
+        // vale para a linha (busca, ordem e Excel) e para as próximas consultas do mesmo mês
+        item.obs_mes = retorno.texto;
+        relhorObsGravadas[periodo.ano + '-' + periodo.mes + '|' + item.chave] = retorno.texto;
+        if (relhorPeriodoObs && relhorPeriodoObs.ano == periodo.ano && relhorPeriodoObs.mes == periodo.mes) {
+            relhorObsMes[item.chave] = retorno.texto;
+        }
+        $campo.data('original', retorno.texto);
+        // o servidor pode ter limpado o texto (espaços repetidos, emoji): a célula mostra o que ficou gravado
+        if (!$campo.is(':focus') && campo.value !== retorno.texto) {
+            campo.value = retorno.texto;
+            relhorAjustarObs(campo);
+        }
+
+        $estado.addClass('relhor-obs-salvo').html('<i class="fas fa-check"></i> Salvo');
+        setTimeout(function() {
+            if ($estado.hasClass('relhor-obs-salvo')) {
+                $estado.removeClass('relhor-obs-salvo').empty();
+            }
+        }, 2500);
+    }, 'json').fail(function() {
+        $estado.removeClass('relhor-obs-gravando');
+        relhorObsErro($estado, 'Não foi possível gravar. Verifique a conexão e clique na célula para tentar de novo.');
+    });
+}
+
+// Erro na gravação: ícone vermelho com o motivo no tooltip; o texto digitado continua na célula
+function relhorObsErro($estado, mensagem) {
+    $estado.addClass('relhor-obs-erro').html('<i class="fas fa-exclamation-circle"></i> Não salvo')
+        .attr('data-original-title', mensagem)
+        .tooltip({ container: 'body', placement: 'left', title: mensagem });
 }

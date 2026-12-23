@@ -439,3 +439,71 @@
 .relhor-tabela .relhor-col-fazenda {
     white-space: nowrap;
 }
+
+/* Obs do Mês (Resumo Mensal): digitada direto na célula, grava ao sair dela */
+.relhor-tabela td.relhor-obs-celula {
+    position: relative;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    min-width: 260px;
+}
+
+.relhor-obs-mes {
+    display: block;
+    width: 100%;
+    min-height: 26px;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    resize: none;
+    overflow: hidden;
+    line-height: 1.4;
+    font-size: inherit;
+    color: inherit;
+}
+
+.relhor-tabela tr:hover .relhor-obs-mes {
+    border-color: #dfe3e8;
+    background: #fff;
+}
+
+.relhor-obs-mes:focus {
+    outline: 0;
+    border-color: #007aff;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.15);
+}
+
+.relhor-obs-mes::placeholder {
+    color: transparent;
+}
+
+.relhor-tabela tr:hover .relhor-obs-mes::placeholder,
+.relhor-obs-mes:focus::placeholder {
+    color: #b5bcc4;
+}
+
+.relhor-obs-estado {
+    position: absolute;
+    right: 8px;
+    bottom: 1px;
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.relhor-obs-estado.relhor-obs-gravando {
+    color: #939ba2;
+}
+
+.relhor-obs-estado.relhor-obs-salvo {
+    color: #2e9e4f;
+}
+
+.relhor-obs-estado.relhor-obs-erro {
+    color: #d9534f;
+    pointer-events: auto;
+    cursor: help;
+}
