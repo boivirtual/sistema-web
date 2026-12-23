@@ -189,7 +189,7 @@ function trello_parametros($conector) {
         if ($r && ($l = mysqli_fetch_row($r))) {
             $p = array('final_quadro_id' => (string) $l[0], 'final_quadro_nome' => (string) $l[1],
                        'final_lista_id' => (string) $l[2], 'final_lista_nome' => (string) $l[3],
-                       'modo_teste' => (int) $l[4], 'alterado_em' => (string) $l[5], 'alterado_por' => (string) $l[6]);
+                       'modo_teste' => (int) $l[4], 'alterado_em' => $l[5] ? date('d/m/Y H:i:s', strtotime($l[5])) : '', 'alterado_por' => (string) $l[6]);
         }
     } catch (Throwable $e) {
         // tabela ainda não criada: fica o padrão
