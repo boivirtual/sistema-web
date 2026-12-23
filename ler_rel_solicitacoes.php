@@ -8,6 +8,7 @@
     //   do Trello mais à frente.
     @ session_start();
     include "conecta_mysql.inc";
+    require_once "funcao_trello.php";
 
     header('Content-Type: application/json; charset=utf-8');
 
@@ -107,7 +108,13 @@
                 'uuid'               => campo_texto($p, 'uuid'),
                 // Link do card no Trello (tbl_solicitacao_trello, preenchido abaixo);
                 // vazio = a tela mostra o botão "Enviar p/ Trello"
-                'link_trello'        => ''
+                'link_trello'        => '',
+                // Cartão do Trello (preenchido abaixo): número (ex.: CB 619) e situação (funcao_trello.php, TRELLO_SIT_*)
+                'trello_numero'      => '',
+                'trello_situacao'    => 0,
+                'trello_quadro'      => '',
+                'trello_lista'       => '',
+                'trello_finalizado'  => ''
             );
         }
     }
@@ -125,16 +132,26 @@
         $links = array();
         // try: no PHP 8 o mysqli lança exceção se a tabela ainda não existir; aí a tela só fica sem os links
         try {
-            $st = mysqli_prepare($conector, "SELECT tbl_solicitacao_trello_uuid, tbl_solicitacao_trello_link
+            $st = mysqli_prepare($conector, "SELECT tbl_solicitacao_trello_uuid, tbl_solicitacao_trello_link,
+                                                    tbl_solicitacao_trello_numero, tbl_solicitacao_trello_situacao,
+                                                    tbl_solicitacao_trello_quadro_nome, tbl_solicitacao_trello_lista_nome,
+                                                    tbl_solicitacao_trello_finalizado_em
                                                FROM tbl_solicitacao_trello
                                               WHERE tbl_solicitacao_trello_lixeira = 0
                                                 AND tbl_solicitacao_trello_uuid IN (" . implode(',', array_fill(0, count($uuids), '?')) . ")");
             if ($st) {
                 mysqli_stmt_bind_param($st, str_repeat('s', count($uuids)), ...$uuids);
                 mysqli_stmt_execute($st);
-                mysqli_stmt_bind_result($st, $link_uuid, $link);
+                mysqli_stmt_bind_result($st, $link_uuid, $link, $t_numero, $t_situacao, $t_quadro, $t_lista, $t_finalizado);
                 while (mysqli_stmt_fetch($st)) {
-                    $links[$link_uuid] = $link;
+                    $links[$link_uuid] = array(
+                        'link_trello'       => (string) $link,
+                        'trello_numero'     => (string) $t_numero,
+                        'trello_situacao'   => (int) $t_situacao,
+                        'trello_quadro'     => (string) $t_quadro,
+                        'trello_lista'      => (string) $t_lista,
+                        'trello_finalizado' => $t_finalizado ? date('d/m/Y', strtotime($t_finalizado)) : ''
+                    );
                 }
                 mysqli_stmt_close($st);
             }
@@ -144,9 +161,40 @@
 
         foreach ($solicitacoes as $i => $s) {
             if ($s['uuid'] !== '' && isset($links[$s['uuid']])) {
-                $solicitacoes[$i]['link_trello'] = $links[$s['uuid']];
+                $solicitacoes[$i] = array_merge($solicitacoes[$i], $links[$s['uuid']]);
             }
         }
     }
 
-    responder(array('ok' => true, 'solicitacoes' => $solicitacoes));
+    // Para a janela "Criar cartão no Trello": se a ligação está configurada, modo teste e, por fazenda,
+    // a sigla, a lista e o próximo número (a prévia do título; o número de verdade é pego ao criar)
+    $trello = array('chave' => trello_credenciais(isset($_SESSION['id_cliente']) ? $_SESSION['id_cliente'] : '') !== null,
+                    'modo_teste' => 1, 'fazendas' => new stdClass());
+    try {
+        $param = trello_parametros($conector);
+        $trello['modo_teste'] = (int) $param['modo_teste'];
+        $trello['tem_finalizados'] = $param['final_lista_id'] !== '';
+
+        $st = mysqli_prepare($conector, "SELECT tbl_trello_fazenda_fazenda, tbl_trello_fazenda_sigla, tbl_trello_fazenda_quadro_nome,
+                                                tbl_trello_fazenda_lista_nome, tbl_trello_fazenda_proximo_numero
+                                           FROM tbl_trello_fazenda
+                                          WHERE tbl_trello_fazenda_lixeira = 0 AND tbl_trello_fazenda_fazenda IN ($marcadores)");
+        if ($st) {
+            mysqli_stmt_bind_param($st, str_repeat('i', count($fazendas)), ...$fazendas);
+            mysqli_stmt_execute($st);
+            mysqli_stmt_bind_result($st, $c_fazenda, $c_sigla, $c_quadro, $c_lista, $c_proximo);
+            $config = array();
+            while (mysqli_stmt_fetch($st)) {
+                $config[(string) (int) $c_fazenda] = array('sigla' => (string) $c_sigla, 'quadro' => (string) $c_quadro,
+                                                           'lista' => (string) $c_lista, 'proximo' => (int) $c_proximo);
+            }
+            mysqli_stmt_close($st);
+            if (count($config)) {
+                $trello['fazendas'] = $config;
+            }
+        }
+    } catch (Throwable $e) {
+        // tabelas do Trello ainda não criadas: a tela só oferece colar o link
+    }
+
+    responder(array('ok' => true, 'solicitacoes' => $solicitacoes, 'trello' => $trello));
