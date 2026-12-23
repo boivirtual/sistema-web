@@ -122,6 +122,16 @@
                                                  tbl_solicitacao_trello_incluido_por, tbl_solicitacao_trello_lixeira)
                                          VALUES (?, ?, ?, ?, ?, ?, ?, 0)
                                          ON DUPLICATE KEY UPDATE
+                                                 -- Link trocado: a situação do cartão antigo não vale mais (a conferência
+                                                 -- do relatório lê o cartão novo). Precisa vir ANTES de trocar o link.
+                                                 tbl_solicitacao_trello_card_id = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_card_id, NULL),
+                                                 tbl_solicitacao_trello_numero = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_numero, NULL),
+                                                 tbl_solicitacao_trello_situacao = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_situacao, 0),
+                                                 tbl_solicitacao_trello_quadro_nome = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_quadro_nome, NULL),
+                                                 tbl_solicitacao_trello_lista_nome = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_lista_nome, NULL),
+                                                 tbl_solicitacao_trello_finalizado_em = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_finalizado_em, NULL),
+                                                 tbl_solicitacao_trello_conferido_em = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_conferido_em, NULL),
+                                                 tbl_solicitacao_trello_webhook_id = IF(tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link), tbl_solicitacao_trello_webhook_id, NULL),
                                                  tbl_solicitacao_trello_link = VALUES(tbl_solicitacao_trello_link),
                                                  tbl_solicitacao_trello_descricao = VALUES(tbl_solicitacao_trello_descricao),
                                                  tbl_solicitacao_trello_incluido_em = VALUES(tbl_solicitacao_trello_incluido_em),
