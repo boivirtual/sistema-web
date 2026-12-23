@@ -35,3 +35,6 @@ teste_style.html
 # Backups gerados pelo Editor de Mapa dos pastos
 mapa/*/backup/
 api/error.log*
+
+# Chave de acesso ao Trello (modelo versionado: trello_credenciais_exemplo.php)
+trello_credenciais.php
