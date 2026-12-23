@@ -23,7 +23,7 @@
     $cred = trello_credenciais(isset($_SESSION['id_cliente']) ? $_SESSION['id_cliente'] : '');
     if ($cred === null) {
         responder(array('ok' => true, 'conectado' => false, 'quadros' => array(), 'geral' => $geral,
-                        'erro' => 'A chave do Trello ainda não foi configurada no servidor (arquivo trello_credenciais.php).'));
+                        'erro' => trello_credenciais_motivo(isset($_SESSION['id_cliente']) ? $_SESSION['id_cliente'] : '')));
     }
 
     $conta = trello_api($cred, 'GET', '/members/me', array('fields' => 'fullName,username'));

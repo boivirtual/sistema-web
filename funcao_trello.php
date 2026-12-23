@@ -37,6 +37,31 @@ function trello_credenciais($id_cliente) {
     return array('key' => $key, 'token' => $token, 'secret' => isset($c['secret']) ? trim((string) $c['secret']) : '');
 }
 
+// Por que trello_credenciais() não achou a chave (para a tela de Parâmetros dizer o que falta)
+function trello_credenciais_motivo($id_cliente) {
+    $arquivo = __DIR__ . '/trello_credenciais.php';
+    if (!is_file($arquivo)) {
+        return 'O arquivo trello_credenciais.php não está na pasta sistema do servidor.';
+    }
+    $todas = include $arquivo;
+    $id_cliente = (string) $id_cliente;
+    if (!is_array($todas)) {
+        return 'O arquivo trello_credenciais.php está com o conteúdo fora do modelo (veja trello_credenciais_exemplo.php).';
+    }
+    if (!isset($todas[$id_cliente]) || !is_array($todas[$id_cliente])) {
+        return 'O arquivo trello_credenciais.php não tem a chave deste cliente: troque o número da linha "\'...\' => array(" por \'' .
+               $id_cliente . '\'.';
+    }
+    $c = $todas[$id_cliente];
+    if (empty($c['key']) || trim((string) $c['key']) === '') {
+        return 'No arquivo trello_credenciais.php falta preencher a chave (key).';
+    }
+    if (empty($c['token']) || trim((string) $c['token']) === '' || strpos((string) $c['token'], 'COLE_') === 0) {
+        return 'No arquivo trello_credenciais.php falta preencher o token.';
+    }
+    return 'A chave do Trello ainda não foi configurada no servidor (arquivo trello_credenciais.php).';
+}
+
 // Mensagem amigável para o código HTTP devolvido pelo Trello
 function trello_mensagem_http($http) {
     if ($http == 0) {
