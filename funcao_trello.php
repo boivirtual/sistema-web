@@ -102,7 +102,8 @@ function trello_api($cred, $metodo, $caminho, $params = array()) {
     $dados = ($resposta !== false && $resposta !== '') ? json_decode($resposta, true) : null;
     $ok = $http >= 200 && $http < 300;
 
-    return array('ok' => $ok, 'http' => $http, 'dados' => $dados, 'erro' => $ok ? '' : trello_mensagem_http($http));
+    return array('ok' => $ok, 'http' => $http, 'dados' => $dados, 'texto' => is_string($resposta) ? $resposta : '',
+                 'erro' => $ok ? '' : trello_mensagem_http($http));
 }
 
 // Várias consultas GET ao mesmo tempo (conferência da situação de muitos cartões).
@@ -246,9 +247,9 @@ function trello_registrar_aviso($conector, $cred, $registro_id, $card_id, $id_cl
         'description' => 'Boi Virtual - Solicitacoes'
     ));
     $webhook_id = ($r['ok'] && isset($r['dados']['id'])) ? (string) $r['dados']['id'] : '';
-    // 400 com "already exists": o aviso já estava registrado (marca para não tentar de novo)
-    if (!$r['ok'] && $r['http'] == 400 && is_string($r['dados']) === false) {
-        $webhook_id = '';
+    // 400 "already exists": o aviso já estava registrado para esse cartão (marca para não tentar de novo)
+    if (!$r['ok'] && $r['http'] == 400 && stripos($r['texto'], 'already exists') !== false) {
+        $webhook_id = 'existente';
     }
     if ($webhook_id !== '') {
         $st = mysqli_prepare($conector, "UPDATE tbl_solicitacao_trello SET tbl_solicitacao_trello_webhook_id = ?
