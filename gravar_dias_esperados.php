@@ -50,7 +50,7 @@ if ($ano < 2000 || $ano > 2100) {
 if ($mes < 1 || $mes > 12) {
     responder(array('error' => true, 'message' => 'Informe o Mês.'));
 }
-$dias_no_mes = cal_days_in_month(CAL_GREGORIAN, $mes, $ano);
+$dias_no_mes = (int) date("t", mktime(0, 0, 0, $mes, 1, $ano));
 if ($dias < 1 || $dias > $dias_no_mes) {
     responder(array('error' => true, 'message' => 'Informe os Dias Esperados (de 1 a ' . $dias_no_mes . ' nesse mês).'));
 }
