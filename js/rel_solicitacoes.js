@@ -1,7 +1,8 @@
 // Solicitações
 // Filtros iguais aos da tela Relatórios da Fazenda (js/rel_fazenda.js): Fazenda (lista de seleção única, com as
 // bolinhas da Agenda) + período (Diário / Semanal / Mensal) com navegação igual à Agenda.
-// Por enquanto a tela tem só os filtros; a área de dados ainda será construída.
+// Tabela com busca, ordenação e Excel; coluna Link p/ Trello (cria o cartão pelo sistema ou cola o link) e
+// coluna Situação (em que lista do Trello o cartão está; Finalizada ao cair na lista de finalizados).
 
 var relsolPeriodo = 'S';          // D = Diário, S = Semanal, M = Mensal (padrão desta tela: semana atual)
 var relsolDataBase = relsolHoje();
@@ -75,9 +76,30 @@ $(document).ready(function() {
         relsolAtualizar();
     });
 
-    // Ir para o Trello (ou o lápis ao lado do link): abre o modal para colar o link do card
-    $(document).on('click', '.relsol-enviar-trello, .relsol-editar-trello', function() {
-        relsolAbrirModalTrello(+$(this).data('idx'));
+    // Ir para o Trello: abre o modal para criar o cartão (ou colar o link); o lápis ao lado do link abre para trocar
+    $(document).on('click', '.relsol-enviar-trello', function() {
+        relsolAbrirModalTrello(+$(this).data('idx'), false);
+    });
+    $(document).on('click', '.relsol-editar-trello', function() {
+        relsolAbrirModalTrello(+$(this).data('idx'), true);
+    });
+
+    $(document).on('click', '#relsol_modal_criar_btn', function() {
+        relsolCriarCartaoTrello();
+    });
+    $(document).on('click', '#relsol_modal_ir_colar', function(e) {
+        e.preventDefault();
+        relsolModoModal('colar', '');
+    });
+    $(document).on('click', '#relsol_modal_ir_criar', function(e) {
+        e.preventDefault();
+        relsolModoModal('criar', '');
+    });
+
+    // Filtro "Só abertas" (esconde as solicitações com cartão finalizado)
+    $(document).on('click', '#relsol_so_abertas', function() {
+        relsolSoAbertas = !relsolSoAbertas;
+        relsolDesenharLinhas();
     });
 
     $(document).on('click', '#relsol_modal_gravar', function() {
@@ -91,7 +113,9 @@ $(document).ready(function() {
     });
 
     $('#relsol_modal_trello').on('shown.bs.modal', function() {
-        $('#relsol_modal_link').trigger('focus');
+        if ($('#relsol_modal_colar').is(':visible')) {
+            $('#relsol_modal_link').trigger('focus');
+        }
     });
 
     // Diário: clique no ícone abre o seletor de data do navegador
@@ -269,7 +293,9 @@ function relsolCarregarDados() {
             return;
         }
 
+        relsolTrello = retorno.trello || null;
         relsolMontarTabela(retorno.solicitacoes || []);
+        relsolConferirTrello();
     }, 'json').fail(function(xhr, status) {
         if (status === 'abort') {
             return;
@@ -294,8 +320,56 @@ function relsolDataBR(iso) {
 
 var relsolLista = [];          // solicitações exibidas (o índice vai no data-idx dos botões)
 var relsolModalIdx = null;     // solicitação aberta no modal do Trello
+var relsolTrello = null;       // configuração do Trello que veio com a consulta (ler_rel_solicitacoes.php)
+var relsolSoAbertas = false;   // filtro "Só abertas"
+var relsolConferencia = null;  // consulta da situação dos cartões em andamento
 
-function relsolAbrirModalTrello(idx) {
+// Configuração do Trello da fazenda (sigla, lista e próximo número) ou null
+function relsolConfigTrello(fazenda) {
+    if (!relsolTrello || !relsolTrello.fazendas) {
+        return null;
+    }
+    return relsolTrello.fazendas[String(+fazenda)] || null;
+}
+
+// Título do cartão no padrão da equipe (igual a trello_titulo_cartao em funcao_trello.php)
+function relsolTituloCartao(s, cfg) {
+    return (+relsolTrello.modo_teste === 1 ? 'TESTE - ' : '') + cfg.sigla + ' ' + cfg.proximo + ' - ' +
+           String(s.descricao || '').toLocaleUpperCase('pt-BR') + ' - Resumo ' + relsolDataBR(s.data);
+}
+
+// criar = prévia do cartão e botão Criar cartão; colar = campo do link e botão Gravar
+function relsolModoModal(modo, aviso) {
+    var s = relsolLista[relsolModalIdx];
+    var cfg = s ? relsolConfigTrello(s.fazenda) : null;
+    var podeCriar = !!(relsolTrello && relsolTrello.chave && cfg && !s.link_trello);
+
+    if (modo === 'criar' && !podeCriar) {
+        modo = 'colar';
+    }
+
+    $('#relsol_modal_erro').hide().text('');
+    $('#relsol_modal_criar').toggle(modo === 'criar');
+    $('#relsol_modal_criar_btn').toggle(modo === 'criar').prop('disabled', false);
+    $('#relsol_modal_colar').toggle(modo === 'colar');
+    $('#relsol_modal_gravar').toggle(modo === 'colar').prop('disabled', false);
+    $('#relsol_modal_ir_criar').toggle(modo === 'colar' && podeCriar);
+    $('#relsol_modal_aviso').toggle(!!aviso).text(aviso || '');
+
+    if (modo === 'criar') {
+        $('#relsol_modal_titulo').text('Criar cartão no Trello');
+        $('#relsol_modal_lista').text(cfg.quadro + ' › ' + cfg.lista);
+        $('#relsol_modal_previa').text(relsolTituloCartao(s, cfg));
+        $('#relsol_modal_nota').text(+relsolTrello.modo_teste === 1
+            ? 'Modo teste: o cartão sai com "TESTE" no título e não gasta número da sequência.'
+            : 'O número é confirmado ao criar (se outra pessoa criar um cartão antes, fica o seguinte).');
+    } else {
+        $('#relsol_modal_titulo').text(s && s.link_trello ? 'Trocar o link do Trello' : 'Colar o link do cartão');
+        $('#relsol_modal_link').trigger('focus');
+    }
+}
+
+function relsolAbrirModalTrello(idx, trocarLink) {
     var s = relsolLista[idx];
     if (!s) {
         return;
@@ -303,14 +377,84 @@ function relsolAbrirModalTrello(idx) {
     relsolModalIdx = idx;
 
     $('#relsol_modal_resumo').html(
-        '<strong>' + relsolDataBR(s.data) + '</strong> · ' +
+        '<strong>' + relsolDataBR(s.data) + '</strong>' +
+        (relsolVariasFazendas() ? ' · ' + relsolEscapar(s.fazenda_nome) : '') + ' · ' +
         (s.descricao ? relsolEscapar(s.descricao) : 'Sem descrição') +
         (s.quantidade ? ' · ' + relsolEscapar(s.quantidade) : '')
     );
     $('#relsol_modal_link').val(s.link_trello || '');
-    $('#relsol_modal_erro').hide().text('');
-    $('#relsol_modal_gravar').prop('disabled', false);
+
+    // Por que não dá para criar pelo sistema (fica só o colar link)
+    var aviso = '';
+    if (!trocarLink) {
+        if (!relsolTrello || !relsolTrello.chave) {
+            aviso = 'A ligação com o Trello ainda não foi configurada: por enquanto, crie o cartão no Trello e cole o link aqui.';
+        } else if (!relsolConfigTrello(s.fazenda)) {
+            aviso = 'Esta fazenda ainda não tem lista do Trello (Parâmetros > Trello por Fazenda): crie o cartão no Trello e cole o link aqui.';
+        }
+    }
+
+    relsolModoModal(trocarLink ? 'colar' : 'criar', aviso);
     $('#relsol_modal_trello').modal('show');
+}
+
+// Cria o cartão pelo sistema e abre no Trello. A aba é aberta já no clique (depois da resposta o navegador
+// bloquearia como janela não pedida) e sempre com o mesmo nome: os próximos cartões abrem nela.
+function relsolCriarCartaoTrello() {
+    var s = relsolLista[relsolModalIdx];
+    var $botao = $('#relsol_modal_criar_btn');
+    var $erro = $('#relsol_modal_erro');
+
+    if (!s || $botao.prop('disabled')) {
+        return;
+    }
+
+    var aba = window.open('', 'boivirtual_trello');
+    if (aba) {
+        try {
+            aba.document.title = 'Criando cartão...';
+            aba.document.body.innerHTML = '<p style="font-family: Arial, sans-serif; padding: 20px;">Criando o cartão no Trello...</p>';
+        } catch (e) {
+            // a aba já está no Trello (outro domínio): só troca o endereço depois
+        }
+    }
+
+    $erro.hide();
+    $botao.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Criando...');
+
+    $.post('criar_cartao_trello.php', {
+        fazenda: s.fazenda,
+        resumo_id: s.resumo_id,
+        item: s.item,
+        descricao: s.descricao
+    }, function(retorno) {
+        $botao.prop('disabled', false).html('<i class="fab fa-trello"></i> Criar cartão');
+
+        if (!retorno || !retorno.ok) {
+            if (aba && !retorno.link_criado) {
+                try { aba.close(); } catch (e) { /* nada */ }
+            } else if (aba && retorno.link_criado) {
+                aba.location.href = retorno.link_criado;
+            }
+            $erro.text(retorno && retorno.erro ? retorno.erro : 'Não foi possível criar o cartão.').show();
+            return;
+        }
+
+        if (aba) {
+            aba.location.href = retorno.link;
+        } else {
+            window.open(retorno.link, 'boivirtual_trello');
+        }
+
+        $('#relsol_modal_trello').modal('hide');
+        relsolCarregarDados();
+    }, 'json').fail(function() {
+        $botao.prop('disabled', false).html('<i class="fab fa-trello"></i> Criar cartão');
+        if (aba) {
+            try { aba.close(); } catch (e) { /* nada */ }
+        }
+        $erro.text('Não foi possível criar o cartão. Verifique a conexão e tente de novo (atualize a tela antes, para não criar dois).').show();
+    });
 }
 
 function relsolGravarLinkTrello() {
@@ -324,7 +468,7 @@ function relsolGravarLinkTrello() {
     }
 
     if (!/^https:\/\/trello\.com\/c\/[A-Za-z0-9]+/.test(link)) {
-        $erro.text('Informe o link de um card do Trello (começa com https://trello.com/c/).').show();
+        $erro.text('Informe o link de um cartão do Trello (começa com https://trello.com/c/).').show();
         return;
     }
 
@@ -353,6 +497,98 @@ function relsolGravarLinkTrello() {
     });
 }
 
+// Ao abrir/trocar o período: confere no Trello em que lista está o cartão de cada solicitação da tela
+// (o aviso automático do Trello já atualiza sozinho; isto cobre o que ele não avisou e os links colados à mão)
+function relsolConferirTrello() {
+    if (relsolConferencia) {
+        relsolConferencia.abort();
+        relsolConferencia = null;
+    }
+    if (!relsolTrello || !relsolTrello.chave) {
+        return;
+    }
+
+    var uuids = [];
+    $.each(relsolLista, function(i, s) {
+        if (s.uuid && /^https:\/\/trello\.com\//i.test(String(s.link_trello || ''))) {
+            uuids.push(s.uuid);
+        }
+    });
+    if (!uuids.length) {
+        return;
+    }
+
+    $('#relsol_conferindo').html('<i class="fas fa-sync-alt fa-spin"></i> Conferindo no Trello...').show();
+
+    var lote = uuids.slice(0, 60);
+    var resto = uuids.slice(60);
+
+    var enviar = function(parte) {
+        relsolConferencia = $.post('conferir_trello_solicitacoes.php', { uuids: parte.join(',') }, function(r) {
+            relsolConferencia = null;
+            if (r && r.ok && r.situacoes) {
+                var mudou = false;
+                $.each(relsolLista, function(i, s) {
+                    var nova = r.situacoes[s.uuid];
+                    if (nova) {
+                        $.extend(s, nova);
+                        mudou = true;
+                    }
+                });
+                if (mudou) {
+                    var topo = $('.relsol-tabela-area').scrollTop();
+                    relsolDesenharLinhas();
+                    $('.relsol-tabela-area').scrollTop(topo);
+                }
+            }
+            if (resto.length) {
+                var proxima = resto.slice(0, 60);
+                resto = resto.slice(60);
+                enviar(proxima);
+                return;
+            }
+            if (r && r.erro && r.erro !== 'sem_chave') {
+                $('#relsol_conferindo').html('<i class="fas fa-exclamation-triangle"></i> Trello: ' + relsolEscapar(r.erro)).show();
+            } else {
+                $('#relsol_conferindo').hide().empty();
+            }
+        }, 'json').fail(function(xhr, status) {
+            relsolConferencia = null;
+            if (status !== 'abort') {
+                $('#relsol_conferindo').html('<i class="fas fa-exclamation-triangle"></i> Não foi possível conferir no Trello.').show();
+            }
+        });
+    };
+    enviar(lote);
+}
+
+// Texto da coluna Situação
+function relsolTextoSituacao(s) {
+    if (!/^https:\/\/trello\.com\//i.test(String(s.link_trello || ''))) {
+        return '';
+    }
+    switch (+s.trello_situacao) {
+        case 1: return s.trello_quadro || s.trello_lista ? s.trello_quadro + ' › ' + s.trello_lista : 'Aberta';
+        case 2: return 'Finalizada' + (s.trello_finalizado ? ' em ' + s.trello_finalizado : '');
+        case 3: return 'Arquivado no Trello';
+        case 4: return 'Cartão não encontrado';
+        default: return 'Aguardando conferência';
+    }
+}
+
+function relsolCelulaSituacao(s) {
+    var texto = relsolTextoSituacao(s);
+    if (!texto) {
+        return '';
+    }
+    var classes = { 1: 'relsol-sit-aberta', 2: 'relsol-sit-finalizada', 3: 'relsol-sit-alerta', 4: 'relsol-sit-alerta' };
+    var icones = { 1: 'far fa-clock', 2: 'fas fa-check-circle', 3: 'fas fa-archive', 4: 'fas fa-exclamation-triangle' };
+    var sit = +s.trello_situacao;
+    return '<span class="relsol-sit ' + (classes[sit] || 'relsol-sit-pendente') + '">' +
+               '<i class="' + (icones[sit] || 'fas fa-hourglass-half') + '"></i> ' + relsolEscapar(texto) +
+           '</span>';
+}
+
 // Coluna Link p/ Trello: com link gravado mostra o link (abre o card numa nova aba) e o lápis para trocar;
 // sem link mostra o botão "Ir para o Trello"
 function relsolCelulaTrello(s, idx) {
@@ -360,11 +596,12 @@ function relsolCelulaTrello(s, idx) {
 
     // Só aceita link do próprio Trello (evita abrir endereço estranho gravado por engano)
     if (/^https:\/\/trello\.com\//i.test(link)) {
-        var texto = link.replace(/^https:\/\/trello\.com\//i, 'trello.com/');
+        var texto = s.trello_numero ? s.trello_numero : link.replace(/^https:\/\/trello\.com\//i, 'trello.com/');
         if (texto.length > 38) {
             texto = texto.substring(0, 38) + '…';
         }
-        return '<a class="relsol-link-trello" href="' + relsolEscapar(link) + '" target="_blank" rel="noopener noreferrer">' +
+        // mesma aba usada ao criar o cartão (boivirtual_trello)
+        return '<a class="relsol-link-trello" href="' + relsolEscapar(link) + '" target="boivirtual_trello" rel="noopener">' +
                    '<i class="fab fa-trello"></i> ' + relsolEscapar(texto) +
                '</a>' +
                '<i class="fas fa-pencil-alt relsol-editar-trello" data-idx="' + idx + '"' +
@@ -383,7 +620,8 @@ var RELSOL_COLUNAS_BASE = [
     { campo: 'descricao',  titulo: 'Descrição',      tipo: 'texto',    classe: 'relsol-col-descricao' },
     { campo: 'quantidade', titulo: 'Quantidade',     tipo: 'texto' },
     { campo: 'urgencia',   titulo: 'Urgência',       tipo: 'urgencia', classe: 'relsol-col-urgencia' },
-    { campo: 'trello',     titulo: 'Link p/ Trello', tipo: 'texto',    classe: 'relsol-col-trello' }
+    { campo: 'trello',     titulo: 'Link p/ Trello', tipo: 'texto',    classe: 'relsol-col-trello' },
+    { campo: 'situacao',   titulo: 'Situação',       tipo: 'texto',    classe: 'relsol-col-situacao' }
 ];
 
 // Ordem da urgência ao ordenar (da mais urgente para a menos); "Outro" e desconhecidas depois
@@ -412,6 +650,9 @@ function relsolTextoColuna(s, campo) {
     }
     if (campo === 'trello') {
         return /^https:\/\/trello\.com\//i.test(String(s.link_trello || '')) ? s.link_trello : '';
+    }
+    if (campo === 'situacao') {
+        return relsolTextoSituacao(s);
     }
     return s[campo] == null ? '' : String(s[campo]);
 }
@@ -443,6 +684,10 @@ function relsolMontarTabela(lista) {
     $('#relsol_dados').html(
         '<div class="relsol-topo-tabela">' +
             '<div class="relsol-total" id="relsol_total"></div>' +
+            '<span class="relsol-conferindo" id="relsol_conferindo" style="display: none;"></span>' +
+            '<button type="button" class="btn btn-default btn-sm relsol-so-abertas" id="relsol_so_abertas" aria-pressed="false">' +
+                '<i class="far fa-square"></i> Só abertas' +
+            '</button>' +
             '<div class="relsol-busca">' +
                 '<i class="fas fa-search"></i>' +
                 '<input type="text" class="form-control input-sm" id="relsol_busca" autocomplete="off" placeholder="Buscar na tabela">' +
@@ -482,7 +727,12 @@ function relsolDesenharLinhas() {
 
     // busca: todas as palavras digitadas precisam aparecer em alguma coluna da linha (sem diferenciar acento)
     var lista = [];
+    var escondidas = 0;
     $.each(relsolLista, function(i, s) {
+        if (relsolSoAbertas && +s.trello_situacao === 2) {
+            escondidas++;
+            return;
+        }
         if (termos.length) {
             var texto = relsolSemAcento($.map(RELSOL_COLUNAS, function(c) {
                 return relsolTextoColuna(s, c.campo);
@@ -530,6 +780,7 @@ function relsolDesenharLinhas() {
                 (urgencia ? '<span class="relsol-urg ' + classeUrg + '"></span>' + relsolEscapar(urgencia) : '') +
             '</td>' +
             '<td class="relsol-col-trello">' + relsolCelulaTrello(s, i) + '</td>' +
+            '<td class="relsol-col-situacao">' + relsolCelulaSituacao(s) + '</td>' +
         '</tr>';
     });
 
@@ -541,10 +792,14 @@ function relsolDesenharLinhas() {
 
     var total = relsolLista.length;
     var texto = total + (total == 1 ? ' solicitação' : ' solicitações');
-    if (termos.length) {
+    if (termos.length || escondidas) {
         texto = lista.length + ' de ' + texto;
     }
     $('#relsol_total').text(texto);
+
+    $('#relsol_so_abertas').attr('aria-pressed', relsolSoAbertas ? 'true' : 'false')
+        .toggleClass('active', relsolSoAbertas)
+        .find('i').attr('class', relsolSoAbertas ? 'fas fa-check-square' : 'far fa-square');
 
     // setinhas da coluna ordenada
     $('.relsol-tabela th.relsol-ordenar').removeClass('relsol-ordem-sobe relsol-ordem-desce')

@@ -46,7 +46,7 @@ INSERT IGNORE INTO tbl_trello_parametro (tbl_trello_parametro_id, tbl_trello_par
 ALTER TABLE tbl_solicitacao_trello
   ADD COLUMN tbl_solicitacao_trello_card_id varchar(24) COLLATE latin1_general_ci DEFAULT NULL
     COMMENT 'id do cartão no Trello' AFTER tbl_solicitacao_trello_link,
-  ADD COLUMN tbl_solicitacao_trello_numero varchar(20) COLLATE latin1_general_ci DEFAULT NULL
+  ADD COLUMN tbl_solicitacao_trello_numero varchar(30) COLLATE latin1_general_ci DEFAULT NULL
     COMMENT 'sigla + número dado pelo sistema (ex.: CB 619)' AFTER tbl_solicitacao_trello_card_id,
   ADD COLUMN tbl_solicitacao_trello_situacao tinyint(1) NOT NULL DEFAULT 0 AFTER tbl_solicitacao_trello_numero,
   ADD COLUMN tbl_solicitacao_trello_quadro_nome varchar(150) COLLATE latin1_general_ci DEFAULT NULL AFTER tbl_solicitacao_trello_situacao,

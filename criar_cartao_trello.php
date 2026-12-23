@@ -177,7 +177,7 @@
     mysqli_commit($conector);
 
     // 3) Grava o link e a situação na solicitação
-    $numero_texto = $sigla . ' ' . $numero;
+    $numero_texto = ($teste ? 'TESTE ' : '') . $sigla . ' ' . $numero;   // modo teste: o número não foi gasto
     $descricao_gravada = mb_substr($descricao, 0, 500, 'UTF-8');
     $situacao = TRELLO_SIT_ABERTO;
     $st = mysqli_prepare($conector, "INSERT INTO tbl_solicitacao_trello
